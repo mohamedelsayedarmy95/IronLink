@@ -1,0 +1,99 @@
+# Independent review - IL-DE-001
+
+Mission IL-SOVEREIGN-DEFECT-ERADICATION-01. Review rounds D and E of the
+Instinct x Muse protocol (directive sections 5.3 and 24).
+
+- Defect: IL-DE-001, a group's AI consent state readable by a non-member.
+- Baseline: `43485f362bcc5750491536a2e9cc28737f449fb9`.
+- Candidate: `47c513f20c7cea1b774c3ef919a493b3e7298fff`, draft PR #5.
+- CI: run 50547698469, five jobs, all successful.
+- Reviewer: Muse, reached in its own web application under the Director's
+  account, given the defect statement, the diff, the CI evidence, the known
+  limitations and four explicit questions. Muse read the repository itself at
+  the candidate SHA rather than relying on the summary, and did not run the
+  test suite. Its GitHub access was granted one command at a time, for
+  read-only operations on this public repository.
+
+## Verbatim reply
+
+```
+Independent review of IL-DE-001 at candidate 47c513f — reading the repo source myself, not your summary, across the six routes you named.
+
+Read from the repository at candidate 47c513f20c7cea1b774c3ef919a493b3e7298fff; the branch head was still that SHA when I rechecked at the end, and PR #5's base is 43485f362bcc5750491536a2e9cc28737f449fb9. I also verified CI run 50547698469 has five completed, successful check runs. I did not run the tests myself.
+
+1. Is the fix complete, or is there a path that still leaks the roster?
+
+The AI-consent paths themselves are closed, but the roster is still reachable through an unauthorized-membership path, so the fix is not complete as roster protection.
+
+Verified closed in the diff:
+
+require_membership raises NotAMember when the caller is absent from the member list (app/services/ai_consent_service.py:143-154), and require_group calls it before reading consent rows (ai_consent_service.py:171-185).
+_require_consent maps that to 404 "group not found" (app/api/routes/ai.py:124-138). It is the shared gate for smart replies, translate, and moderate (ai.py:300-347). One correction to the defect statement: there is no group summarize endpoint in this file; summarize is direct-only at POST /chats/{peer_id}/summary (ai.py:259-283).
+read_consent checks membership before has_consent (ai.py:176-188), and set_consent checks before both grant and revoke (ai.py:233-250).
+Scanning all 20 Python files in app/api/routes/ and all 19 in app/services/ at the candidate, ai.py is the only caller of ai_consent_service; there is no second consent route bypassing the check.
+
+The remaining path is the legacy join route, which is mounted alongside the newer entry routes (app/main.py:86-87):
+
+group_entry.set_join_mode keeps the legacy boolean as join_approval_required = join_mode == REQUEST_APPROVAL (app/api/routes/group_entry.py:404-405), so an invite-only group has join_approval_required = False, exactly like an open group.
+The newer submit_request correctly refuses invite-only groups (group_entry.py:438-441) and checks bans first (group_entry.py:430-431).
+The legacy request_join never reads join_mode, never checks bans, and never checks the verification form. It only checks existence/archived, existing membership, and a pending request (app/api/routes/groups.py:275-288), then auto-joins whenever join_approval_required is false (groups.py:290-299).
+
+So an authenticated non-member holding an invite-only group's id can POST /api/v1/groups/{group_id}/join, become a member without an invite, and then read the roster through GET /groups/{group_id}/members (groups.py:166-189) and the consent state through the now-fixed AI routes. The same legacy route also lets a banned or rejected user create a fresh pending request in an approval-required group, bypassing _assert_not_banned and the form. The fix is for request_join to consult join_mode, ban state, form, and rejoin policy — or delegate to the same logic as submit_request — with a regression test that an outsider's legacy join against an invite-only group returns 403 and creates no GroupMember row.
+
+2. Can a non-member learn anything about a group through the other named routes?
+
+Yes — existence and pre-join information, by design; and, via the legacy join above, membership itself in the invite-only case. No other direct roster, consent, or history leak in the named files:
+
+groups.py: member list is membership-gated (groups.py:172-173, same 403 for unknown and real groups), my_groups only returns the caller's groups (groups.py:108-113), and leave/remove/join-request administration all check membership or admin rank first. Only request_join reveals existence (404 vs 201/409) and, per above, more.
+group_entry.py: GET /{group_id}/forms/active is deliberately readable by any authenticated user and returns the form's name, description, and fields, or null, with 404 for unknown/archived groups (group_entry.py:369-383; the docstring at 375-378 states this intent). submit_request reveals existence, invite-only status, the caller's own ban/rejection state, and open-vs-approval outcome (group_entry.py:430-510). my_request returns only the caller's own request (group_entry.py:519-530). Every moderator/admin route goes through _require_rank, which 404s non-members before any group data is read (group_entry.py:202-213).
+group_messages.py: send and history both delegate to the service, which asserts membership before saving or reading and maps failure to the same 404 (group_messages.py:70-84, 106-115; app/services/group_message_service.py:42-54, 163-196).
+chats.py: no group data — the conversation list filters Message.group_id.is_(None) (chats.py:71-74) and history is peer-to-peer only (chats.py:154-161).
+ai.py / ai_consent_service.py: no group information to a non-member beyond the known direct-scope issue you recorded as IL-DE-002, which I am not counting against this diff.
+
+3. Did any legitimate member path break?
+
+No, by source; partly by test. A member still reads consent state and grants consent — both covered by tests/test_ai_consent_scope.py:150-171. Withdrawal works by source (ai.py:247-250 into revoke, ai_consent_service.py:85-99) but has no test in the new file. A member reaches the AI endpoints when everyone has consented, and gets the intended 403 with waiting_on names when someone has not (ai.py:124-152); neither member-AI outcome is exercised by the six new tests, which cover outsider read/write/translate, member read/grant, and the service refusal. The shared _require_consent gate makes the smart-replies and moderate cases a sound source inference, but they are inference, not test evidence. Two pre-existing behaviors the diff does not change: a member reading state when everyone agreed gets total_participants = 0 (ai.py:199-203), and a removed member can no longer withdraw a consent row granted while they were a member, though that row no longer counts because require_group only counts current members (ai_consent_service.py:175-190).
+
+4. Verdict
+
+REJECT - legacy POST /groups/{group_id}/join (app/api/routes/groups.py:268-312) auto-joins a non-member into an invite-only group because set_join_mode maps invite-only to join_approval_required = False (app/api/routes/group_entry.py:405) and the legacy route checks neither join_mode, bans, nor the verification form, after which the roster and AI consent state are readable as a member; candidate 47c513f20c7cea1b774c3ef919a493b3e7298fff.
+```
+
+## Instinct's response
+
+**Accepted.** The verdict stands as returned. The finding is correct, and it
+is worse than a gap in this fix: it is a second way into the same roster.
+
+I verified it in the source at the candidate SHA:
+
+- `app/api/routes/group_entry.py:405` derives the legacy boolean as
+  `join_approval_required = (body.join_mode == GroupJoinMode.REQUEST_APPROVAL)`,
+  so `INVITE_ONLY` yields `False`, indistinguishable from an open group.
+- `app/api/routes/groups.py:268-312` (`request_join`) reads neither
+  `join_mode`, nor the ban list, nor the verification form, and at
+  `groups.py:290-299` it inserts the membership whenever
+  `join_approval_required` is false.
+- `app/api/routes/group_entry.py:430-441` shows what the newer route does
+  instead: ban check first, then an explicit refusal for invite-only groups.
+  The two routes disagree about the same group, and both are mounted.
+
+Recorded as IL-DE-003 in `DEFECT_REGISTER.md`, severity High, state
+CONFIRMED, fix queued. IL-DE-001 itself stays `FIXED_TESTED` and does not
+become `REVIEW_ACCEPTED`, because the reviewer withheld acceptance for a
+reason that is still open.
+
+**Also accepted:** Muse's correction that there is no group summarize
+endpoint - summarize is direct-only at `POST /chats/{peer_id}/summary`. The
+defect statement and the register say "the AI endpoints", not "summarize a
+group", so nothing needed correcting, but the note is accurate and stays.
+
+**Not disputed:** withdrawal has no test in the new file, and the member-AI
+outcomes are source inference rather than test evidence. Both are true. They
+are coverage gaps, not defects in the fix, and the next pass adds the
+withdrawal case.
+
+## What this review does not cover
+
+The cumulative change set (directive section 24) has not been reviewed: at the
+time of this review the cumulative set was one defect. Muse has not seen a fix
+for IL-DE-003, because there is not one yet.

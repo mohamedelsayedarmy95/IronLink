@@ -16,6 +16,7 @@ which commit, and what is still unknown. Nothing here is a scanner guess.
 |---|---|---|---|---|---|
 | IL-DE-001 | High | Security | `app/services/ai_consent_service.py`, `app/api/routes/ai.py` | FIXED (CI pending) | A non-member could read a group's member roster through the AI consent state, and write a consent row for a group they are not in |
 | IL-DE-002 | Medium | Security | `app/services/ai_consent_service.py` (`require_direct`) | SUSPECTED | The same missing-relationship check on the direct scope: a caller who has never exchanged a message with `peer_id` learns that person's full name and that they have not consented |
+| IL-DE-003 | High | Security | `app/api/routes/groups.py` (`request_join`), `app/api/routes/group_entry.py` (`set_join_mode`) | CONFIRMED | An invite-only group can be joined without an invite through the legacy join route, which never reads `join_mode`, the ban list or the verification form |
 | SEC-03 / RISK-01 | High | Security assurance | `frontend/lib/core/crypto/`, `libsignal_protocol_dart 0.8.2` | RESIDUAL_RISK | No independent cryptographic review of the Dart Signal implementation or the app-level composition around it |
 | CI-03 | High | CI/CD | `render.yaml:41`, `render.yaml:44` | BLOCKED | `autoDeploy: true` to the only environment, on the branch that also carries unreviewed work |
 | REL-04 | Medium | Reliability | message ordering | UNVERIFIED | Ordering guarantees undocumented and untested |
@@ -75,11 +76,52 @@ returns the roster, the write leaves a row behind, the AI endpoint answers
 all 6 pass, and the two member-path tests prove the check did not close the
 feature.
 
-**Instinct verdict** Fixed, tested. **Muse verdict** Pending - independent
-review has not run yet, so this is not `REVIEW_ACCEPTED`.
+**Instinct verdict** Fixed, tested. **Muse verdict** REJECT - the fix itself
+was accepted as complete for the AI-consent paths, but Muse's review of the
+same candidate found a separate path to the roster (IL-DE-003) and withheld
+acceptance for that reason. The verbatim review is in `INDEPENDENT_REVIEW.md`.
+State therefore stays `FIXED_TESTED`, not `REVIEW_ACCEPTED`.
 
 **Residual** The direct (one-to-one) scope has the same shape and is not
 fixed here; see IL-DE-002.
+
+---
+
+## IL-DE-003 - an invite-only group can be joined without an invite
+
+**Severity** High. **Category** Security - broken authorization, membership
+bypass. **Baseline** `43485f362bcc5750491536a2e9cc28737f449fb9`, still
+present at `47c513f20c7cea1b774c3ef919a493b3e7298fff`. **State** CONFIRMED
+(found by Muse, verified in the source by Instinct). Not fixed yet.
+
+**Evidence** `app/api/routes/group_entry.py:405` sets the legacy boolean from
+the new mode as `join_approval_required = (join_mode == REQUEST_APPROVAL)`, so
+a group set to `INVITE_ONLY` carries `join_approval_required = False` - the
+same value an open group carries. `app/api/routes/groups.py:268-312`
+(`request_join`, the older route, still mounted in `app/main.py`) checks only
+that the group exists, that the caller is not already a member and that no
+request is pending; then, at `groups.py:290-299`, it joins the caller
+immediately whenever `join_approval_required` is false. It never reads
+`join_mode`, never calls the ban check, and never looks at the verification
+form. The newer `submit_request` refuses invite-only groups
+(`group_entry.py:438-441`) and checks bans first (`group_entry.py:430-431`),
+so the two routes disagree about the same group.
+
+**Impact** Any authenticated user holding an invite-only group's id becomes a
+member without an invite, and from there reads the member roster
+(`groups.py:166-189`), the group's message history, and the consent state that
+IL-DE-001 just closed. The same route also lets a banned or previously
+rejected user open a fresh pending request in an approval-required group,
+skipping the ban check and the form.
+
+**Fix direction (not implemented)** Make `request_join` consult the same
+rules as `submit_request` - `join_mode`, ban state, verification form, rejoin
+policy - or have it delegate to that logic rather than re-implementing a
+subset. The regression test has to drive both routes against the same group
+and assert they agree.
+
+**Instinct verdict** Confirmed, not fixed. **Muse verdict** REJECT - EXACT
+FINDING (this is the finding it named). Fix is queued for the next pass.
 
 ---
 
