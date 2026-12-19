@@ -19,6 +19,8 @@ from uuid import uuid4
 
 import pytest
 
+from sqlalchemy import select
+
 from app.models import Group, GroupMember, GroupRole, Message, User
 from app.services import reaction_service
 from tests.conftest import requires_db
@@ -177,4 +179,63 @@ async def test_a_member_cannot_point_a_reaction_at_another_group(db):
         await reaction_service.set_reaction(
             db, sender_id=member.id, target_id=message.id, recipient_id=None,
             group_id=mine.id, content_ciphertext="ciphertext",
+        )
+
+
+# ── The filed scope must match the message's own scope ──────────────────────
+#
+# Round 4 of the independent review found the gap this closes. A reaction frame
+# carries both `to` and `group`, and the socket handler publishes on whichever
+# the frame names. Checking only the field that matched the message left the
+# other one free: a participant of a direct conversation could name their own
+# message, name the other participant as `to`, and name a group they are not in
+# as `group`. The service accepted it, the row was filed under that group, and
+# the handler published it to every member of that group. The mirror case - a
+# member filing a group reaction at an arbitrary person - was accepted too.
+# The message's own scope now decides, and the frame must agree with it exactly.
+
+async def test_a_direct_reaction_cannot_be_filed_under_a_group(db):
+    alice = await _user(db, "alice")
+    bob = await _user(db, "bob")
+    victim_owner = await _user(db, "victim-owner")
+    victim = Group(name="victim", group_type="task_force")
+    db.add(victim)
+    await db.flush()
+    db.add(GroupMember(
+        group_id=victim.id, user_id=victim_owner.id, role=GroupRole.OWNER,
+        joined_at=datetime.now(timezone.utc),
+    ))
+    await db.flush()
+    message = await _dm(db, alice, bob)
+
+    with pytest.raises(reaction_service.ReactionTargetMissing):
+        await reaction_service.set_reaction(
+            db, sender_id=alice.id, target_id=message.id, recipient_id=bob.id,
+            group_id=victim.id, content_ciphertext="ciphertext",
+        )
+
+    # Nothing was written under the victim group.
+    leaked = await db.scalar(
+        select(Message.id).where(Message.group_id == victim.id)
+    )
+    assert leaked is None
+
+
+async def test_a_group_reaction_cannot_be_filed_at_a_person(db):
+    member = await _user(db, "member")
+    carol = await _user(db, "carol")
+    group = Group(name="reactions", group_type="task_force")
+    db.add(group)
+    await db.flush()
+    db.add(GroupMember(
+        group_id=group.id, user_id=member.id, role=GroupRole.OWNER,
+        joined_at=datetime.now(timezone.utc),
+    ))
+    await db.flush()
+    message = await _group_message(db, member, group)
+
+    with pytest.raises(reaction_service.ReactionTargetMissing):
+        await reaction_service.set_reaction(
+            db, sender_id=member.id, target_id=message.id, recipient_id=carol.id,
+            group_id=group.id, content_ciphertext="ciphertext",
         )
