@@ -102,6 +102,23 @@ async def _periodic_authorization(websocket: ws_session.SessionSocket, connectio
             await manager.heartbeat(connection_id)
 
 
+async def _dispatch_frame(
+    websocket: ws_session.SessionSocket, user_id, connection_id: str, frame: dict
+) -> None:
+    """Hands one frame to the handler, turning a bad field into a rejection.
+
+    A frame whose field cannot be stored is a bad frame, not a bad connection.
+    The branches that can predict it catch `InvalidMessageField` themselves and
+    say which field is wrong; this is the backstop, so a branch added later
+    cannot turn a malformed field into a dropped socket (round 8 of IL-DE-006
+    found the sender-key branch doing exactly that).
+    """
+    try:
+        await _handle_frame(websocket, user_id, connection_id, frame)
+    except message_service.InvalidMessageField as exc:
+        await _reject(websocket, frame, str(exc))
+
+
 async def _receive_loop(websocket: ws_session.SessionSocket, connection_id: str) -> None:
     while True:
         raw = await websocket.websocket.receive_text()
@@ -116,7 +133,9 @@ async def _receive_loop(websocket: ws_session.SessionSocket, connection_id: str)
         # including typing/presence/receipts/unknown actions, checks authority.
         if frame.get('type') != 'ping':
             await websocket.authorize()
-        await _handle_frame(websocket, websocket.identity.user_id, connection_id, frame)
+        await _dispatch_frame(
+            websocket, websocket.identity.user_id, connection_id, frame
+        )
 
 
 async def _ticket_from_query(websocket: WebSocket) -> str:
@@ -575,17 +594,21 @@ async def _handle_frame(
                 await _reject(websocket, frame, "not a member of that group")
                 return
 
-            msg = await message_service.save_message(
-                db,
-                sender_id=user_id,
-                recipient_id=to,
-                group_id=None,
-                message_type=group_message_service.SKDM_MESSAGE_TYPE,
-                content_ciphertext=frame.get("content"),
-                # See save_message: a block must not withhold the key to
-                # messages that are delivered regardless.
-                enforce_blocks=False,
-            )
+            try:
+                msg = await message_service.save_message(
+                    db,
+                    sender_id=user_id,
+                    recipient_id=to,
+                    group_id=None,
+                    message_type=group_message_service.SKDM_MESSAGE_TYPE,
+                    content_ciphertext=frame.get("content"),
+                    # See save_message: a block must not withhold the key to
+                    # messages that are delivered regardless.
+                    enforce_blocks=False,
+                )
+            except message_service.InvalidMessageField as exc:
+                await _reject(websocket, frame, str(exc))
+                return
 
         await publish(to, {
             "type": "skdm",
