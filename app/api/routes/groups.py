@@ -19,7 +19,7 @@ from app.models import (
     User,
 )
 from app.models.audit_log import AuditAction
-from app.models.group import GroupRole, JoinRequestStatus
+from app.models.group import GroupJoinMode, GroupRole, JoinRequestStatus
 from app.services import group_message_service
 
 router = APIRouter(prefix="/groups", tags=["groups"])
@@ -136,6 +136,16 @@ async def create_group(
         description=body.description,
         is_announcement_group=body.is_announcement_group,
         join_approval_required=body.join_approval_required,
+        # The legacy flag is the only thing this route knows about. Left to
+        # the column default, every group created here was stored as
+        # request_approval, so a client asking for an open group silently got
+        # a gated one (IL-DE-004). Derived exactly the way set_join_mode keeps
+        # the two in sync on write.
+        join_mode=(
+            GroupJoinMode.REQUEST_APPROVAL
+            if body.join_approval_required
+            else GroupJoinMode.OPEN
+        ),
         group_type="task_force",
     )
     db.add(group)
