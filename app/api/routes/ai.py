@@ -123,11 +123,19 @@ async def _require_consent(
 
     try:
         if group_id is not None:
-            await ai_consent_service.require_group(db, group_id=group_id)
+            await ai_consent_service.require_group(
+                db, group_id=group_id, user_id=user.id
+            )
         else:
             await ai_consent_service.require_direct(
                 db, user_id=user.id, peer_id=peer_id
             )
+    except ai_consent_service.NotAMember:
+        # The same answer an unknown group id gets: whether this one exists is
+        # not something an outsider learns from here.
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND, "group not found"
+        ) from None
     except ai_consent_service.AiConsentMissing as missing:
         names = await ai_consent_service.missing_names(db, missing.missing)
         raise HTTPException(
@@ -163,13 +171,27 @@ async def read_consent(
     scope_type = AiScopeType.GROUP if group_id else AiScopeType.DIRECT
     scope_id = group_id or peer_id
 
+    # Before a single consent row is read. A non-member asking about a group
+    # would otherwise be told who is in it and who has not agreed yet.
+    if group_id is not None:
+        try:
+            await ai_consent_service.require_membership(
+                db, group_id=group_id, user_id=user.id
+            )
+        except ai_consent_service.NotAMember:
+            raise HTTPException(
+                status.HTTP_404_NOT_FOUND, "group not found"
+            ) from None
+
     granted = await ai_consent_service.has_consent(
         db, user_id=user.id, scope_type=scope_type, scope_id=scope_id
     )
 
     try:
         if group_id is not None:
-            await ai_consent_service.require_group(db, group_id=group_id)
+            await ai_consent_service.require_group(
+                db, group_id=group_id, user_id=user.id
+            )
         else:
             await ai_consent_service.require_direct(
                 db, user_id=user.id, peer_id=peer_id
@@ -205,6 +227,18 @@ async def set_consent(
 
     scope_type = AiScopeType.GROUP if body.group_id else AiScopeType.DIRECT
     scope_id = body.group_id or body.peer_id
+
+    # Checked before the write, not after: a consent row is state, and an
+    # outsider must not be able to create one for a group they are not in.
+    if body.group_id is not None:
+        try:
+            await ai_consent_service.require_membership(
+                db, group_id=body.group_id, user_id=user.id
+            )
+        except ai_consent_service.NotAMember:
+            raise HTTPException(
+                status.HTTP_404_NOT_FOUND, "group not found"
+            ) from None
 
     if body.granted:
         await ai_consent_service.grant(
