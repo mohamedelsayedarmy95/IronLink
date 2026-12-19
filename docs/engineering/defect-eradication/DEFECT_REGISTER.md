@@ -27,7 +27,7 @@ to `join_mode = 'open'`. The detail is inside the IL-DE-004 entry.
 | IL-DE-002 | Medium | Security | `app/services/ai_consent_service.py` (`require_direct`) | SUSPECTED | The same missing-relationship check on the direct scope: a caller who has never exchanged a message with `peer_id` learns that person's full name and that they have not consented |
 | IL-DE-003 | High | Security | `app/api/routes/groups.py` (`request_join`), `app/api/routes/group_entry.py` (`set_join_mode`) | REVIEW_ACCEPTED (CI 50552450497) | An invite-only group can be joined without an invite through the legacy join route, which never reads `join_mode`, the ban list or the verification form |
 | IL-DE-004 | Medium | Correctness | `app/api/routes/groups.py` (`create_group`) | REVIEW_ACCEPTED (CI 50552450497) - pre-merge data condition open | A group created through the legacy route with `join_approval_required=false` is stored as `request_approval`, because the route never sets `join_mode` and the column default wins |
-| IL-DE-005 | Medium | Security | `app/services/reaction_service.py` (`set_reaction`) | FIXED_TESTED (CI pending) | Any authenticated user holding a message id could write a reaction into a conversation they are not part of, and on the socket path have it pushed to every member of a group they are not in |
+| IL-DE-005 | Medium | Security | `app/services/reaction_service.py` (`set_reaction`) | FIXED_TESTED (CI pending) | Any authenticated user holding a message id could write a reaction into a conversation they are not part of, and on the socket path have it pushed to every member of a group they are not in. A frame naming the right person and the wrong group did the same thing after the first fix |
 | SEC-03 / RISK-01 | High | Security assurance | `frontend/lib/core/crypto/`, `libsignal_protocol_dart 0.8.2` | RESIDUAL_RISK | No independent cryptographic review of the Dart Signal implementation or the app-level composition around it |
 | CI-03 | High | CI/CD | `render.yaml:41`, `render.yaml:44` | BLOCKED | `autoDeploy: true` to the only environment, on the branch that also carries unreviewed work |
 | REL-04 | Medium | Reliability | message ordering | UNVERIFIED | Ordering guarantees undocumented and untested |
@@ -242,13 +242,36 @@ require the sender to be one of the two participants and the filed
 `recipient_id` to be the other one. A mismatch answers exactly like a missing
 message, so the endpoint stays an oracle for nothing.
 
-**Regression test** `tests/test_reaction_authorization.py`, 6 tests against a
+**Regression test** `tests/test_reaction_authorization.py`, 8 tests against a
 real PostgreSQL schema: outsider refused on a direct message, both
 participants allowed, a participant cannot re-point the reaction at a third
-person, non-member refused on a group message, member allowed, and a member
-cannot point a reaction at another group. Before the fix 4 of the 6 fail with
-"DID NOT RAISE ReactionTargetMissing"; after, all 6 pass, and the reaction and
-reply suites together are 13 passed.
+person, non-member refused on a group message, member allowed, a member cannot
+point a reaction at another group, and the two mixed-scope cases below. Before
+the first fix 4 of the first 6 fail with "DID NOT RAISE ReactionTargetMissing";
+after it, 6 of 6 pass.
+
+**Round 4 found the first fix incomplete.** Muse rejected on a mixed frame: a
+reaction frame carries both `to` and `group`, and the socket handler publishes
+on whichever one the frame names. The first version checked only the field that
+matched the message, so a participant of a direct conversation could name their
+own message, name the other participant as `to` and name a group they are not
+in as `group`. The service accepted it, `save_message` stored the row under that
+group, and `websocket.py` published it to every member of it. The mirror case -
+a group member filing a reaction at an arbitrary person - was accepted too.
+There is no CHECK constraint behind the model comment at
+`app/models/message.py:91`, so nothing in the database stopped the row.
+
+The frame must now agree with the message's own scope exactly: a group message
+requires the matching `group` and a null `to`, and a direct message requires
+the other participant as `to` and a null `group`. Two tests cover both
+directions, one of them asserting that no row was written under the victim
+group. Before the second fix both fail with the same "DID NOT RAISE"; after it,
+8 of 8 pass and the reaction and reply suites together are 15 passed.
+
+**Residual, not fixed here** the exactly-one-of-`recipient_id`/`group_id`
+constraint the model comment promises does not exist in any migration, and rows
+written before this fix may already violate it. Adding it needs a data pass
+first, so it is recorded rather than applied.
 
 ---
 
