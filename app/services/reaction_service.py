@@ -83,8 +83,14 @@ async def set_reaction(
     # not in (IL-DE-005). The conversation is taken from the message itself,
     # never from the caller, so the caller cannot point a reaction at one
     # conversation and file it in another.
+    # The frame carries both `to` and `group`, and the socket handler publishes
+    # on whichever one it names. So the check cannot be "the field that matches
+    # the message"; the frame has to agree with the message's own scope exactly,
+    # and the other field has to be empty. A direct message filed with a group
+    # id would be stored under that group and pushed to every one of its
+    # members, which is the whole defect again with one extra field.
     if target.group_id is not None:
-        if group_id != target.group_id:
+        if group_id != target.group_id or recipient_id is not None:
             raise ReactionTargetMissing
         member = await db.scalar(
             select(GroupMember.id).where(
@@ -99,7 +105,7 @@ async def set_reaction(
         if sender_id not in participants:
             raise ReactionTargetMissing
         other = (participants - {sender_id}).pop()
-        if recipient_id != other:
+        if recipient_id != other or group_id is not None:
             raise ReactionTargetMissing
 
     # Replace rather than accumulate. Delete first, unconditionally, so
@@ -126,9 +132,8 @@ async def set_reaction(
         content_ciphertext=content_ciphertext,
         client_ref=client_ref,
         reply_to_id=target_id,
-        # Blocks are enforced on the message being reacted to, not here. A
-        # person who can see a message can react to it; if they could not see
-        # it, they could not have obtained its id.
+        # Blocks are enforced on the message being reacted to, not here: the
+        # participation check above already decides who may write this row.
         enforce_blocks=True,
     )
     logger.info("reaction_set")
