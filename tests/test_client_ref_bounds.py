@@ -139,3 +139,75 @@ async def test_the_bound_accepts_none_and_rejects_bad_types_directly(db):
             message_service.validate_client_ref(bad)
     with pytest.raises(message_service.InvalidClientRef):
         message_service.validate_client_ref(TOO_LONG)
+
+
+# ── The neighbouring fields, round 7 ───────────────────────────────────────
+#
+# Round 7 of the independent review found the same mechanism one field over:
+# `content`, `media_key` and `media_mime` come off the same raw frame and reach
+# a Text, a String(500) and a String(100) column with no check. A probe against
+# PostgreSQL 16 before the fix: an integer content raises DataError, a
+# 600-character media_key raises StringDataRightTruncationError, an integer
+# media_mime raises DataError and a 200-character one truncates. The HTTP
+# route validates these through its Pydantic schema; the socket path does not.
+# The same bound now lives where both transports meet.
+
+async def test_a_non_string_content_is_refused(db):
+    alice = await _user(db, "alice")
+    bob = await _user(db, "bob")
+
+    with pytest.raises(message_service.InvalidMessageField):
+        await message_service.save_message(
+            db, sender_id=alice.id, recipient_id=bob.id, group_id=None,
+            message_type="text", content_ciphertext=123,
+        )
+
+
+async def test_a_media_key_over_the_column_is_refused(db):
+    alice = await _user(db, "alice")
+    bob = await _user(db, "bob")
+
+    with pytest.raises(message_service.InvalidMessageField):
+        await message_service.save_message(
+            db, sender_id=alice.id, recipient_id=bob.id, group_id=None,
+            message_type="image", content_ciphertext="ciphertext",
+            media_object_key="k" * 501,
+        )
+
+
+async def test_a_non_string_media_key_is_refused(db):
+    alice = await _user(db, "alice")
+    bob = await _user(db, "bob")
+
+    with pytest.raises(message_service.InvalidMessageField):
+        await message_service.save_message(
+            db, sender_id=alice.id, recipient_id=bob.id, group_id=None,
+            message_type="image", content_ciphertext="ciphertext",
+            media_object_key=42,
+        )
+
+
+async def test_a_media_mime_over_the_column_is_refused(db):
+    alice = await _user(db, "alice")
+    bob = await _user(db, "bob")
+
+    with pytest.raises(message_service.InvalidMessageField):
+        await message_service.save_message(
+            db, sender_id=alice.id, recipient_id=bob.id, group_id=None,
+            message_type="image", content_ciphertext="ciphertext",
+            media_mime_type="m" * 101,
+        )
+
+
+async def test_values_that_fit_are_stored(db):
+    alice = await _user(db, "alice")
+    bob = await _user(db, "bob")
+
+    message = await message_service.save_message(
+        db, sender_id=alice.id, recipient_id=bob.id, group_id=None,
+        message_type="image", content_ciphertext="c" * 5000,
+        media_object_key="k" * 500, media_mime_type="image/jpeg",
+    )
+    assert len(message.content_ciphertext) == 5000
+    assert message.media_object_key == "k" * 500
+    assert message.media_mime_type == "image/jpeg"
