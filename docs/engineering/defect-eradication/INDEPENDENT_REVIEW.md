@@ -97,3 +97,45 @@ withdrawal case.
 The cumulative change set (directive section 24) has not been reviewed: at the
 time of this review the cumulative set was one defect. Muse has not seen a fix
 for IL-DE-003, because there is not one yet.
+
+
+---
+
+# Independent review, round 2 - the cumulative change set
+
+Requested after IL-DE-003 was fixed: IL-DE-001 plus IL-DE-003 together, at
+`aa2ea60f311a88c16654d5cd4de7a9f1b6ffe184`, with the delegation explained and
+the parity tests named. Same reviewer, same method: Muse read the branch
+itself.
+
+## Verbatim reply
+
+```
+I searched (GroupMember( sites and member_count/full_name/waiting_on across app/api and app/services). Consent read/write and the shared AI gate check membership first and answer non-members 404 (ai.py:133-138, 176-184, 233-241; ai_consent_service.py:133-154, 171-173). The members list is member-only (groups.py:173-174), my_groups returns only the caller's groups, group history/send are member-only, and request lists/counts, bans, and audit log require moderator/admin rank. What a non-member can still learn, by design as before: that a group id exists and its join mode (404 vs 403 vs 201 from the entry routes), and the active form's questions (group_entry.py:369-384). IL-DE-002 (direct scope) remains as you recorded it.
+
+Test gaps worth naming: the parity file covers the three modes, invite-only, group ban on an open group, epoch bump, and pending creation — but no form group (the crash above), no platform ban, no expired/rejected/more-info resubmission, and no message/answers/expiry/snapshot assertions. The updated test_controlled_group_entry.py assertion is correct now: it checks the ban check in request_entry and that submit_request delegates, though it still doesn't assert that groups.request_join delegates — the parity tests cover that behaviourally.
+
+REJECT - EXACT FINDING: POST /groups/{id}/join on a REQUEST_APPROVAL group with a verification form raises AttributeError (500) instead of the 422 /entry-request returns, because request_entry passes answers=None into validate_answers (groups.py:283-285, group_entry.py:425,489, form_validation.py:256); and create_group with join_approval_required=false leaves join_mode=request_approval, silently converting a legacy-created open group to approval-required (groups.py:134-140, app/models/group.py:132-136).
+```
+
+## Instinct's response
+
+**Accepted in full.** Both findings are real.
+
+The first one is a regression I introduced: the older route passes
+`answers=None`, and `validate_answers` dereferences its argument, so a
+form-gated group answered the legacy route with a 500 where the caller was
+owed a 422. Fixed by passing `answers or {}`, with a new parity test that
+drives both routes against a form-gated group and asserts 422 with
+`field_errors` from each. Verified before the guard: AttributeError,
+'NoneType' object has no attribute 'get'. After: 8 of 8 parity tests pass.
+
+The second is pre-existing and is recorded as IL-DE-004: the legacy create
+route never sets `join_mode`, so a client asking for an open group gets the
+column default, `request_approval`. Not fixed in this pass; it has its own
+entry in the register with the fix direction.
+
+Muse's test-gap list is also fair: no platform-ban case, no expired or
+rejected resubmission, and no assertions on the stored message, answers,
+expiry or form snapshot. Those belong in the next pass, with the parity file
+extended rather than a second file added.
