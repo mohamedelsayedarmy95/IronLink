@@ -16,6 +16,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models import AiConsent, AiScopeType, GroupMember, User
 
 
+class NotAMember(Exception):
+    """The caller is not in the group whose consent state they asked about.
+
+    Its own exception rather than a plain refusal so the routes can answer it
+    the way they answer an unknown group id - 404 - instead of confirming
+    that the id is real.
+    """
+
+
 class AiConsentMissing(Exception):
     """Not everyone whose words would be transmitted has agreed.
 
@@ -121,14 +130,15 @@ async def require_direct(
         raise AiConsentMissing(missing=missing, total=2)
 
 
-async def require_group(db: AsyncSession, *, group_id: UUID) -> None:
-    """Every current member must have agreed.
+async def require_membership(
+    db: AsyncSession, *, group_id: UUID, user_id: UUID
+) -> list[UUID]:
+    """The group's member ids, refusing a caller who is not among them.
 
-    Strict on purpose. A group summary contains everyone's words, so anyone
-    who has not agreed would be having their messages sent onward by other
-    people's choice. The practical effect is that group AI is rarely
-    available, which is the honest consequence rather than a flaw to design
-    around.
+    Consent state is a membership list: who is in the group, and which of
+    them have not agreed yet. Returned to someone outside the group it is the
+    roster, which the group's own routes keep to members, so the caller is
+    checked before any of it is read.
     """
     member_ids = list(
         (
@@ -139,8 +149,28 @@ async def require_group(db: AsyncSession, *, group_id: UUID) -> None:
             )
         ).all()
     )
-    if not member_ids:
-        raise AiConsentMissing(missing=[], total=0)
+    if user_id not in member_ids:
+        raise NotAMember()
+    return member_ids
+
+
+async def require_group(
+    db: AsyncSession, *, group_id: UUID, user_id: UUID
+) -> None:
+    """Every current member must have agreed, and the caller must be one.
+
+    Strict on purpose. A group summary contains everyone's words, so anyone
+    who has not agreed would be having their messages sent onward by other
+    people's choice. The practical effect is that group AI is rarely
+    available, which is the honest consequence rather than a flaw to design
+    around.
+
+    `user_id` is the person asking. Without it the refusal names everyone who
+    has not agreed yet, which hands a non-member the roster.
+    """
+    member_ids = await require_membership(
+        db, group_id=group_id, user_id=user_id
+    )
 
     consented = set(
         (
