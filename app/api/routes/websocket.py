@@ -358,8 +358,10 @@ async def _handle_frame(
                     websocket, frame, "invalid 'destruct_after' duration"
                 )
                 return
-            except message_service.InvalidClientRef:
-                await _reject(websocket, frame, "invalid 'client_ref'")
+            except message_service.InvalidMessageField as exc:
+                # Names the field and nothing about its contents, so a caller
+                # can fix the frame without the server echoing it back.
+                await _reject(websocket, frame, str(exc))
                 return
             # Offline recipient → FCM push with sender name + short preview.
             # Checked while the session is open so we read fcm_token in one trip.
@@ -447,8 +449,10 @@ async def _handle_frame(
                     websocket, frame, "This message could not be delivered."
                 )
                 return
-            except message_service.InvalidClientRef:
-                await _reject(websocket, frame, "invalid 'client_ref'")
+            except message_service.InvalidMessageField as exc:
+                # Names the field and nothing about its contents, so a caller
+                # can fix the frame without the server echoing it back.
+                await _reject(websocket, frame, str(exc))
                 return
 
         await websocket.send_json({
@@ -512,8 +516,10 @@ async def _handle_frame(
                     websocket, frame, "invalid 'destruct_after' duration"
                 )
                 return
-            except message_service.InvalidClientRef:
-                await _reject(websocket, frame, "invalid 'client_ref'")
+            except message_service.InvalidMessageField as exc:
+                # Names the field and nothing about its contents, so a caller
+                # can fix the frame without the server echoing it back.
+                await _reject(websocket, frame, str(exc))
                 return
 
             recipients = await group_message_service.member_ids(db, group_id)
