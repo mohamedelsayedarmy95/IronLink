@@ -486,7 +486,11 @@ async def request_entry(
     if group.join_mode == GroupJoinMode.REQUEST_APPROVAL and group.verification_form_id:
         form = await _load_form(db, group.verification_form_id)
         try:
-            cleaned = validate_answers(form.fields, answers)
+            # `answers or {}` rather than `answers`: the older entry route
+            # sends no answers at all, and validate_answers dereferences the
+            # mapping. Without this, a form-gated group answered the older
+            # route with a 500 instead of the 422 it owes the caller.
+            cleaned = validate_answers(form.fields, answers or {})
         except FormValidationError as exc:
             raise HTTPException(
                 status.HTTP_422_UNPROCESSABLE_ENTITY,
