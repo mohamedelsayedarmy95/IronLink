@@ -29,6 +29,8 @@ from app.core.security import create_access_token
 from app.models import (
     Group,
     GroupBan,
+    VerificationForm,
+    VerificationFormField,
     GroupJoinMode,
     GroupJoinRequest,
     GroupMember,
@@ -256,3 +258,33 @@ async def test_a_request_approval_group_still_creates_a_pending_request(world):
     assert await _member(
         world, group.id, (await _user_by_name(world, "requester")).id
     ) is None
+
+
+# ── A form-gated group answers both routes the same way ─────────────────────
+
+async def test_a_form_gated_group_answers_422_on_both_routes(world):
+    """The older route sends no answers at all. It used to reach
+    validate_answers with None and return 500 - a crash where the caller is
+    owed a field-error response. Both routes must refuse identically."""
+    creator = await world["make_user"]("legacy-form")
+    await world["make_user"]("controlled-form")
+    form = VerificationForm(name="entry form", created_by_id=creator.id)
+    world["db"].add(form)
+    await world["db"].flush()
+    world["db"].add(VerificationFormField(
+        form_id=form.id, field_type="short_text", label="Why do you want in?",
+        is_required=True, order_index=0,
+    ))
+    await world["db"].flush()
+    group = await world["make_group"]("form-group", GroupJoinMode.REQUEST_APPROVAL)
+    group.verification_form_id = form.id
+    await world["db"].flush()
+
+    legacy = await post(world, "legacy-form", f"/groups/{group.id}/join")
+    controlled = await post(
+        world, "controlled-form", f"/groups/{group.id}/entry-request"
+    )
+
+    assert legacy.status_code == 422, legacy.text
+    assert controlled.status_code == 422, controlled.text
+    assert legacy.json()["detail"]["field_errors"]
