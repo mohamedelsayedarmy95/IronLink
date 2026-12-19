@@ -20,14 +20,34 @@ UNSEND_WINDOW = timedelta(minutes=5)
 MAX_DESTRUCT_AFTER_SECONDS = 7 * 24 * 60 * 60
 
 
-#: The column is `String(64)`, so this is the column's own bound, not a
-#: product limit. Keeping the number here means a schema change and this check
-#: move together.
+#: These are the columns' own bounds, not product limits. Keeping the numbers
+#: here means a schema change and these checks move together.
 MAX_CLIENT_REF_LENGTH = 64
+MAX_MEDIA_KEY_LENGTH = 500
+MAX_MEDIA_MIME_LENGTH = 100
 
 
-class InvalidClientRef(ValueError):
+class InvalidMessageField(ValueError):
+    """Raised when a caller's field is not a value the column can hold."""
+
+
+class InvalidClientRef(InvalidMessageField):
     """Raised when a caller's idempotency key is not a string that fits."""
+
+
+def _checked_text(
+    value: object, *, field: str, max_length: int | None = None
+) -> str | None:
+    """Return a string the column can hold, or refuse it with the field named."""
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, str):
+        raise InvalidMessageField(f"{field} must be a string")
+    if max_length is not None and len(value) > max_length:
+        raise InvalidMessageField(
+            f"{field} is longer than {max_length} characters"
+        )
+    return value
 
 
 def validate_client_ref(value: object) -> str | None:
@@ -40,13 +60,37 @@ def validate_client_ref(value: object) -> str | None:
     refusing the frame (IL-DE-006). Checking here covers every frame type and
     both transports at once, which is why it is not done at the frame edge.
     """
-    if value is None:
-        return None
-    if isinstance(value, bool) or not isinstance(value, str):
-        raise InvalidClientRef("client_ref must be a string")
-    if len(value) > MAX_CLIENT_REF_LENGTH:
-        raise InvalidClientRef("client_ref is longer than 64 characters")
-    return value
+    try:
+        return _checked_text(
+            value, field="client_ref", max_length=MAX_CLIENT_REF_LENGTH
+        )
+    except InvalidMessageField as exc:
+        raise InvalidClientRef(str(exc)) from exc
+
+
+def validate_frame_text(
+    *,
+    content_ciphertext: object,
+    media_object_key: object,
+    media_mime_type: object,
+) -> tuple[str | None, str | None, str | None]:
+    """The same check for the other fields a raw frame carries.
+
+    `content`, `media_key` and `media_mime` reach a Text, a String(500) and a
+    String(100) column. The HTTP route validates them through its Pydantic
+    schema; the socket path passes them straight from the frame, and a wrong
+    type or an over-long value raised a database error that dropped the
+    caller's socket instead of rejecting the frame (round 7 of IL-DE-006).
+    """
+    return (
+        _checked_text(content_ciphertext, field="content"),
+        _checked_text(
+            media_object_key, field="media_key", max_length=MAX_MEDIA_KEY_LENGTH
+        ),
+        _checked_text(
+            media_mime_type, field="media_mime", max_length=MAX_MEDIA_MIME_LENGTH
+        ),
+    )
 
 
 class InvalidDestructTTL(ValueError):
@@ -173,6 +217,11 @@ async def save_message(
     ):
         raise BlockedDelivery
 
+    content_ciphertext, media_object_key, media_mime_type = validate_frame_text(
+        content_ciphertext=content_ciphertext,
+        media_object_key=media_object_key,
+        media_mime_type=media_mime_type,
+    )
     client_ref = validate_client_ref(client_ref)
     ttl = validate_destruct_after_seconds(destruct_after_seconds)
 
