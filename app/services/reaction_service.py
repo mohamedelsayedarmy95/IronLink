@@ -101,10 +101,17 @@ async def set_reaction(
         if member is None:
             raise ReactionTargetMissing
     else:
-        participants = {target.sender_id, target.recipient_id}
-        if sender_id not in participants:
+        if sender_id not in (target.sender_id, target.recipient_id):
             raise ReactionTargetMissing
-        other = (participants - {sender_id}).pop()
+        # Read the other participant from the message; do not derive it by
+        # subtraction. A note to yourself has one participant, so the
+        # difference was empty and `.pop()` raised KeyError - a 500 on the
+        # HTTP route and a dropped connection on the socket (round 5).
+        other = (
+            target.recipient_id
+            if target.sender_id == sender_id
+            else target.sender_id
+        )
         if recipient_id != other or group_id is not None:
             raise ReactionTargetMissing
 
