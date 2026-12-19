@@ -14,9 +14,9 @@ which commit, and what is still unknown. Nothing here is a scanner guess.
 
 | ID | Severity | Category | Component | State | One line |
 |---|---|---|---|---|---|
-| IL-DE-001 | High | Security | `app/services/ai_consent_service.py`, `app/api/routes/ai.py` | FIXED (CI pending) | A non-member could read a group's member roster through the AI consent state, and write a consent row for a group they are not in |
+| IL-DE-001 | High | Security | `app/services/ai_consent_service.py`, `app/api/routes/ai.py` | FIXED_TESTED (CI 50547698469) | A non-member could read a group's member roster through the AI consent state, and write a consent row for a group they are not in |
 | IL-DE-002 | Medium | Security | `app/services/ai_consent_service.py` (`require_direct`) | SUSPECTED | The same missing-relationship check on the direct scope: a caller who has never exchanged a message with `peer_id` learns that person's full name and that they have not consented |
-| IL-DE-003 | High | Security | `app/api/routes/groups.py` (`request_join`), `app/api/routes/group_entry.py` (`set_join_mode`) | CONFIRMED | An invite-only group can be joined without an invite through the legacy join route, which never reads `join_mode`, the ban list or the verification form |
+| IL-DE-003 | High | Security | `app/api/routes/groups.py` (`request_join`), `app/api/routes/group_entry.py` (`set_join_mode`) | FIXED_TESTED (CI 50549742480) | An invite-only group can be joined without an invite through the legacy join route, which never reads `join_mode`, the ban list or the verification form |
 | SEC-03 / RISK-01 | High | Security assurance | `frontend/lib/core/crypto/`, `libsignal_protocol_dart 0.8.2` | RESIDUAL_RISK | No independent cryptographic review of the Dart Signal implementation or the app-level composition around it |
 | CI-03 | High | CI/CD | `render.yaml:41`, `render.yaml:44` | BLOCKED | `autoDeploy: true` to the only environment, on the branch that also carries unreviewed work |
 | REL-04 | Medium | Reliability | message ordering | UNVERIFIED | Ordering guarantees undocumented and untested |
@@ -120,8 +120,30 @@ policy - or have it delegate to that logic rather than re-implementing a
 subset. The regression test has to drive both routes against the same group
 and assert they agree.
 
-**Instinct verdict** Confirmed, not fixed. **Muse verdict** REJECT - EXACT
-FINDING (this is the finding it named). Fix is queued for the next pass.
+**Fix** `app/api/routes/group_entry.py` now holds the whole decision in one
+function, `request_entry(db, group_id, user, message, answers)`. Both routes
+call it: `submit_request` is a thin wrapper that validates the result into
+`RequestOut`, and `groups.request_join` is a thin wrapper that validates it
+into `JoinRequestOut`. The older route's own copy of the checks is gone, so
+the two cannot drift apart again. Legitimate behaviour is unchanged: an open
+group still joins directly and bumps the epoch, a request-approval group
+still creates a pending request with its expiry, both response models are
+untouched.
+
+**Regression test** `tests/test_group_join_parity.py`, 7 tests. Parametrized
+over OPEN, REQUEST_APPROVAL and INVITE_ONLY: two fresh users, one group, one
+POSTs `/join` and the other POSTs `/entry-request`, and the test asserts the
+same status code, the same membership outcome and the same request state.
+Plus the invite-only case named directly, the banned case, and the two
+legitimate paths. Before the fix 3 of the 7 fail - "invite_only: /join said
+201 and /entry-request said 403 for the same group", and a banned user
+admitted by `/join` while `/entry-request` refused. After the fix 7 of 7 pass.
+
+**Instinct verdict** Fixed, tested. Commits `3723cac` (the refactor) and
+`aa2ea60` (the tests), candidate `aa2ea60f311a88c16654d5cd4de7a9f1b6ffe184`.
+CI run 50549742480 on that SHA: five jobs, all successful. **Muse verdict**
+Second review of the cumulative set requested and in progress at the time of
+this entry; the register is updated again when it returns.
 
 ---
 
