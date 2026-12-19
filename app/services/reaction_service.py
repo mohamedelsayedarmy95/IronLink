@@ -39,7 +39,7 @@ import structlog
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Message
+from app.models import GroupMember, Message
 from app.models.message import MessageType
 from app.services import message_service
 
@@ -73,6 +73,34 @@ async def set_reaction(
     # would keep a reference to something the sender asked to have removed.
     if target.deleted_for_everyone or message_service.is_expired(target):
         raise ReactionTargetMissing
+
+    # Reacting is a write into a conversation, so it needs the same
+    # participation check the read paths use. "If they could not see it, they
+    # could not have obtained its id" is an assumption about ids, not a check:
+    # a forwarded id, a shared device or a screenshot breaks it, and the
+    # result is a stranger writing a row into someone else's conversation and,
+    # on the socket path, pushing a frame to every member of a group they are
+    # not in (IL-DE-005). The conversation is taken from the message itself,
+    # never from the caller, so the caller cannot point a reaction at one
+    # conversation and file it in another.
+    if target.group_id is not None:
+        if group_id != target.group_id:
+            raise ReactionTargetMissing
+        member = await db.scalar(
+            select(GroupMember.id).where(
+                GroupMember.group_id == target.group_id,
+                GroupMember.user_id == sender_id,
+            )
+        )
+        if member is None:
+            raise ReactionTargetMissing
+    else:
+        participants = {target.sender_id, target.recipient_id}
+        if sender_id not in participants:
+            raise ReactionTargetMissing
+        other = (participants - {sender_id}).pop()
+        if recipient_id != other:
+            raise ReactionTargetMissing
 
     # Replace rather than accumulate. Delete first, unconditionally, so
     # clearing and changing are the same operation up to this point.
