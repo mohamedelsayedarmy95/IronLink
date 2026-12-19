@@ -28,7 +28,7 @@ to `join_mode = 'open'`. The detail is inside the IL-DE-004 entry.
 | IL-DE-003 | High | Security | `app/api/routes/groups.py` (`request_join`), `app/api/routes/group_entry.py` (`set_join_mode`) | REVIEW_ACCEPTED (CI 50552450497) | An invite-only group can be joined without an invite through the legacy join route, which never reads `join_mode`, the ban list or the verification form |
 | IL-DE-004 | Medium | Correctness | `app/api/routes/groups.py` (`create_group`) | REVIEW_ACCEPTED (CI 50552450497) - pre-merge data condition open | A group created through the legacy route with `join_approval_required=false` is stored as `request_approval`, because the route never sets `join_mode` and the column default wins |
 | IL-DE-005 | Medium | Security | `app/services/reaction_service.py` (`set_reaction`) | FIXED_TESTED (CI pending), three review rounds folded in | Any authenticated user holding a message id could write a reaction into a conversation they are not part of, and on the socket path have it pushed to every member of a group they are not in. A frame naming the right person and the wrong group did the same thing after the first fix |
-| IL-DE-006 | Medium | Robustness | `app/api/routes/websocket.py` (reaction and message frames), `app/services/message_service.py` | CONFIRMED, not fixed | A frame's `client_ref` reaches a `String(64)` column unchecked, so a long or non-string value raises a database truncation error that the socket handler does not catch and the caller's connection drops instead of the frame being rejected |
+| IL-DE-006 | Medium | Robustness | `app/api/routes/websocket.py` (reaction and message frames), `app/services/message_service.py` | FIXED_TESTED (CI pending) | A frame's `client_ref` reaches a `String(64)` column unchecked, so a long or non-string value raises a database truncation error that the socket handler does not catch and the caller's connection drops instead of the frame being rejected |
 | SEC-03 / RISK-01 | High | Security assurance | `frontend/lib/core/crypto/`, `libsignal_protocol_dart 0.8.2` | RESIDUAL_RISK | No independent cryptographic review of the Dart Signal implementation or the app-level composition around it |
 | CI-03 | High | CI/CD | `render.yaml:41`, `render.yaml:44` | BLOCKED | `autoDeploy: true` to the only environment, on the branch that also carries unreviewed work |
 | REL-04 | Medium | Reliability | message ordering | UNVERIFIED | Ordering guarantees undocumented and untested |
@@ -297,8 +297,8 @@ first, so it is recorded rather than applied.
 
 ## IL-DE-006 - a frame's client_ref reaches the database unchecked
 
-**Severity** Medium. **Category** Robustness. **State** CONFIRMED, found by
-Muse in review round 6, not fixed. **Baseline** `43485f362bcc5750491536a2e9cc28737f449fb9`.
+**Severity** Medium. **Category** Robustness. **State** FIXED_TESTED, found
+by Muse in review round 6. **Baseline** `43485f362bcc5750491536a2e9cc28737f449fb9`.
 
 **Evidence** `app/api/routes/websocket.py:436-437` passes `frame.get("client_ref")`
 straight into `set_reaction`, and `save_message` stores it in
@@ -315,11 +315,29 @@ reaction without complaint. The substance of the finding stands, on the
 neighbouring column, and it is not specific to reactions: the message frames
 pass `client_ref` the same way.
 
-**Why it is not fixed in this pass** It needs a decision about where frame
-shape is validated - rejecting the frame with a typed error at the edge, or
-bounds-checking `client_ref` in `save_message` where both transports meet -
-and the same fix would touch every frame type, not the reaction path alone.
-Recorded so it is not lost.
+**Fix** The bound lives in `message_service.validate_client_ref`, next to
+`validate_destruct_after_seconds` and for the same stated reason: the WebSocket
+path receives raw JSON, so validation belongs where both transports and every
+frame type meet rather than in one caller. It refuses anything that is not a
+string, and anything longer than `MAX_CLIENT_REF_LENGTH = 64`, which is the
+column's own bound. `save_message` calls it before the idempotency lookup, and
+`save_group_message` calls it too, because the group path stores `client_ref`
+itself rather than going through `save_message`. The three frame branches that
+carry a `client_ref` - direct messages, reactions and group messages - catch
+`InvalidClientRef` and reject the frame, which is the shape `destruct_after`
+already had.
+
+**Regression test** `tests/test_client_ref_bounds.py`, 6 tests: a long key
+refused on a direct message, a non-string key refused there, a 64-character key
+stored, a long key refused on a reaction, a long key refused on a group
+message, and the bound itself accepting `None` and refusing each bad type.
+Before the fix the first five fail, four of them because the function did not
+exist yet and the fifth on the bound itself; the behaviour they replace is the
+probe below, which is the evidence that the defect was real. After the fix, 6
+of 6 pass, and the client_ref, reaction and reply suites together are 23
+passed. The group messaging and join-parity suites are 100 passed with 4
+failures that are the Python-3.10 `enum.StrEnum` import, present before this
+change.
 
 ---
 
