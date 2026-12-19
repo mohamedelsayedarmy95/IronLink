@@ -1,0 +1,247 @@
+# IronLink defect register
+
+Mission IL-SOVEREIGN-DEFECT-ERADICATION-01. Baseline: `staging/infra-recovery-03`
+at `43485f362bcc5750491536a2e9cc28737f449fb9`. Repair branch:
+`fix/ironlink-instinct-muse-hardening-20261220`.
+
+This register is the single authoritative list. It starts from the findings
+already written in the repository (`docs/REPOSITORY_AUDIT_v4.md`,
+`docs/REPOSITORY_AUDIT_v5.md`, `docs/REMAINING_SCOPE.md`) and adds what this
+pass confirmed in the source. Every entry says what was actually checked, at
+which commit, and what is still unknown. Nothing here is a scanner guess.
+
+## Register
+
+| ID | Severity | Category | Component | State | One line |
+|---|---|---|---|---|---|
+| IL-DE-001 | High | Security | `app/services/ai_consent_service.py`, `app/api/routes/ai.py` | FIXED_TESTED (CI 50547698469) | A non-member could read a group's member roster through the AI consent state, and write a consent row for a group they are not in |
+| IL-DE-002 | Medium | Security | `app/services/ai_consent_service.py` (`require_direct`) | SUSPECTED | The same missing-relationship check on the direct scope: a caller who has never exchanged a message with `peer_id` learns that person's full name and that they have not consented |
+| IL-DE-003 | High | Security | `app/api/routes/groups.py` (`request_join`), `app/api/routes/group_entry.py` (`set_join_mode`) | FIXED_TESTED (CI 50549742480) | An invite-only group can be joined without an invite through the legacy join route, which never reads `join_mode`, the ban list or the verification form |
+| IL-DE-004 | Medium | Correctness | `app/api/routes/groups.py` (`create_group`) | CONFIRMED | A group created through the legacy route with `join_approval_required=false` is stored as `request_approval`, because the route never sets `join_mode` and the column default wins |
+| SEC-03 / RISK-01 | High | Security assurance | `frontend/lib/core/crypto/`, `libsignal_protocol_dart 0.8.2` | RESIDUAL_RISK | No independent cryptographic review of the Dart Signal implementation or the app-level composition around it |
+| CI-03 | High | CI/CD | `render.yaml:41`, `render.yaml:44` | BLOCKED | `autoDeploy: true` to the only environment, on the branch that also carries unreviewed work |
+| REL-04 | Medium | Reliability | message ordering | UNVERIFIED | Ordering guarantees undocumented and untested |
+| PERF-01 | Unknown | Performance | Flutter client | EVIDENCE NOT AVAILABLE | No profiling on a real device, ever |
+| TD-02 | Low | Engineering quality | repository | CONFIRMED | No ADRs for decisions that are already load-bearing |
+
+Resolved findings carried from the earlier audits are recorded below rather
+than deleted, so a later pass does not reopen them by accident.
+
+---
+
+## IL-DE-001 - a group's consent state was readable by a non-member
+
+**Severity** High. **Category** Security - broken authorization, information
+disclosure. **Baseline** `43485f362bcc5750491536a2e9cc28737f449fb9`.
+
+**Affected component** `app/services/ai_consent_service.py`
+(`require_group`, line 124 at baseline) and `app/api/routes/ai.py`
+(`read_consent` line 150, `set_consent` line 194, `_require_consent` line 99).
+
+**Evidence** `require_group` read the member list and returned it as the
+"missing consent" set without ever asking whether the caller was in that
+group. `read_consent` passed the result straight to `missing_names`, and the
+403 body from `_require_consent` carried the same names in `waiting_on`. The
+group routes deliberately keep the member list behind membership; this path
+did not.
+
+**Reproduction** A logged-in user who is not a member calls
+`GET /api/v1/ai/consent?group_id=<any real group id>` and receives
+`200` with `waiting_on` naming the members who have not agreed, plus
+`total_participants`. `POST /api/v1/ai/translate` with that `group_id` returns
+`403` with the same names. `PUT /api/v1/ai/consent` with that `group_id`
+creates an `ai_consent` row for the outsider before any check runs.
+
+**Impact** Anyone holding a group id - a removed member, a forwarded
+invitation, a screenshot - can enumerate the current membership and its size,
+and can leave rows in the consent table for groups they are not part of.
+Group ids are UUIDs, so this needs an id in hand; it is not an enumeration of
+the whole database.
+
+**Root cause** Consent state was treated as a property of the group alone.
+It is a property of the group *as seen by one of its members*: the answer is
+a membership list, and nothing checked the caller's relationship to the scope.
+
+**Fix** `require_membership(db, group_id, user_id)` resolves the member list
+and raises `NotAMember` when the caller is not among them. `require_group`
+calls it first, so every AI endpoint that needs group consent inherits the
+check. `read_consent` and `set_consent` call it before reading or writing
+anything, and every route maps `NotAMember` to `404 "group not found"` - the
+same answer an unknown id gets, so the endpoint is not an oracle for which
+groups exist.
+
+**Regression test** `tests/test_ai_consent_scope.py` (6 tests, real HTTP
+against a real PostgreSQL schema). Before the fix, 4 of the 6 fail: the read
+returns the roster, the write leaves a row behind, the AI endpoint answers
+403 with names, and the service has no `NotAMember` to raise. After the fix
+all 6 pass, and the two member-path tests prove the check did not close the
+feature.
+
+**Instinct verdict** Fixed, tested. **Muse verdict** REJECT - the fix itself
+was accepted as complete for the AI-consent paths, but Muse's review of the
+same candidate found a separate path to the roster (IL-DE-003) and withheld
+acceptance for that reason. The verbatim review is in `INDEPENDENT_REVIEW.md`.
+State therefore stays `FIXED_TESTED`, not `REVIEW_ACCEPTED`.
+
+**Residual** The direct (one-to-one) scope has the same shape and is not
+fixed here; see IL-DE-002.
+
+---
+
+## IL-DE-003 - an invite-only group can be joined without an invite
+
+**Severity** High. **Category** Security - broken authorization, membership
+bypass. **Baseline** `43485f362bcc5750491536a2e9cc28737f449fb9`, still
+present at `47c513f20c7cea1b774c3ef919a493b3e7298fff`. **State** CONFIRMED
+(found by Muse, verified in the source by Instinct). Not fixed yet.
+
+**Evidence** `app/api/routes/group_entry.py:405` sets the legacy boolean from
+the new mode as `join_approval_required = (join_mode == REQUEST_APPROVAL)`, so
+a group set to `INVITE_ONLY` carries `join_approval_required = False` - the
+same value an open group carries. `app/api/routes/groups.py:268-312`
+(`request_join`, the older route, still mounted in `app/main.py`) checks only
+that the group exists, that the caller is not already a member and that no
+request is pending; then, at `groups.py:290-299`, it joins the caller
+immediately whenever `join_approval_required` is false. It never reads
+`join_mode`, never calls the ban check, and never looks at the verification
+form. The newer `submit_request` refuses invite-only groups
+(`group_entry.py:438-441`) and checks bans first (`group_entry.py:430-431`),
+so the two routes disagree about the same group.
+
+**Impact** Any authenticated user holding an invite-only group's id becomes a
+member without an invite, and from there reads the member roster
+(`groups.py:166-189`), the group's message history, and the consent state that
+IL-DE-001 just closed. The same route also lets a banned or previously
+rejected user open a fresh pending request in an approval-required group,
+skipping the ban check and the form.
+
+**Fix direction (not implemented)** Make `request_join` consult the same
+rules as `submit_request` - `join_mode`, ban state, verification form, rejoin
+policy - or have it delegate to that logic rather than re-implementing a
+subset. The regression test has to drive both routes against the same group
+and assert they agree.
+
+**Fix** `app/api/routes/group_entry.py` now holds the whole decision in one
+function, `request_entry(db, group_id, user, message, answers)`. Both routes
+call it: `submit_request` is a thin wrapper that validates the result into
+`RequestOut`, and `groups.request_join` is a thin wrapper that validates it
+into `JoinRequestOut`. The older route's own copy of the checks is gone, so
+the two cannot drift apart again. Legitimate behaviour is unchanged: an open
+group still joins directly and bumps the epoch, a request-approval group
+still creates a pending request with its expiry, both response models are
+untouched.
+
+**Regression test** `tests/test_group_join_parity.py`, 7 tests. Parametrized
+over OPEN, REQUEST_APPROVAL and INVITE_ONLY: two fresh users, one group, one
+POSTs `/join` and the other POSTs `/entry-request`, and the test asserts the
+same status code, the same membership outcome and the same request state.
+Plus the invite-only case named directly, the banned case, and the two
+legitimate paths. Before the fix 3 of the 7 fail - "invite_only: /join said
+201 and /entry-request said 403 for the same group", and a banned user
+admitted by `/join` while `/entry-request` refused. After the fix 7 of 7 pass.
+
+**Instinct verdict** Fixed, tested. Commits `3723cac` (the refactor) and
+`aa2ea60` (the tests). CI run 50549742480 on `aa2ea60`: five jobs, all
+successful. **Muse verdict, round 2** REJECT - EXACT FINDING, and it found a
+real regression this refactor introduced: on a REQUEST_APPROVAL group with a
+verification form, the older route passed `answers=None` into
+`validate_answers`, which dereferences it, so the route returned 500 where
+the caller was owed a 422. Fixed by passing `answers or {}` and covered by a
+new parity test that drives both routes against a form-gated group and
+asserts 422 with `field_errors` from each. Muse's second finding from that
+round, the legacy create route, is IL-DE-004 above.
+
+---
+
+## IL-DE-004 - the legacy create route silently flips an open group to approval-required
+
+**Severity** Medium. **Category** Correctness. **State** CONFIRMED, found by
+Muse in review round 2, not fixed yet. **Baseline**
+`43485f362bcc5750491536a2e9cc28737f449fb9`, still present at `a11d268`.
+
+**Evidence** `app/api/routes/groups.py:134-140` creates a group with
+`join_approval_required=body.join_approval_required` and never sets
+`join_mode`. The column default is `request_approval`
+(`app/models/group.py:132-136`). So a legacy client that asks for an open
+group (`join_approval_required=false`) gets a group whose `join_mode` is
+`request_approval`, and every newer read path - the entry routes, the group
+settings screen - treats it as gated.
+
+**Impact** Not a way in: it errs restrictive. It is a silent change of the
+access policy the creator chose, and the creator has no reason to look for it
+because the flag they set reads back correctly.
+
+**Fix direction (not implemented)** Derive `join_mode` from the legacy boolean
+at creation, the same way `set_join_mode` keeps the boolean in sync on write:
+`join_mode = OPEN if not body.join_approval_required else REQUEST_APPROVAL`.
+A regression test should create through the legacy route with the flag false
+and assert both `join_approval_required` and `join_mode` say open.
+
+---
+
+## IL-DE-002 - the same gap on the direct scope (not fixed in this pass)
+
+**Severity** Medium. **Category** Security - information disclosure.
+**State** SUSPECTED (confirmed by reading the code; not yet reproduced
+end-to-end, and deliberately not fixed in the IL-DE-001 commit).
+
+`require_direct` checks both parties' consent rows but never checks that the
+caller has any relationship with `peer_id`. `read_consent` then returns the
+peer's full name in `waiting_on` when they have not consented. A caller who
+knows a user's UUID learns their name and their consent state without sharing
+a conversation with them. Lower impact than IL-DE-001 - user ids are not
+secret to anyone who has received a message from that user - but it is the
+same class of missing check, and the fix belongs with a decision about what
+counts as "a conversation" (an existing message, a contact match, or a
+pending chat).
+
+---
+
+## Resolved findings, re-checked at the baseline
+
+### SEC-01 - push notification carried message-derived content
+**State** RESOLVED at `43485f3`. `app/services/push_service.py:115`
+(`send_message_push`) takes no preview argument at all; the notification is
+built at line 146 as `messaging.Notification(title=sender_name)` with no body,
+and the docstring records why. The broadcast path still carries an
+administrator's own text, which is authored by the sender of the broadcast,
+not derived from a user's message. No further action.
+
+### SEC-02 - conversation preview was a slice of ciphertext
+**State** RESOLVED at `43485f3`. `app/api/routes/chats.py:109-128` sets
+`preview = None` and only substitutes a type label (`[image]`, `[voice]`) for
+non-text messages, which is a fact about the message kind rather than its
+content. The client renders the preview from its own decrypted history.
+
+### SEC-03 / RISK-01 - no independent cryptographic review
+**State** RESIDUAL_RISK, not a code defect. The X3DH and Double Ratchet
+primitives come from `libsignal_protocol_dart 0.8.2` (a pure-Dart
+reimplementation with no published audit), and roughly 500 lines of
+application-level composition sit on top of it in
+`frontend/lib/core/crypto/`. `docs/CRYPTO_REVIEW_SCOPE.md` defines the review
+that would close this. It cannot be closed by a code change in this mission,
+and a model-based review is not a substitute for an independent one.
+
+### CI-03 - autoDeploy to the only environment
+**State** BLOCKED. `render.yaml:41` pins the service to
+`staging/infra-recovery-03` and `render.yaml:44` sets `autoDeploy: true`, so a
+merge or push on that branch is a production deploy with no staging step.
+Changing it is a Render and branch-policy decision that this mission is not
+authorized to make. Recorded for the Director.
+
+### REL-04, PERF-01, TD-02
+Carried forward from v5 unchanged. None of them is a source defect that can be
+corrected in a bounded commit: ordering needs a specification before a test,
+profiling needs a device, and ADRs are documentation the Director may or may
+not want.
+
+---
+
+## How this register grows
+
+Each pass adds entries only with the evidence that justifies their state.
+`SUSPECTED` moves to `CONFIRMED` on a reproduction, and to `FIXED_TESTED` on a
+regression test that fails before the change and passes after it.
+`REVIEW_ACCEPTED` requires Muse's independent review of the diff, not this
+register's summary. Findings that are refused as incorrect are recorded as
+`FALSE_POSITIVE` with the reason, so they are not re-litigated.
