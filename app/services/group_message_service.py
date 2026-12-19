@@ -105,6 +105,11 @@ async def save_group_message(
     would turn a personal boundary into a way to disrupt everyone else's
     conversation.
     """
+    # The bound is checked before the idempotency lookup, because the lookup
+    # itself compares against the column and would raise the same database
+    # error the check exists to prevent (IL-DE-006).
+    client_ref = message_service.validate_client_ref(client_ref)
+
     # Same idempotency as the direct path: a reconnecting client resends, and
     # the fan-out would otherwise repeat the message to every member.
     if client_ref is not None:
