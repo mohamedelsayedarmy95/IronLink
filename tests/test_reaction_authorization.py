@@ -239,3 +239,37 @@ async def test_a_group_reaction_cannot_be_filed_at_a_person(db):
             db, sender_id=member.id, target_id=message.id, recipient_id=carol.id,
             group_id=group.id, content_ciphertext="ciphertext",
         )
+
+
+# ── A note to yourself is a conversation with one participant ───────────────
+#
+# Round 5 of the independent review found this. `save_message` accepts a direct
+# message whose sender and recipient are the same user, and nothing upstream
+# refuses one. The participation set then holds a single element, so the set
+# difference that used to derive "the other person" came back empty and
+# `.pop()` raised KeyError: an unhandled 500 on the HTTP route, and on the
+# socket path an exception the handler does not catch, so the caller's
+# connection dropped. The other participant is now read from the message
+# instead of derived by subtraction.
+
+async def test_reacting_to_your_own_note_does_not_crash(db):
+    alice = await _user(db, "alice")
+    note = await _dm(db, alice, alice)
+
+    reaction = await reaction_service.set_reaction(
+        db, sender_id=alice.id, target_id=note.id, recipient_id=alice.id,
+        group_id=None, content_ciphertext="ciphertext",
+    )
+    assert reaction is not None and reaction.reply_to_id == note.id
+
+
+async def test_a_note_to_yourself_cannot_file_the_reaction_at_someone_else(db):
+    alice = await _user(db, "alice")
+    bob = await _user(db, "bob")
+    note = await _dm(db, alice, alice)
+
+    with pytest.raises(reaction_service.ReactionTargetMissing):
+        await reaction_service.set_reaction(
+            db, sender_id=alice.id, target_id=note.id, recipient_id=bob.id,
+            group_id=None, content_ciphertext="ciphertext",
+        )
