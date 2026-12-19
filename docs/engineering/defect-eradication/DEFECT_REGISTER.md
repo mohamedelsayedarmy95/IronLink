@@ -28,7 +28,7 @@ to `join_mode = 'open'`. The detail is inside the IL-DE-004 entry.
 | IL-DE-003 | High | Security | `app/api/routes/groups.py` (`request_join`), `app/api/routes/group_entry.py` (`set_join_mode`) | REVIEW_ACCEPTED (CI 50552450497) | An invite-only group can be joined without an invite through the legacy join route, which never reads `join_mode`, the ban list or the verification form |
 | IL-DE-004 | Medium | Correctness | `app/api/routes/groups.py` (`create_group`) | REVIEW_ACCEPTED (CI 50552450497) - pre-merge data condition open | A group created through the legacy route with `join_approval_required=false` is stored as `request_approval`, because the route never sets `join_mode` and the column default wins |
 | IL-DE-005 | Medium | Security | `app/services/reaction_service.py` (`set_reaction`) | FIXED_TESTED (CI pending), three review rounds folded in | Any authenticated user holding a message id could write a reaction into a conversation they are not part of, and on the socket path have it pushed to every member of a group they are not in. A frame naming the right person and the wrong group did the same thing after the first fix |
-| IL-DE-006 | Medium | Robustness | `app/api/routes/websocket.py` (reaction and message frames), `app/services/message_service.py` | FIXED_TESTED (CI pending) | A frame's `client_ref` reaches a `String(64)` column unchecked, so a long or non-string value raises a database truncation error that the socket handler does not catch and the caller's connection drops instead of the frame being rejected |
+| IL-DE-006 | Medium | Robustness | `app/api/routes/websocket.py` (reaction and message frames), `app/services/message_service.py`, `app/services/group_message_service.py` | FIXED_TESTED (CI pending) | Raw frame fields reach typed and bounded columns unchecked - `client_ref`, `content`, `media_key`, `media_mime` - so a wrong type or an over-long value raises a database error the socket handler does not catch and the caller's connection drops instead of the frame being rejected |
 | SEC-03 / RISK-01 | High | Security assurance | `frontend/lib/core/crypto/`, `libsignal_protocol_dart 0.8.2` | RESIDUAL_RISK | No independent cryptographic review of the Dart Signal implementation or the app-level composition around it |
 | CI-03 | High | CI/CD | `render.yaml:41`, `render.yaml:44` | BLOCKED | `autoDeploy: true` to the only environment, on the branch that also carries unreviewed work |
 | REL-04 | Medium | Reliability | message ordering | UNVERIFIED | Ordering guarantees undocumented and untested |
@@ -327,17 +327,40 @@ carry a `client_ref` - direct messages, reactions and group messages - catch
 `InvalidClientRef` and reject the frame, which is the shape `destruct_after`
 already had.
 
-**Regression test** `tests/test_client_ref_bounds.py`, 6 tests: a long key
+**Round 7 found the same mechanism on the neighbouring fields.** Muse named
+`content`, `media_key` and `media_mime`: all three come off the same raw frame,
+reach a Text, a `String(500)` and a `String(100)` column, and the HTTP route
+validates them through its Pydantic schema while the socket path does not. A
+probe against PostgreSQL 16 before the change: an integer `content` raises
+`DataError`, a 600-character `media_key` raises
+`StringDataRightTruncationError`, an integer `media_mime` raises `DataError` and
+a 200-character one truncates. Muse was right again.
+
+It also corrected the register on one point, and the correction stands. Round 6
+said the finding was wrong about `content_ciphertext`; that is only true of the
+length half, because the column is Text and stores 500 characters happily. The
+type half was right - an integer content raises `DataError` - and it is closed
+now.
+
+**Fix, extended** `message_service.validate_frame_text` applies the same check
+to all three fields, with the column bounds beside it
+(`MAX_MEDIA_KEY_LENGTH = 500`, `MAX_MEDIA_MIME_LENGTH = 100`), and both services
+call it. `InvalidClientRef` is now a subclass of `InvalidMessageField`, so the
+three frame branches catch one error, reject the frame with the field named and
+nothing about its contents.
+
+**Regression test** `tests/test_client_ref_bounds.py`, 11 tests: a long key
 refused on a direct message, a non-string key refused there, a 64-character key
 stored, a long key refused on a reaction, a long key refused on a group
-message, and the bound itself accepting `None` and refusing each bad type.
-Before the fix the first five fail, four of them because the function did not
-exist yet and the fifth on the bound itself; the behaviour they replace is the
-probe below, which is the evidence that the defect was real. After the fix, 6
-of 6 pass, and the client_ref, reaction and reply suites together are 23
-passed. The group messaging and join-parity suites are 100 passed with 4
-failures that are the Python-3.10 `enum.StrEnum` import, present before this
-change.
+message, the bound itself accepting `None` and refusing each bad type, plus the
+round-7 four (non-string content, over-long media_key, non-string media_key,
+over-long media_mime) and a case that stores 5000 characters of content with a
+500-character media key and an ordinary mime type. Before the fix the
+round-6 five and the round-7 four fail, the first on the bound itself and the
+rest on the database errors the probe recorded. After it, 11 of 11 pass, and
+the client_ref, reaction and reply suites together are 28 passed. The group
+messaging and join-parity suites are 100 passed with 4 failures that are the
+Python-3.10 `enum.StrEnum` import, present before this change.
 
 ---
 
