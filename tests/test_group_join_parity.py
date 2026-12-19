@@ -35,6 +35,7 @@ from app.models import (
     GroupJoinRequest,
     GroupMember,
     GroupRole,
+    PlatformBan,
     User,
     UserSession,
 )
@@ -272,7 +273,7 @@ async def test_a_form_gated_group_answers_422_on_both_routes(world):
     world["db"].add(form)
     await world["db"].flush()
     world["db"].add(VerificationFormField(
-        form_id=form.id, field_type="short_text", label="Why do you want in?",
+        form_id=form.id, field_type="text_short", label="Why do you want in?",
         is_required=True, order_index=0,
     ))
     await world["db"].flush()
@@ -288,3 +289,142 @@ async def test_a_form_gated_group_answers_422_on_both_routes(world):
     assert legacy.status_code == 422, legacy.text
     assert controlled.status_code == 422, controlled.text
     assert legacy.json()["detail"]["field_errors"]
+
+
+# ── The legacy create route must store the mode it was asked for ────────────
+
+async def test_the_legacy_create_route_stores_the_mode_it_was_asked_for(world):
+    """IL-DE-004. The route only knows the legacy boolean; left to the column
+    default every group it created was request_approval, so a client asking
+    for an open group silently got a gated one."""
+    await world["make_user"]("creator")
+
+    opened = await post(
+        world, "creator", "/groups",
+        json={"name": "legacy open", "join_approval_required": False},
+    )
+    gated = await post(
+        world, "creator", "/groups",
+        json={"name": "legacy gated", "join_approval_required": True},
+    )
+    assert opened.status_code == 201 and gated.status_code == 201
+
+    open_group = await world["db"].scalar(
+        select(Group).where(Group.name == "legacy open")
+    )
+    gated_group = await world["db"].scalar(
+        select(Group).where(Group.name == "legacy gated")
+    )
+    assert open_group.join_approval_required is False
+    assert open_group.join_mode == GroupJoinMode.OPEN
+    assert gated_group.join_approval_required is True
+    assert gated_group.join_mode == GroupJoinMode.REQUEST_APPROVAL
+
+
+# ── The paths Muse asked about: platform ban, expiry, rejection, rejoin ─────
+
+async def test_a_platform_banned_user_is_refused_by_either_route(world):
+    banned_legacy = await world["make_user"]("pb-legacy")
+    banned_controlled = await world["make_user"]("pb-controlled")
+    group = await world["make_group"]("platform-bans", GroupJoinMode.OPEN)
+    world["db"].add_all([
+        PlatformBan(user_id=banned_legacy.id, reason="test"),
+        PlatformBan(user_id=banned_controlled.id, reason="test"),
+    ])
+    await world["db"].flush()
+
+    legacy = await post(world, "pb-legacy", f"/groups/{group.id}/join")
+    controlled = await post(world, "pb-controlled", f"/groups/{group.id}/entry-request")
+
+    assert legacy.status_code == controlled.status_code == 403
+    assert await _member(world, group.id, banned_legacy.id) is None
+    assert await _member(world, group.id, banned_controlled.id) is None
+
+
+async def test_an_expired_request_does_not_block_a_fresh_one_on_either_route(world):
+    legacy_user = await world["make_user"]("exp-legacy")
+    controlled_user = await world["make_user"]("exp-controlled")
+    group = await world["make_group"]("expiry", GroupJoinMode.REQUEST_APPROVAL)
+    past = datetime.now(timezone.utc) - timedelta(days=30)
+    world["db"].add_all([
+        GroupJoinRequest(group_id=group.id, user_id=legacy_user.id,
+                         status="pending", expires_at=past),
+        GroupJoinRequest(group_id=group.id, user_id=controlled_user.id,
+                         status="pending", expires_at=past),
+    ])
+    await world["db"].flush()
+
+    legacy = await post(world, "exp-legacy", f"/groups/{group.id}/join")
+    controlled = await post(world, "exp-controlled", f"/groups/{group.id}/entry-request")
+
+    assert legacy.status_code == controlled.status_code == 201
+    for user in (legacy_user, controlled_user):
+        req = await _request(world, group.id, user.id)
+        assert req.status == "pending"
+
+
+async def test_a_rejected_user_follows_allow_rejoin_on_either_route(world):
+    closed_legacy = await world["make_user"]("rej-legacy")
+    closed_controlled = await world["make_user"]("rej-controlled")
+    open_legacy = await world["make_user"]("rej2-legacy")
+    open_controlled = await world["make_user"]("rej2-controlled")
+
+    closed = await world["make_group"]("no-rejoin", GroupJoinMode.REQUEST_APPROVAL)
+    closed.allow_rejoin = False
+    reopened = await world["make_group"]("allow-rejoin", GroupJoinMode.REQUEST_APPROVAL)
+    reopened.allow_rejoin = True
+    world["db"].add_all([
+        GroupJoinRequest(group_id=closed.id, user_id=closed_legacy.id, status="rejected"),
+        GroupJoinRequest(group_id=closed.id, user_id=closed_controlled.id, status="rejected"),
+        GroupJoinRequest(group_id=reopened.id, user_id=open_legacy.id, status="rejected"),
+        GroupJoinRequest(group_id=reopened.id, user_id=open_controlled.id, status="rejected"),
+    ])
+    await world["db"].flush()
+
+    blocked_legacy = await post(world, "rej-legacy", f"/groups/{closed.id}/join")
+    blocked_controlled = await post(world, "rej-controlled", f"/groups/{closed.id}/entry-request")
+    assert blocked_legacy.status_code == blocked_controlled.status_code == 403
+
+    allowed_legacy = await post(world, "rej2-legacy", f"/groups/{reopened.id}/join")
+    allowed_controlled = await post(world, "rej2-controlled", f"/groups/{reopened.id}/entry-request")
+    assert allowed_legacy.status_code == allowed_controlled.status_code == 201
+
+
+async def test_the_request_keeps_the_message_answers_expiry_and_form(world):
+    """Both routes must leave the same record behind: the message the person
+    wrote, the answers validated against the form that was active, a snapshot
+    of that form, and an expiry."""
+    await world["make_user"]("recorder-legacy")
+    await world["make_user"]("recorder-controlled")
+    creator = await world["make_user"]("form-owner")
+    form = VerificationForm(name="entry form", created_by_id=creator.id)
+    world["db"].add(form)
+    await world["db"].flush()
+    field = VerificationFormField(
+        form_id=form.id, field_type="text_short", label="Why?",
+        is_required=True, order_index=0,
+    )
+    world["db"].add(field)
+    await world["db"].flush()
+    group = await world["make_group"]("records", GroupJoinMode.REQUEST_APPROVAL)
+    group.verification_form_id = form.id
+    await world["db"].flush()
+
+    # The older route sends no answers, so it is refused on a form-gated group;
+    # the newer one sends them and must store exactly what was asked.
+    refused = await post(world, "recorder-legacy", f"/groups/{group.id}/join")
+    assert refused.status_code == 422
+    accepted = await post(
+        world, "recorder-controlled", f"/groups/{group.id}/entry-request",
+        json={"message": "please", "answers": {str(field.id): "because"}},
+    )
+    assert accepted.status_code == 201
+
+    req = await _request(
+        world, group.id, (await _user_by_name(world, "recorder-controlled")).id
+    )
+    assert req.message == "please"
+    assert req.answers == {str(field.id): "because"}
+    assert req.form_id == form.id
+    assert req.expires_at is not None
+    assert req.status == "pending"
