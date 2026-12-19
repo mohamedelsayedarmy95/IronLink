@@ -17,7 +17,7 @@ which commit, and what is still unknown. Nothing here is a scanner guess.
 | IL-DE-001 | High | Security | `app/services/ai_consent_service.py`, `app/api/routes/ai.py` | FIXED_TESTED (CI 50547698469) | A non-member could read a group's member roster through the AI consent state, and write a consent row for a group they are not in |
 | IL-DE-002 | Medium | Security | `app/services/ai_consent_service.py` (`require_direct`) | SUSPECTED | The same missing-relationship check on the direct scope: a caller who has never exchanged a message with `peer_id` learns that person's full name and that they have not consented |
 | IL-DE-003 | High | Security | `app/api/routes/groups.py` (`request_join`), `app/api/routes/group_entry.py` (`set_join_mode`) | FIXED_TESTED (CI 50549742480) | An invite-only group can be joined without an invite through the legacy join route, which never reads `join_mode`, the ban list or the verification form |
-| IL-DE-004 | Medium | Correctness | `app/api/routes/groups.py` (`create_group`) | CONFIRMED | A group created through the legacy route with `join_approval_required=false` is stored as `request_approval`, because the route never sets `join_mode` and the column default wins |
+| IL-DE-004 | Medium | Correctness | `app/api/routes/groups.py` (`create_group`) | FIXED_TESTED (CI 50552450497) | A group created through the legacy route with `join_approval_required=false` is stored as `request_approval`, because the route never sets `join_mode` and the column default wins |
 | SEC-03 / RISK-01 | High | Security assurance | `frontend/lib/core/crypto/`, `libsignal_protocol_dart 0.8.2` | RESIDUAL_RISK | No independent cryptographic review of the Dart Signal implementation or the app-level composition around it |
 | CI-03 | High | CI/CD | `render.yaml:41`, `render.yaml:44` | BLOCKED | `autoDeploy: true` to the only environment, on the branch that also carries unreviewed work |
 | REL-04 | Medium | Reliability | message ordering | UNVERIFIED | Ordering guarantees undocumented and untested |
@@ -171,11 +171,29 @@ settings screen - treats it as gated.
 access policy the creator chose, and the creator has no reason to look for it
 because the flag they set reads back correctly.
 
-**Fix direction (not implemented)** Derive `join_mode` from the legacy boolean
-at creation, the same way `set_join_mode` keeps the boolean in sync on write:
-`join_mode = OPEN if not body.join_approval_required else REQUEST_APPROVAL`.
-A regression test should create through the legacy route with the flag false
-and assert both `join_approval_required` and `join_mode` say open.
+**Fix** `create_group` now derives `join_mode` from the legacy boolean it
+receives, the same mapping `set_join_mode` writes on every later change:
+`REQUEST_APPROVAL` when `join_approval_required` is true, `OPEN` when false.
+Commit `da6d391`, candidate `0eb9ab83db80438af5e30dd92f217920cf5b8857`.
+
+**Regression test** `test_the_legacy_create_route_stores_the_mode_it_was_asked_for`
+creates through the legacy route both ways and asserts both columns agree with
+what was asked. Before the fix it fails with
+`assert 'request_approval' == <GroupJoinMode.OPEN: 'open'>`; after it passes.
+
+**Instinct verdict** Fixed, tested. CI run 50552450497 on that SHA: five jobs,
+all successful. **Muse verdict, round 3** ACCEPT, with one condition recorded
+below and one documentation note that this entry answers.
+
+**PRE-MERGE CONDITION, from Muse round 3.** Groups created by the old legacy
+route before this fix are stored with `join_approval_required = false` and
+`join_mode = request_approval`. The old route admitted those as open; the
+fixed routes read `join_mode` and would gate them. That pair cannot be produced
+by `set_join_mode` or by the fixed create route, so the affected rows are
+identifiable: before this branch is merged and deployed, count them in the
+deployed database and either confirm the count is zero or backfill them to
+`join_mode = 'open'`. This is a data decision for the Director, not something
+the code change can settle, and it is not done.
 
 ---
 
