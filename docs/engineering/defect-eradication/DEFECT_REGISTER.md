@@ -10,14 +10,24 @@ already written in the repository (`docs/REPOSITORY_AUDIT_v4.md`,
 pass confirmed in the source. Every entry says what was actually checked, at
 which commit, and what is still unknown. Nothing here is a scanner guess.
 
+## Open condition before any merge
+
+IL-DE-004 is accepted as a code change, and it carries a data condition that
+has to be settled before this branch is merged and deployed: groups created by
+the old legacy route are stored with `join_approval_required = false` and
+`join_mode = 'request_approval'`, which the fixed routes read as gated. Count
+those rows in the deployed database and either confirm zero or backfill them
+to `join_mode = 'open'`. The detail is inside the IL-DE-004 entry.
+
 ## Register
 
 | ID | Severity | Category | Component | State | One line |
 |---|---|---|---|---|---|
-| IL-DE-001 | High | Security | `app/services/ai_consent_service.py`, `app/api/routes/ai.py` | FIXED_TESTED (CI 50547698469) | A non-member could read a group's member roster through the AI consent state, and write a consent row for a group they are not in |
+| IL-DE-001 | High | Security | `app/services/ai_consent_service.py`, `app/api/routes/ai.py` | REVIEW_ACCEPTED (CI 50547698469) | A non-member could read a group's member roster through the AI consent state, and write a consent row for a group they are not in |
 | IL-DE-002 | Medium | Security | `app/services/ai_consent_service.py` (`require_direct`) | SUSPECTED | The same missing-relationship check on the direct scope: a caller who has never exchanged a message with `peer_id` learns that person's full name and that they have not consented |
-| IL-DE-003 | High | Security | `app/api/routes/groups.py` (`request_join`), `app/api/routes/group_entry.py` (`set_join_mode`) | FIXED_TESTED (CI 50549742480) | An invite-only group can be joined without an invite through the legacy join route, which never reads `join_mode`, the ban list or the verification form |
-| IL-DE-004 | Medium | Correctness | `app/api/routes/groups.py` (`create_group`) | FIXED_TESTED (CI 50552450497) | A group created through the legacy route with `join_approval_required=false` is stored as `request_approval`, because the route never sets `join_mode` and the column default wins |
+| IL-DE-003 | High | Security | `app/api/routes/groups.py` (`request_join`), `app/api/routes/group_entry.py` (`set_join_mode`) | REVIEW_ACCEPTED (CI 50552450497) | An invite-only group can be joined without an invite through the legacy join route, which never reads `join_mode`, the ban list or the verification form |
+| IL-DE-004 | Medium | Correctness | `app/api/routes/groups.py` (`create_group`) | REVIEW_ACCEPTED (CI 50552450497) - pre-merge data condition open | A group created through the legacy route with `join_approval_required=false` is stored as `request_approval`, because the route never sets `join_mode` and the column default wins |
+| IL-DE-005 | Medium | Security | `app/services/reaction_service.py` (`set_reaction`) | FIXED_TESTED (CI pending) | Any authenticated user holding a message id could write a reaction into a conversation they are not part of, and on the socket path have it pushed to every member of a group they are not in |
 | SEC-03 / RISK-01 | High | Security assurance | `frontend/lib/core/crypto/`, `libsignal_protocol_dart 0.8.2` | RESIDUAL_RISK | No independent cryptographic review of the Dart Signal implementation or the app-level composition around it |
 | CI-03 | High | CI/CD | `render.yaml:41`, `render.yaml:44` | BLOCKED | `autoDeploy: true` to the only environment, on the branch that also carries unreviewed work |
 | REL-04 | Medium | Reliability | message ordering | UNVERIFIED | Ordering guarantees undocumented and untested |
@@ -81,7 +91,8 @@ feature.
 was accepted as complete for the AI-consent paths, but Muse's review of the
 same candidate found a separate path to the roster (IL-DE-003) and withheld
 acceptance for that reason. The verbatim review is in `INDEPENDENT_REVIEW.md`.
-State therefore stays `FIXED_TESTED`, not `REVIEW_ACCEPTED`.
+**Muse verdict, round 3** ACCEPT on the cumulative set, which is the clean
+round the directive requires; the state is `REVIEW_ACCEPTED`.
 
 **Residual** The direct (one-to-one) scope has the same shape and is not
 fixed here; see IL-DE-002.
@@ -194,6 +205,50 @@ identifiable: before this branch is merged and deployed, count them in the
 deployed database and either confirm the count is zero or backfill them to
 `join_mode = 'open'`. This is a data decision for the Director, not something
 the code change can settle, and it is not done.
+
+---
+
+## IL-DE-005 - reacting was a write into a conversation without a check
+
+**Severity** Medium. **Category** Security - broken authorization.
+**Baseline** `43485f362bcc5750491536a2e9cc28737f449fb9`, still present at
+`4f129feb59683d31765116222ecec422a9b525a5`. **State** FIXED_TESTED, CI
+pending at the time of this entry. Found by Instinct in the sweep of the
+socket send path.
+
+**Evidence** `app/services/reaction_service.py:53-107` loaded the target
+message by id and checked only that it existed and was still visible. The
+comment stated the assumption out loud: "a person who can see a message can
+react to it; if they could not see it, they could not have obtained its id."
+That is a claim about ids, not a check. The caller then supplied the
+`group_id` or `recipient_id` the reaction was filed under, so the reaction row
+and the socket fan-out followed the caller's frame rather than the message's
+own conversation.
+
+**Impact** An outsider holding one message id writes a row into someone else's
+conversation, and on the socket path (`websocket.py`, the `reaction` frame)
+the handler publishes the result to every member of the group named in the
+frame. The reaction content is ciphertext the server cannot read, so this is
+not a read of message content; it is unauthorized write and frame injection
+into a conversation the actor is not in.
+
+**Root cause** Participation was assumed from possession of an identifier. The
+same assumption produced IL-DE-001.
+
+**Fix** `set_reaction` now derives the conversation from the target message and
+checks participation: group messages require a `GroupMember` row for the
+sender and that the frame's `group_id` matches the message's; direct messages
+require the sender to be one of the two participants and the filed
+`recipient_id` to be the other one. A mismatch answers exactly like a missing
+message, so the endpoint stays an oracle for nothing.
+
+**Regression test** `tests/test_reaction_authorization.py`, 6 tests against a
+real PostgreSQL schema: outsider refused on a direct message, both
+participants allowed, a participant cannot re-point the reaction at a third
+person, non-member refused on a group message, member allowed, and a member
+cannot point a reaction at another group. Before the fix 4 of the 6 fail with
+"DID NOT RAISE ReactionTargetMissing"; after, all 6 pass, and the reaction and
+reply suites together are 13 passed.
 
 ---
 
