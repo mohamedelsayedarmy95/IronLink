@@ -480,11 +480,15 @@ def test_platform_ban_is_checked_before_group_ban() -> None:
 def test_banned_user_is_blocked_before_a_request_is_created() -> None:
     import inspect
 
-    from app.api.routes.group_entry import submit_request
+    from app.api.routes.group_entry import request_entry, submit_request
 
-    source = inspect.getsource(submit_request)
+    # The check lives in request_entry, the single decision both entry routes
+    # call (IL-DE-003). Asserting it on submit_request alone was true and
+    # useless: the older route did not call this function at all.
+    source = inspect.getsource(request_entry)
     assert "_assert_not_banned" in source
     assert source.index("_assert_not_banned") < source.index("GroupJoinRequest(")
+    assert "request_entry(" in inspect.getsource(submit_request)
 
 
 # ── Integration checklist ─────────────────────────────────────────────────────
