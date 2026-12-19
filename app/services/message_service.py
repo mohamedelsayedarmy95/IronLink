@@ -20,6 +20,35 @@ UNSEND_WINDOW = timedelta(minutes=5)
 MAX_DESTRUCT_AFTER_SECONDS = 7 * 24 * 60 * 60
 
 
+#: The column is `String(64)`, so this is the column's own bound, not a
+#: product limit. Keeping the number here means a schema change and this check
+#: move together.
+MAX_CLIENT_REF_LENGTH = 64
+
+
+class InvalidClientRef(ValueError):
+    """Raised when a caller's idempotency key is not a string that fits."""
+
+
+def validate_client_ref(value: object) -> str | None:
+    """Return a client_ref the column can hold, or refuse it.
+
+    The WebSocket path receives raw JSON, so `client_ref` arrives as whatever
+    the caller sent: an integer, a list, a string longer than the column. Stored
+    without a look, those reach PostgreSQL and come back as a DBAPIError that no
+    frame handler catches, which drops the caller's connection instead of
+    refusing the frame (IL-DE-006). Checking here covers every frame type and
+    both transports at once, which is why it is not done at the frame edge.
+    """
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, str):
+        raise InvalidClientRef("client_ref must be a string")
+    if len(value) > MAX_CLIENT_REF_LENGTH:
+        raise InvalidClientRef("client_ref is longer than 64 characters")
+    return value
+
+
 class InvalidDestructTTL(ValueError):
     """Raised when a self-destruct lifetime is not a positive bounded integer."""
 
@@ -144,6 +173,7 @@ async def save_message(
     ):
         raise BlockedDelivery
 
+    client_ref = validate_client_ref(client_ref)
     ttl = validate_destruct_after_seconds(destruct_after_seconds)
 
     # Idempotency. A client that loses the socket between the server storing a
