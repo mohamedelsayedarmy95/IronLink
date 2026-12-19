@@ -27,7 +27,7 @@ to `join_mode = 'open'`. The detail is inside the IL-DE-004 entry.
 | IL-DE-002 | Medium | Security | `app/services/ai_consent_service.py` (`require_direct`) | SUSPECTED | The same missing-relationship check on the direct scope: a caller who has never exchanged a message with `peer_id` learns that person's full name and that they have not consented |
 | IL-DE-003 | High | Security | `app/api/routes/groups.py` (`request_join`), `app/api/routes/group_entry.py` (`set_join_mode`) | REVIEW_ACCEPTED (CI 50552450497) | An invite-only group can be joined without an invite through the legacy join route, which never reads `join_mode`, the ban list or the verification form |
 | IL-DE-004 | Medium | Correctness | `app/api/routes/groups.py` (`create_group`) | REVIEW_ACCEPTED (CI 50552450497) - pre-merge data condition open | A group created through the legacy route with `join_approval_required=false` is stored as `request_approval`, because the route never sets `join_mode` and the column default wins |
-| IL-DE-005 | Medium | Security | `app/services/reaction_service.py` (`set_reaction`) | FIXED_TESTED (CI pending) | Any authenticated user holding a message id could write a reaction into a conversation they are not part of, and on the socket path have it pushed to every member of a group they are not in. A frame naming the right person and the wrong group did the same thing after the first fix |
+| IL-DE-005 | Medium | Security | `app/services/reaction_service.py` (`set_reaction`) | FIXED_TESTED (CI pending), three review rounds folded in | Any authenticated user holding a message id could write a reaction into a conversation they are not part of, and on the socket path have it pushed to every member of a group they are not in. A frame naming the right person and the wrong group did the same thing after the first fix |
 | SEC-03 / RISK-01 | High | Security assurance | `frontend/lib/core/crypto/`, `libsignal_protocol_dart 0.8.2` | RESIDUAL_RISK | No independent cryptographic review of the Dart Signal implementation or the app-level composition around it |
 | CI-03 | High | CI/CD | `render.yaml:41`, `render.yaml:44` | BLOCKED | `autoDeploy: true` to the only environment, on the branch that also carries unreviewed work |
 | REL-04 | Medium | Reliability | message ordering | UNVERIFIED | Ordering guarantees undocumented and untested |
@@ -103,8 +103,9 @@ fixed here; see IL-DE-002.
 
 **Severity** High. **Category** Security - broken authorization, membership
 bypass. **Baseline** `43485f362bcc5750491536a2e9cc28737f449fb9`, still
-present at `47c513f20c7cea1b774c3ef919a493b3e7298fff`. **State** CONFIRMED
-(found by Muse, verified in the source by Instinct). Not fixed yet.
+present at `47c513f20c7cea1b774c3ef919a493b3e7298fff`. **State**
+REVIEW_ACCEPTED. Found by Muse, verified in the source by Instinct, fixed and
+tested here, and accepted by the independent review in round 3.
 
 **Evidence** `app/api/routes/group_entry.py:405` sets the legacy boolean from
 the new mode as `join_approval_required = (join_mode == REQUEST_APPROVAL)`, so
@@ -142,7 +143,8 @@ group still joins directly and bumps the epoch, a request-approval group
 still creates a pending request with its expiry, both response models are
 untouched.
 
-**Regression test** `tests/test_group_join_parity.py`, 7 tests. Parametrized
+**Regression test** `tests/test_group_join_parity.py`, 13 tests today and 7
+when this fix landed. Parametrized
 over OPEN, REQUEST_APPROVAL and INVITE_ONLY: two fresh users, one group, one
 POSTs `/join` and the other POSTs `/entry-request`, and the test asserts the
 same status code, the same membership outcome and the same request state.
@@ -150,6 +152,9 @@ Plus the invite-only case named directly, the banned case, and the two
 legitimate paths. Before the fix 3 of the 7 fail - "invite_only: /join said
 201 and /entry-request said 403 for the same group", and a banned user
 admitted by `/join` while `/entry-request` refused. After the fix 7 of 7 pass.
+The file has since grown to 13 with the cases IL-DE-004 and review round 2
+added: the legacy create mode both ways, a platform ban, an expired request, a
+rejection with and without `allow_rejoin`, and the stored request record.
 
 **Instinct verdict** Fixed, tested. Commits `3723cac` (the refactor) and
 `aa2ea60` (the tests). CI run 50549742480 on `aa2ea60`: five jobs, all
@@ -166,8 +171,9 @@ round, the legacy create route, is IL-DE-004 above.
 
 ## IL-DE-004 - the legacy create route silently flips an open group to approval-required
 
-**Severity** Medium. **Category** Correctness. **State** CONFIRMED, found by
-Muse in review round 2, not fixed yet. **Baseline**
+**Severity** Medium. **Category** Correctness. **State** REVIEW_ACCEPTED.
+Found by Muse in review round 2, fixed and tested by Instinct, accepted in
+round 3. **Baseline**
 `43485f362bcc5750491536a2e9cc28737f449fb9`, still present at `a11d268`.
 
 **Evidence** `app/api/routes/groups.py:134-140` creates a group with
@@ -242,11 +248,12 @@ require the sender to be one of the two participants and the filed
 `recipient_id` to be the other one. A mismatch answers exactly like a missing
 message, so the endpoint stays an oracle for nothing.
 
-**Regression test** `tests/test_reaction_authorization.py`, 8 tests against a
+**Regression test** `tests/test_reaction_authorization.py`, 10 tests against a
 real PostgreSQL schema: outsider refused on a direct message, both
 participants allowed, a participant cannot re-point the reaction at a third
 person, non-member refused on a group message, member allowed, a member cannot
-point a reaction at another group, and the two mixed-scope cases below. Before
+point a reaction at another group, the two mixed-scope cases below, and the
+two note-to-yourself cases below that. Before
 the first fix 4 of the first 6 fail with "DID NOT RAISE ReactionTargetMissing";
 after it, 6 of 6 pass.
 
@@ -266,7 +273,19 @@ requires the matching `group` and a null `to`, and a direct message requires
 the other participant as `to` and a null `group`. Two tests cover both
 directions, one of them asserting that no row was written under the victim
 group. Before the second fix both fail with the same "DID NOT RAISE"; after it,
-8 of 8 pass and the reaction and reply suites together are 15 passed.
+8 of 8 pass.
+
+**Round 5 found a crash the first two versions carried.** A direct message may
+name the same user as sender and recipient; `save_message` accepts it and
+nothing upstream refuses one. The participation set then held a single member,
+so the set difference used to derive "the other person" came back empty and
+`.pop()` raised KeyError - a 500 on the HTTP route, and on the socket path an
+exception the handler does not catch, so the caller's connection dropped. The
+other participant is now read from the message rather than derived by
+subtraction. Two tests cover it: reacting to your own note succeeds, and it
+cannot be filed at somebody else. Before the third fix both fail with
+`KeyError: 'pop from an empty set'`; after it, 10 of 10 pass and the reaction
+and reply suites together are 17 passed.
 
 **Residual, not fixed here** the exactly-one-of-`recipient_id`/`group_id`
 constraint the model comment promises does not exist in any migration, and rows
