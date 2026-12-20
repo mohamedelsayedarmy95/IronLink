@@ -11,6 +11,12 @@ from app.redis import get_user_keywords
 
 logger = logging.getLogger(__name__)
 
+# Bounds on what a single attachment may cost the extractor. Both are decode
+# budgets, not file-size limits: the upload cap says nothing about how large a
+# bitmap or how many pages the parser is asked to produce.
+MAX_IMAGE_PIXELS = 100_000_000
+MAX_PDF_PAGES = 50
+
 def normalize_text(text: str) -> str:
     """Normalize text for keyword matching: lowercase, remove extra whitespace and punctuation."""
     # Convert to lowercase
@@ -20,6 +26,18 @@ def normalize_text(text: str) -> str:
     # Collapse multiple spaces
     text = re.sub(r'\s+', ' ', text).strip()
     return text
+
+def _pdf_page_texts(reader, limit: int | None = None) -> list[str]:
+    """Text from at most `limit` pages.
+
+    A 50 MiB PDF can declare hundreds of thousands of pages, and extraction
+    walks every one of them in the background task that runs it. The cap keeps
+    one upload from occupying a worker indefinitely; the first pages are what
+    keyword alerting actually reads.
+    """
+    cap = MAX_PDF_PAGES if limit is None else limit
+    return [page.extract_text() for page in reader.pages[:cap]]
+
 
 def extract_text(file_path: str, mime_type: str) -> str:
     """
@@ -31,18 +49,19 @@ def extract_text(file_path: str, mime_type: str) -> str:
         if mime_type.startswith('image/'):
             # Use Tesseract OCR for images
             img = Image.open(file_path)
+            width, height = img.size
+            if width * height > MAX_IMAGE_PIXELS:
+                logger.info("ocr_skipped_oversized_image: %s x %s", width, height)
+                return ""
             # Configure Tesseract to use English and Arabic (if needed)
             # We'll use the default language (eng) but can be extended
             text = pytesseract.image_to_string(img, lang='eng+ara')
             return text
 
         elif mime_type == 'application/pdf':
-            text = []
             with open(file_path, 'rb') as f:
                 reader = PyPDF2.PdfReader(f)
-                for page in reader.pages:
-                    text.append(page.extract_text())
-            return '\n'.join(text)
+                return '\n'.join(_pdf_page_texts(reader))
 
         elif mime_type in ['application/vnd.openxmlformats-officedocument.wordprocessingml.document',
                            'application/msword']:
