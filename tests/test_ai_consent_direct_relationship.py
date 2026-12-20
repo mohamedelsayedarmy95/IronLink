@@ -313,3 +313,53 @@ async def test_an_expired_message_is_not_a_conversation(world):
     assert not await ai_consent_service.has_direct_relationship(
         world["db"], user_id=alice.id, peer_id=bob.id
     )
+
+
+# ── A saved number is not a relationship ────────────────────────────────────
+#
+# ContactRelation is a one-way address-book link: having someone's number saved
+# says nothing about whether they have ever spoken to you, and nothing about
+# whether they agreed to anything. The owner's contract is explicit that it is
+# never enough on its own.
+
+async def test_a_saved_contact_is_not_a_relationship(world):
+    from app.models import ContactRelation
+
+    alice = world["people"]["alice"]
+    bob = world["people"]["bob"]
+    world["db"].add(ContactRelation(owner_id=alice.id, contact_user_id=bob.id, source="phone"))
+    await world["db"].flush()
+
+    assert not await ai_consent_service.has_direct_relationship(
+        world["db"], user_id=alice.id, peer_id=bob.id
+    )
+
+    response = await request(world, "alice", "GET", f"/ai/consent?peer_id={bob.id}")
+    assert response.status_code == 200
+    assert response.json()["waiting_on"] == []
+    assert bob.full_name not in response.text
+
+
+# ── Repeating the request changes nothing ───────────────────────────────────
+
+async def test_repeated_and_concurrent_requests_stay_neutral(world):
+    import asyncio
+
+    bob = world["people"]["bob"]
+
+    async def ask():
+        return await request(
+            world, "stranger", "GET", f"/ai/consent?peer_id={bob.id}"
+        )
+
+    responses = await asyncio.gather(*[ask() for _ in range(5)])
+    for response in responses:
+        assert response.status_code == 200
+        body = response.json()
+        assert body["everyone_agreed"] is False
+        assert body["waiting_on"] == []
+        assert bob.full_name not in response.text
+
+    # A second round after the first must answer the same way.
+    again = await ask()
+    assert again.json()["waiting_on"] == []
