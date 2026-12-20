@@ -213,3 +213,45 @@ def test_docx_does_not_overshoot_the_character_budget(monkeypatch, tmp_path):
     )
 
     assert len(text) <= 50, "a paragraph longer than the budget must not be added"
+
+
+def test_the_pixel_budget_fits_the_deployment_worker():
+    """A 24 MP image must be refused: 400 MB of bitmap kills a 512 MB worker."""
+    class _Header:
+        size = (6000, 4000)  # 24,000,000 pixels
+
+    assert media_routes._pixel_count_exceeds(_Header(), media_routes.MAX_DECODE_PIXELS)
+    assert 6000 * 4000 > ocr.MAX_IMAGE_PIXELS
+
+
+def test_archive_uncompressed_size_is_read_before_parsing(tmp_path):
+    import zipfile as _zip
+
+    path = tmp_path / "declared.docx"
+    with _zip.ZipFile(path, "w", _zip.ZIP_DEFLATED) as archive:
+        archive.writestr("word/document.xml", "a" * 5000)
+
+    assert ocr._archive_uncompressed_bytes(str(path)) == 5000
+
+
+def test_ocr_skips_a_document_whose_archive_expands_past_the_budget(monkeypatch, tmp_path):
+    monkeypatch.setattr(ocr, "MAX_ARCHIVE_UNCOMPRESSED_BYTES", 1_000)
+    path = tmp_path / "big.docx"
+    path.write_bytes(_docx_with_paragraphs(5, 10))
+
+    assert ocr.extract_text(
+        str(path),
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ) == ""
+
+
+def test_ocr_still_extracts_a_document_inside_the_archive_budget(tmp_path):
+    path = tmp_path / "small.docx"
+    path.write_bytes(_docx_with_paragraphs(2, 5))
+
+    text = ocr.extract_text(
+        str(path),
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    )
+
+    assert text.strip() != "", "an ordinary document must still be extracted"
