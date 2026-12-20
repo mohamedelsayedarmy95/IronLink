@@ -491,10 +491,22 @@ aside when its store is down is decoration. A request that ends over a limit
 gives back every counter it took, so a refusal leaves no trace and the counters
 hold the number of live reservations rather than the number of attempts.
 
-**Regression test** `tests/test_prekey_claim_limits.py`, 10 tests: each of the
+**Round 13 found a leak in the counter handling.** The counter was recorded as
+taken after its expiry was set, so a failure setting the expiry left that
+counter at 1 with no TTL: it would never expire, every later claim would
+increment it without setting one, and that window's budget would be spent for
+good. The counter is now recorded before the expiry is set, so the rollback
+covers it, and an expiry is also set whenever a counter exists without one, so a
+half-finished request cannot leave a window that never resets. Two tests cover
+it: a store that fails on expiry leaves the counter at zero, and a counter with
+no TTL gets one on the next claim. The first fails before the change with the
+counter left at 1.
+
+**Regression test** `tests/test_prekey_claim_limits.py`, 12 tests: each of the
 four limits at its boundary, a refusal leaving the counters where the successes
 left them, twelve concurrent requests for one pair yielding exactly three
-successes, Redis failure refusing the claim, a legitimate first contact still
+successes, Redis failure refusing the claim, a counter never left without an
+expiry, a counter with no TTL getting one, a legitimate first contact still
 consuming exactly one key, the fourth claim in an hour answered 429 with a
 `Retry-After` and consuming none, and Redis down answered 503 with none. With
 the limiter removed from the route, the last two fail - the fourth claim
