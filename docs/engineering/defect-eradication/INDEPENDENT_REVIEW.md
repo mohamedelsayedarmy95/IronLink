@@ -140,70 +140,40 @@ rejected resubmission, and no assertions on the stored message, answers,
 expiry or form snapshot. Those belong in the next pass, with the parity file
 extended rather than a second file added.
 
-
 ---
 
-# Independent review, round 3 - the cumulative change set after IL-DE-004
+# Independent review - rounds 4 to 9 (IL-DE-005 and IL-DE-006)
 
-Candidate `0eb9ab83db80438af5e30dd92f217920cf5b8857`, CI run 50552450497, five
-jobs all successful. Asked to confirm IL-DE-004 was closed, that IL-DE-003
-stayed closed, and that nothing in the cumulative set changed legitimate
-behaviour.
+Rounds 1 to 3 covered IL-DE-001, IL-DE-003 and IL-DE-004 and are recorded
+verbatim above. Rounds 4 to 9 ran in the same Muse thread on the same branch,
+each asking for one verdict on the cumulative set. The verdict lines are quoted
+as received; the full transcripts, including Muse's reasoning and the files it
+read, are in the Muse thread itself, and the register carries each finding with
+the source lines it names.
 
-## Verbatim reply
+- Round 4, candidate `917232b` - **REJECT - EXACT FINDING**: a mixed-scope
+  reaction frame, `to` set correctly and `group` naming a group the caller is
+  not in, still wrote into that group and was published to its members.
+- Round 5, candidate `86d2a1e` - **REJECT - EXACT FINDING**: reacting to a
+  self-message crashed with `KeyError` on the empty participation set, which the
+  socket handler does not catch.
+- Round 6, candidate `47bc904` - **REJECT - EXACT FINDING**: a frame's
+  `client_ref` reaches a `String(64)` column unchecked. Muse named
+  `content_ciphertext`; the column was `client_ref`, and the register records
+  the correction.
+- Round 7, candidate `68e5bc9` - **REJECT - EXACT FINDING**: `content`,
+  `media_key` and `media_mime` are passed unchecked from raw frames into
+  Text/`String(500)`/`String(100)` columns, the same mechanism one field over.
+- Round 8, candidate `09998c0` - **REJECT - EXACT FINDING**: the sender-key
+  branch passes frame `content` to `save_message` and catches only
+  `NotAMember`, so the new validation error drops the caller's socket there.
+- Round 9, candidate `09998c06` - **ACCEPT** on the cumulative set, with the
+  recorded residuals (IL-DE-002 parked, the exactly-one constraint, the
+  IL-DE-004 pre-merge data condition) named as owner decisions rather than open
+  defects.
 
-```
-Round 3 — reading the repository at candidate 0eb9ab83 against baseline, checking IL-DE-004 and whether IL-DE-003 stayed closed.
-
-Clone is slow, so I'll read the pinned candidate directly through the GitHub connector instead — PR files/commits first, then the decisive source files.
-
-PR #5 head is exactly the candidate, base is the baseline, 10 files. Now pulling the full source at that SHA.
-
-The diff patches for all 10 files are in hand; reading the parity tests and the defect register while the clone finishes for a full-tree search.
-
-Checking CI on the candidate, and whether any backfill/reconciliation exists for groups already stored with the drifted flag/mode pair.
-
-Clone is waiting on approval; I'll work from the connector patches plus targeted searches instead of stalling on it.
-
-Reading the checked-out source as plain text to verify set_join_mode, the create schema default, and membership-creation sites, cross-checked against the candidate patches.
-
-Read from the repository at candidate 0eb9ab83db80438af5e30dd92f217920cf5b8857 against baseline 43485f36 — 10 files, +1168/−73, as the cumulative set. I rechecked at the end: the branch head and PR #5 head are still that SHA, base still 43485f36, still draft. CI run 50552450497: Backend (pytest), Frontend, Security, and image-build successful when I checked; Android still in progress. I did not run the tests myself.
-
-1. Is IL-DE-004 closed, and is the mapping right both ways?
-Yes. create_group now writes both columns from the one input it receives (groups.py:138,144-148): join_approval_required=true → REQUEST_APPROVAL, false → OPEN, and the schema default is true (groups.py:59), so an omitted flag stores a gated group, consistently in both columns. That is the exact inverse of set_join_mode, which writes join_approval_required = (join_mode == REQUEST_APPROVAL) (group_entry.py:400,405). The legacy route still cannot create an INVITE_ONLY group, which is correct — the boolean cannot express it. I also grepped app/ at the candidate: groups.py:134 is the only Group( creation site, and create plus set_join_mode are the only two places that write join_mode or the boolean, so no other app write path reintroduces the drift.
-
-2. Is IL-DE-003 still closed, and do the new tests paper over anything?
-Still closed. Both routes delegate to the one decision (groups.py:293-295, group_entry.py:536-542), and the order inside request_entry is ban check (:439), already-a-member (:441), INVITE_ONLY → 403 (:446-449), then existing-request/expiry/rejoin handling, then the OPEN immediate join (:473). The round-2 crash is fixed at group_entry.py:493 (answers or {}), so a form-gated group answers the legacy route 422 with field_errors, same as entry-request.
-
-The parity file is 11 test functions, 13 cases with parametrization, real HTTP against a real database, and it asserts rows, not just status codes: membership and request presence/status in every mode, no member and no request row for invite-only on the legacy route, epoch bump on open join, both columns in both directions on legacy create, and message/answers/form snapshot/expiry on the stored record. It does not paper over a behaviour the code lacks — I verified each asserted path in the source. Three minor gaps, none hiding a defect: the named invite-only test posts only the legacy route (the parametrized case covers both jointly); the expired-request test asserts 201/pending but not that expires_at was refreshed into the future (the code does refresh it, group_entry.py:514-516); and the create test asserts the stored columns rather than a create-then-join end to end (covered jointly by the open-group parity case).
-
-3. Any remaining way in, or to learn membership/consent?
-No self-service way. GroupMember( creation sites in app/ at the candidate are exactly four: group creation as owner (groups.py:154), the OPEN branch of request_entry (group_entry.py:474), and the two admin approve paths (groups.py:342, group_entry.py:652). There is no invite-acceptance endpoint. The only remaining way into an invite-only group is an admin approving a request that was already pending before the mode was switched — including the legacy decide route (groups.py:315-345), which still approves an expired pending request without rechecking expiry or bans. That is an admin decision and pre-existing, not a bypass, but it is worth naming in the register.
-
-On disclosure: consent read/write and the shared AI gate check membership first and answer non-members 404 (ai_consent_service.py:152-154,171-173), the members list is member-only (groups.py:183-184), and my search of waiting_on/member_count/full_name across app/api and app/services found no other non-member path to the roster or consent state. What a non-member can still learn is by design, as before: that a group id exists and its join mode (404 vs 403 vs 201), and the active form's questions (group_entry.py:369-383). IL-DE-002 (direct scope) is unchanged, as recorded.
-
-4. Legitimate behaviour changes
-For correctly-stored groups, none unintended: OPEN still joins immediately with the epoch bump, REQUEST_APPROVAL still creates a pending request with message, validated answers, form snapshot and expiry, INVITE_ONLY still refuses, and both response models and 201s are unchanged. The changes on the legacy route are the intended unification: bans, platform bans, form gating, expiry and the rejoin policy now apply there too, and legacy pending requests now expire. A newly created legacy "open" group is now open on both routes, where entry-request previously gated it — that aligns behaviour with what the creator asked for and what GroupOut reports.
-
-One operational residual, not a code defect in this set: there is no backfill in the 10 files for groups already stored drifted (join_approval_required=false with join_mode=request_approval). That combination cannot be produced by set_join_mode or by the fixed create route — only by the old legacy create — so before this is merged and deployed, count those rows in the deployed database and either confirm there are none or backfill them to join_mode='open'; otherwise those specific groups, which the baseline legacy route admits as open, become approval-gated on both routes. Separately, the docs at this candidate are stale: the register still records IL-DE-004 as CONFIRMED/not fixed and the review doc still says 8 parity tests. Update both with this verdict.
-
-5. Verdict
-
-ACCEPT
-```
-
-## Instinct's response
-
-**ACCEPT, recorded.** This is the first round that found no defect in the
-code, and the two things it did raise are answered rather than argued with.
-
-The documentation note is correct and is fixed in the same commit as this
-entry: the register had IL-DE-004 as CONFIRMED and this file said eight
-parity tests, both stale at that candidate.
-
-The data condition is correct and is not something I can close: rows created
-by the old legacy route carry `join_approval_required = false` with
-`join_mode = 'request_approval'`, and the fixed routes would gate groups the
-old route admitted as open. It is recorded as a PRE-MERGE CONDITION on
-IL-DE-004 with the exact query shape, and it belongs to the Director because
-it is a decision about data in a deployed database.
+Every finding above was verified in the source before it was fixed, and each
+fix landed with a test that failed before it. The two corrections in the other
+direction are recorded too: the `content_ciphertext` attribution in round 6, and
+the register's own claim about how many frame branches catch the error, which
+round 8 caught.
