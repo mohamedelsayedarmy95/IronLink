@@ -32,12 +32,38 @@ which commit, and what is still unknown. Nothing here is a scanner guess.
 
 ## Open condition before any merge
 
-IL-DE-004 is accepted as a code change, and it carries a data condition that
-has to be settled before this branch is merged and deployed: groups created by
-the old legacy route are stored with `join_approval_required = false` and
-`join_mode = 'request_approval'`, which the fixed routes read as gated. Count
-those rows in the deployed database and either confirm zero or backfill them
-to `join_mode = 'open'`. The detail is inside the IL-DE-004 entry.
+IL-DE-004 is accepted as a code change and carries a data condition that has to
+be settled before this branch is merged and deployed: groups created by the old
+legacy route are stored with `join_approval_required = false` and
+`join_mode = 'request_approval'`, which the fixed routes read as gated.
+
+**STAGING_DATABASE_COUNT_ZERO.** The repository owner ran the count himself on
+2026-12-20 08:43:03 UTC: Neon project IronLink-Staging, project id
+`raspy-sunset-80414560`, branch `production`, branch id
+`br-summer-credit-akr99hdp`, database `ironlink_staging`, inside a `READ ONLY`
+transaction with the existing owner role, no DML and no DDL. Result:
+`legacy_approval_rows = 0`. It has not been repeated.
+
+**PRODUCTION_DATABASE_COUNT_UNVERIFIED.** Zero on that database settles the
+condition only if the deployed Render service is connected to that exact
+logical database, and that link is not yet proven. What could be verified from
+here, without reading any secret: the Neon organisation that owns the project
+(`org-solitary-paper-36342606`) lists IronLink-Staging in AWS US West 2
+(Oregon) with a single branch and recent compute activity, which matches the
+scope above. What could not: the Render service's `DATABASE_URL` is masked in
+the dashboard and reading it would be reading a secret, and the Render session
+in the browser was signed out. One caution for whoever closes this: the
+`psql -h pg.neon.tech` passwordless proxy host is shared by every project in the
+organisation, so a match against it proves nothing; the project's own endpoint
+host is the one to compare.
+
+The smallest read-only check that would settle it, and it needs no secret and
+nothing sent to me: open the Render service's Environment page, read only the
+host part of `DATABASE_URL` (the text between the scheme and the `@`), and
+compare it with the host shown in Neon's IronLink-Staging connection details. A
+yes or no is enough. Until then this register keeps
+`PRODUCTION_DATABASE_COUNT_UNVERIFIED`, and the count is required again at the
+deployment gate.
 
 ## Register
 
@@ -495,6 +521,23 @@ expired. After it, 13 of 13 in that file pass, and the direct-relationship and
 group-scope consent suites together are 19 passed. The wider AI consent, AI
 routes, reply, reaction and client_ref run is 58 passed with 10 failures, all
 of them the Python-3.10 `enum.StrEnum` import, present before this work.
+
+**Round 11 reviewed the boundary rather than the diff, and rejected on two
+points.**
+
+The first is a question of policy, not of code, and it is left open rather than
+decided here: the relationship as the owner defined it - a stored direct message
+in either direction - can be created by one unsolicited message from the caller,
+so someone willing to send a message first can then read the other person's name
+and consent state without that person ever replying. That is what the definition
+says, and the definition is the owner's to change. It is recorded here as an open
+question with his answer to come.
+
+The second is in-flight behaviour: the consent check runs once, before the
+provider call, and nothing rechecks after it, so a block created while a request
+is in flight does not stop that request returning. Nothing can un-send what has
+already gone to the provider; what is open is whether the caller should be told
+the result. Recorded, not changed.
 
 **Not in this register** The exact request sequence that exposed the gap. The
 repository is public, so the reproduction stays with the Director.
