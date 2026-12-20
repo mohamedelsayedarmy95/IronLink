@@ -240,3 +240,44 @@ async def test_redis_down_refuses_the_claim_and_costs_no_key(world, monkeypatch)
 
     assert response.status_code == 503
     assert await _prekey_rows(world) == before
+
+
+async def test_a_counter_is_never_left_without_an_expiry():
+    """Round 13: if setting the expiry fails, the counter goes back too.
+
+    A counter left at 1 with no TTL never expires, and every later claim
+    increments it further without ever setting one, so that window's budget is
+    spent forever. The counter is taken before the expiry is set so the
+    rollback covers it.
+    """
+
+    class ExpireBroken(FakeRedis):
+        async def expire(self, key, seconds):
+            raise RedisError("cannot set expiry")
+
+    redis = ExpireBroken()
+    requester, target = uuid4(), uuid4()
+
+    with pytest.raises(prekey_limits.ClaimLimiterUnavailable):
+        await prekey_limits.reserve(requester=requester, target=target, redis=redis)
+
+    pair_key = f"prekey:pair:h:{_pair(requester, target)}"
+    assert int(redis.store.get(pair_key, "0")) == 0
+
+
+async def test_a_counter_without_a_ttl_gets_one():
+    class NoTtlRedis(FakeRedis):
+        async def ttl(self, key):
+            return -1
+
+        async def expire(self, key, seconds):
+            self.expired = getattr(self, "expired", []) + [key]
+            return True
+
+    redis = NoTtlRedis()
+    redis.store["prekey:pair:h:seeded"] = "1"
+    requester, target = uuid4(), uuid4()
+
+    await prekey_limits.reserve(requester=requester, target=target, redis=redis)
+
+    assert f"prekey:pair:h:{_pair(requester, target)}" in redis.expired
