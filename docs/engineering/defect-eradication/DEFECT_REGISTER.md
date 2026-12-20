@@ -470,7 +470,8 @@ they answer an unknown group id - the same 404, no detail - and the consent read
 returns the caller's own state with nothing about the other person. Group scope
 behaviour is unchanged.
 
-**Regression test** `tests/test_ai_consent_direct_relationship.py`, 8 tests:
+**Regression test** `tests/test_ai_consent_direct_relationship.py`, 13 tests
+(8 for the relationship itself and 5 for what is not one):
 no relationship reveals nothing (status and body both checked, including that
 the peer's name is absent), no relationship cannot reach the AI provider, an
 existing conversation is enough in either direction, consent withdrawn inside a
@@ -481,6 +482,19 @@ change the relationship and disclosure tests fail; after it, 8 of 8 pass, and
 the AI consent, AI routes, reply, reaction and client_ref suites together are 40
 passed with 10 failures that are the Python-3.10 `enum.StrEnum` import, present
 before this change.
+
+**Round 10 found the predicate too loose.** It counted any row with no group
+id, so a sender-key row between two members of the same group, a reaction left
+behind by a message that was later deleted, a system row, or a destructed or
+expired message as the only row each looked like a conversation. None of them
+is one. The predicate now counts the content message types only - text, image,
+video, audio, file, location - and only while the message is still visible,
+using the same clause every read path uses. Five tests cover the five shapes,
+all failing before the change: sender key, reaction, system, destructed,
+expired. After it, 13 of 13 in that file pass, and the direct-relationship and
+group-scope consent suites together are 19 passed. The wider AI consent, AI
+routes, reply, reaction and client_ref run is 58 passed with 10 failures, all
+of them the Python-3.10 `enum.StrEnum` import, present before this work.
 
 **Not in this register** The exact request sequence that exposed the gap. The
 repository is public, so the reproduction stays with the Director.
