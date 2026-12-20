@@ -110,3 +110,66 @@ def test_extract_text_uses_the_page_cap(monkeypatch, tmp_path):
     ocr.extract_text(str(path), "application/pdf")
 
     assert seen == [1], "the configured cap must reach the parser"
+
+
+def _docx_with_paragraphs(count: int, size: int) -> bytes:
+    import docx
+
+    document = docx.Document()
+    for _ in range(count):
+        document.add_paragraph("x" * size)
+    buf = io.BytesIO()
+    document.save(buf)
+    return buf.getvalue()
+
+
+def test_docx_extraction_stops_at_the_paragraph_budget(monkeypatch, tmp_path):
+    """A compressed archive can expand into more paragraphs than a worker has time for."""
+    monkeypatch.setattr(ocr, "MAX_DOCX_PARAGRAPHS", 5)
+    path = tmp_path / "many.docx"
+    path.write_bytes(_docx_with_paragraphs(40, 10))
+
+    text = ocr.extract_text(
+        str(path),
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    )
+
+    assert text.count("\n") <= 5, "extraction must stop at the paragraph budget"
+
+
+def test_docx_extraction_stops_at_the_character_budget(monkeypatch, tmp_path):
+    monkeypatch.setattr(ocr, "MAX_EXTRACTED_CHARS", 50)
+    path = tmp_path / "wide.docx"
+    path.write_bytes(_docx_with_paragraphs(20, 100))
+
+    text = ocr.extract_text(
+        str(path),
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    )
+
+    assert len(text) <= 200, "extraction must stop at the character budget"
+
+
+def _xlsx_with_rows(count: int) -> bytes:
+    import openpyxl
+
+    book = openpyxl.Workbook()
+    sheet = book.active
+    for index in range(count):
+        sheet.append([f"row{index}", "value"])
+    buf = io.BytesIO()
+    book.save(buf)
+    return buf.getvalue()
+
+
+def test_xlsx_extraction_stops_at_the_row_budget(monkeypatch, tmp_path):
+    monkeypatch.setattr(ocr, "MAX_SHEET_ROWS", 10)
+    path = tmp_path / "many.xlsx"
+    path.write_bytes(_xlsx_with_rows(200))
+
+    text = ocr.extract_text(
+        str(path),
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+
+    assert text.count("\n") <= 10, "extraction must stop at the row budget"
