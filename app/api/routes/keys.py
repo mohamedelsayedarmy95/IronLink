@@ -17,6 +17,7 @@ from app.models import (
     User,
     UserKeyBundle,
 )
+from app.services import prekey_limits
 
 router = APIRouter(tags=["keys"])
 
@@ -352,6 +353,24 @@ async def fetch_key_bundle(
     a hand-rolled client that skips it is trusting the server not to perform a
     man-in-the-middle attack, which is exactly the trust E2EE exists to remove.
     """
+    # The budget is taken before anything is read or claimed, so a refusal
+    # never costs the peer a key. It is checked in Redis, which every worker
+    # shares, and it fails closed: if the counters cannot be read, the claim is
+    # not attempted (IL-DE-007).
+    try:
+        await prekey_limits.reserve(requester=current_user.id, target=user_id)
+    except prekey_limits.ClaimBudgetExceeded as exc:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="too many key requests for this person; try again later",
+            headers={"Retry-After": str(exc.retry_after)},
+        ) from None
+    except prekey_limits.ClaimLimiterUnavailable:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="the key directory is temporarily unavailable",
+        ) from None
+
     await _lock_key_directory(db, user_id)
 
     bundle = await db.scalar(
