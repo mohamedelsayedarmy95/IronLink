@@ -10,10 +10,17 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import AiConsent, AiScopeType, GroupMember, User
+from app.models import (
+    AiConsent,
+    AiScopeType,
+    GroupMember,
+    Message,
+    User,
+    UserBlock,
+)
 
 
 class NotAMember(Exception):
@@ -22,6 +29,14 @@ class NotAMember(Exception):
     Its own exception rather than a plain refusal so the routes can answer it
     the way they answer an unknown group id - 404 - instead of confirming
     that the id is real.
+    """
+
+
+class NoDirectRelationship(Exception):
+    """The caller and the peer have no one-to-one conversation on the server.
+
+    Its own exception, answered the way an unknown id is answered, because a
+    stranger must not learn from this whether the account exists at all.
     """
 
 
@@ -99,6 +114,60 @@ async def revoke(
     return True
 
 
+async def has_direct_relationship(
+    db: AsyncSession, *, user_id: UUID, peer_id: UUID
+) -> bool:
+    """Whether these two people have a one-to-one conversation here.
+
+    The relationship is a stored direct message in either direction. Knowing
+    someone's id is not one, a saved phone number is not one, a search is not
+    one, and neither is a pending chat or an unanswered request - none of them
+    means the other person has ever been in a conversation with you.
+
+    A block in either direction ends it. The person who blocked withdrew the
+    relationship, and the person who was blocked must not be able to use it to
+    learn anything about them.
+
+    Your own id counts: consent is yours to read and manage, and there is
+    nobody else's state to protect in a conversation with yourself.
+    """
+    if user_id == peer_id:
+        return True
+
+    blocked = await db.scalar(
+        select(UserBlock.id)
+        .where(
+            or_(
+                and_(UserBlock.blocker_id == user_id, UserBlock.blocked_id == peer_id),
+                and_(UserBlock.blocker_id == peer_id, UserBlock.blocked_id == user_id),
+            )
+        )
+        .limit(1)
+    )
+    if blocked is not None:
+        return False
+
+    conversation = await db.scalar(
+        select(Message.id)
+        .where(
+            Message.group_id.is_(None),
+            Message.deleted_for_everyone.is_(False),
+            or_(
+                and_(
+                    Message.sender_id == user_id,
+                    Message.recipient_id == peer_id,
+                ),
+                and_(
+                    Message.sender_id == peer_id,
+                    Message.recipient_id == user_id,
+                ),
+            ),
+        )
+        .limit(1)
+    )
+    return conversation is not None
+
+
 async def require_direct(
     db: AsyncSession, *, user_id: UUID, peer_id: UUID
 ) -> None:
@@ -114,6 +183,12 @@ async def require_direct(
     conversation id to key on, and inventing one would need a migration for
     every existing message.
     """
+    # Before a single consent row is read. Without a conversation there is
+    # nobody whose words could be sent, and the refusal below would otherwise
+    # name a person the caller has never spoken to.
+    if not await has_direct_relationship(db, user_id=user_id, peer_id=peer_id):
+        raise NoDirectRelationship()
+
     missing: list[str] = []
 
     if not await has_consent(
