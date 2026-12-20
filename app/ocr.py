@@ -1,5 +1,6 @@
 import re
 import logging
+import zipfile
 from typing import Set
 import pytesseract
 from PIL import Image
@@ -14,12 +15,16 @@ logger = logging.getLogger(__name__)
 # Bounds on what a single attachment may cost the extractor. Both are decode
 # budgets, not file-size limits: the upload cap says nothing about how large a
 # bitmap or how many pages the parser is asked to produce.
-MAX_IMAGE_PIXELS = 100_000_000
+MAX_IMAGE_PIXELS = 20_000_000
 MAX_PDF_PAGES = 50
 # The same reasoning applies to the two zip-based formats: a DOCX or XLSX is a
 # compressed archive, so a small file can expand into an unbounded number of
 # paragraphs, rows or characters. Extraction stops when either budget runs out
 # and returns what it has, which is what keyword alerting actually reads.
+# A free instance has 512 MB and one worker. A decoded bitmap is roughly four
+# bytes a pixel before any copy, so 20 million pixels is already 80 MB and a
+# hundred million would be 400 MB - the whole worker, from one upload.
+MAX_ARCHIVE_UNCOMPRESSED_BYTES = 50 * 1024 * 1024
 MAX_DOCX_PARAGRAPHS = 5_000
 MAX_SHEET_ROWS = 5_000
 MAX_EXTRACTED_CHARS = 200_000
@@ -33,6 +38,23 @@ def normalize_text(text: str) -> str:
     # Collapse multiple spaces
     text = re.sub(r'\s+', ' ', text).strip()
     return text
+
+def _archive_uncompressed_bytes(path: str) -> int:
+    """Total size the archive declares once expanded, from its central directory.
+
+    Reads metadata only. The parsers expand the container before any of their
+    own limits apply, so the decision has to be made before the parser is
+    called, not during.
+    """
+    total = 0
+    try:
+        with zipfile.ZipFile(path) as archive:
+            for info in archive.infolist():
+                total += info.file_size
+    except Exception:
+        return 0
+    return total
+
 
 def _docx_paragraph_texts(doc, limit: int | None = None) -> list[str]:
     """Paragraph text, stopping at the paragraph or character budget."""
@@ -115,12 +137,18 @@ def extract_text(file_path: str, mime_type: str) -> str:
         elif mime_type in ['application/vnd.openxmlformats-officedocument.wordprocessingml.document',
                            'application/msword']:
             # .docx
+            if _archive_uncompressed_bytes(file_path) > MAX_ARCHIVE_UNCOMPRESSED_BYTES:
+                logger.info("ocr_skipped_oversized_archive: %s", file_path)
+                return ""
             doc = docx.Document(file_path)
             return '\n'.join(_docx_paragraph_texts(doc))
 
         elif mime_type in ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
                            'application/vnd.ms-excel']:
             # .xlsx
+            if _archive_uncompressed_bytes(file_path) > MAX_ARCHIVE_UNCOMPRESSED_BYTES:
+                logger.info("ocr_skipped_oversized_archive: %s", file_path)
+                return ""
             wb = openpyxl.load_workbook(file_path, read_only=True, data_only=True)
             return '\n'.join(_sheet_row_texts(wb))
 
