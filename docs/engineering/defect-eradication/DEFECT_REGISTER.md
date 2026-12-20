@@ -10,6 +10,25 @@ already written in the repository (`docs/REPOSITORY_AUDIT_v4.md`,
 pass confirmed in the source. Every entry says what was actually checked, at
 which commit, and what is still unknown. Nothing here is a scanner guess.
 
+## Read this first
+
+- Branch `fix/ironlink-instinct-muse-hardening-20261220`, draft PR #5 against
+  `staging/infra-recovery-03`. Nothing is merged, nothing is deployed, and
+  nothing has been pushed outside this branch.
+- Five defects are fixed and accepted by the independent review: IL-DE-001,
+  IL-DE-003, IL-DE-004, IL-DE-005 and IL-DE-006. Each carries a regression test
+  that failed before its fix, and the review rounds that rejected earlier
+  attempts are recorded in the entries rather than tidied away.
+- One defect is confirmed and deliberately not fixed: IL-DE-007, the free drain
+  on the pre-key directory. Three fix shapes and a recommendation are in the
+  entry; the numbers are a policy decision, so nothing was changed.
+- Three things wait on the owner, in the order they block work: the IL-DE-004
+  pre-merge data condition, which must be settled before any merge; IL-DE-002,
+  which needs a definition of what counts as a conversation before it can be
+  fixed; and the IL-DE-007 rate-limit decision.
+- The register below is the whole record. Entries state what was checked, at
+  which commit, and what is still unknown.
+
 ## Open condition before any merge
 
 IL-DE-004 is accepted as a code change, and it carries a data condition that
@@ -394,60 +413,19 @@ Python-3.10 `enum.StrEnum` import, present before this change.
 
 ## CI of record for the accepted states
 
-The code that carries IL-DE-005 and IL-DE-006 is at `09998c06`; the two commits
-above it change only documentation. CI run `50557205643` on `87b7ca9d` is the
-run for that tree: Backend (pytest), Frontend, Security and Backend (image
-builds) all successful, Android (release APK) still running when this entry was
-written. Run `50556757416` on `09998c06` was cancelled by the concurrency group
-when the documentation commits landed, which is why the run cited here is the
-one on the tree rather than on the code commit alone.
+The code these states describe is at `09998c06`; the documentation commits sit
+on top of it and change nothing else. CI run `50557702312` on `aa45b6b1`, which
+is that code plus documentation: Backend (pytest), Frontend, Security and
+Backend (image builds) all green. Android (release APK) failed in the runner
+while preparing NDK 28.2.13676358 with "Error reading Zip content from a
+SeekableByteChannel", a corrupted SDK download on the runner rather than a
+failure in this change, which touches only backend Python and its tests. The
+last green Android run on this branch is `50553644775`.
 
----
-
-## IL-DE-007 - a peer's one-time pre-keys can be drained for free
-
-**Severity** Medium. **Category** Abuse resistance. **State** CONFIRMED by
-reading the code, not yet reproduced against a running server. Found by Instinct
-in the sweep of `keys.py`. **Baseline** `43485f362bcc5750491536a2e9cc28737f449fb9`.
-
-**Evidence** `app/api/routes/keys.py:330-445`, `GET /keys/bundle/{user_id}`.
-Each call claims exactly one of the target's one-time pre-keys: it deletes the
-row and writes an identity-scoped tombstone in the same transaction, which is
-correct for the concurrency it was built for. Nothing bounds how often a caller
-may do it. The store is capped at `_MAX_PREKEYS_STORED = 500`
-(`keys.py:34`), so 500 calls empty it, and the caller pays nothing for them.
-
-**Impact** Once the pool is empty, every sender's first message to that person
-falls back to X3DH without a one-time pre-key. That is the degraded case the
-response model documents (`PreKeyBundleOut`, `keys.py:107-115`): the session is
-still established and still authenticated, with weaker forward secrecy for the
-very first message. No message content is exposed, and existing sessions are
-untouched. The harm is that one authenticated user can quietly lower another
-person's first-message protection, repeatedly, for every id they can enumerate.
-
-**Why the route itself is not the defect** Any sender has to be able to fetch a
-bundle; that is what a key directory is for. Signal-style servers accept the
-same shape. What is missing is any cost to doing it in a loop: the only rate
-limiting in the application is on OTP (`app/api/routes/auth.py:63`,
-`_rate_limit_otp`), and the key directory has none.
-
-**Fix shapes, not implemented.** A rate-limit number is a policy the repository
-owner sets, so this is recorded and proposed rather than changed:
-
-1. A per-caller budget on claims, held in the existing Redis, with a short
-   window. Bounds one attacker's drain; needs a window length and a count.
-2. A per-caller-per-target budget. The same mechanism with a narrower key, so a
-   caller cannot spread the drain across many targets either. One moving part
-   more than (1) and the same policy numbers.
-3. Requiring evidence of intent before a claim - an established session with
-   the target, or a signed request. Strongest, but it changes the protocol and
-   every client's first-contact path, which this mission has no authority to do.
-
-**Recommendation** Shape 2, in Redis, with the numbers left to the owner. It
-bounds the drain without touching the protocol or the claim transaction, and it
-reuses infrastructure the application already depends on. Shape 1 alone leaves
-the spread-across-targets case open; shape 3 is a protocol decision, not a
-defect fix.
+Three runs before it show Android cancelled rather than failed: each
+documentation commit started a new run and the workflow's concurrency group
+cancelled the one in flight. That is why the states above are tied to a code
+commit and a run rather than to whichever commit is currently the head.
 
 ---
 
