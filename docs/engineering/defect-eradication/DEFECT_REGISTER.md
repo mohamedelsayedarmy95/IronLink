@@ -15,10 +15,13 @@ which commit, and what is still unknown. Nothing here is a scanner guess.
 - Branch `fix/ironlink-instinct-muse-hardening-20261220`, draft PR #5 against
   `staging/infra-recovery-03`. Nothing is merged, nothing is deployed, and
   nothing has been pushed outside this branch.
-- Five defects are fixed and accepted by the independent review: IL-DE-001,
-  IL-DE-003, IL-DE-004, IL-DE-005 and IL-DE-006. Each carries a regression test
-  that failed before its fix, and the review rounds that rejected earlier
-  attempts are recorded in the entries rather than tidied away.
+- Seven defects are fixed and accepted by the independent review: IL-DE-001,
+  IL-DE-003, IL-DE-004, IL-DE-005, IL-DE-006, IL-DE-002 and IL-DE-007. Each
+  carries a regression test that failed before its fix, and the review rounds
+  that rejected earlier attempts are recorded in the entries rather than tidied
+  away. CI is green on the accepted state of every one of them.
+- IL-DE-008, the unbounded decode work one upload could cause, is fixed and
+  tested on the branch and is with the reviewer.
 - IL-DE-007, the free drain on the pre-key directory, is fixed to the owner's
   four numbers and accepted by the review. The numbers are his; this register
   carries a monitoring item to revisit two of them against real usage, not a
@@ -71,12 +74,13 @@ deployment gate.
 | ID | Severity | Category | Component | State | One line |
 |---|---|---|---|---|---|
 | IL-DE-001 | High | Security | `app/services/ai_consent_service.py`, `app/api/routes/ai.py` | REVIEW_ACCEPTED (CI 50547698469) | A non-member could read a group's member roster through the AI consent state, and write a consent row for a group they are not in |
-| IL-DE-002 | Medium | Security | `app/services/ai_consent_service.py` (`require_direct`, `has_direct_relationship`), `app/api/routes/ai.py` | FIXED_TESTED (CI pending) | The same missing-relationship check on the direct scope: a caller with no conversation with `peer_id` could learn that the account existed, its owner's name, and their consent state |
+| IL-DE-002 | Medium | Security | `app/services/ai_consent_service.py` (`require_direct`, `has_direct_relationship`), `app/api/routes/ai.py` | REVIEW_ACCEPTED (Muse round 12, CI 50641018484) | The same missing-relationship check on the direct scope: a caller with no conversation with `peer_id` could learn that the account existed, its owner's name, and their consent state |
 | IL-DE-003 | High | Security | `app/api/routes/groups.py` (`request_join`), `app/api/routes/group_entry.py` (`set_join_mode`) | REVIEW_ACCEPTED (CI 50552450497) | An invite-only group can be joined without an invite through the legacy join route, which never reads `join_mode`, the ban list or the verification form |
 | IL-DE-004 | Medium | Correctness | `app/api/routes/groups.py` (`create_group`) | REVIEW_ACCEPTED (CI 50552450497) - pre-merge data condition open | A group created through the legacy route with `join_approval_required=false` is stored as `request_approval`, because the route never sets `join_mode` and the column default wins |
 | IL-DE-005 | Medium | Security | `app/services/reaction_service.py` (`set_reaction`) | REVIEW_ACCEPTED (Muse round 9) - four review rounds folded in | Any authenticated user holding a message id could write a reaction into a conversation they are not part of, and on the socket path have it pushed to every member of a group they are not in. A frame naming the right person and the wrong group did the same thing after the first fix |
 | IL-DE-006 | Medium | Robustness | `app/api/routes/websocket.py` (all frame branches and the dispatcher), `app/services/message_service.py`, `app/services/group_message_service.py` | REVIEW_ACCEPTED (Muse round 9) - three review rounds folded in | Raw frame fields reach typed and bounded columns unchecked - `client_ref`, `content`, `media_key`, `media_mime` - so a wrong type or an over-long value raises a database error the socket handler does not catch and the caller's connection drops instead of the frame being rejected |
-| IL-DE-007 | Medium | Abuse resistance | `app/api/routes/keys.py` (`fetch_key_bundle`), `app/services/prekey_limits.py` | FIXED_TESTED (CI pending) | Any authenticated user can empty a peer's one-time pre-key pool one claim at a time, at no cost, after which every first message to that person falls back to X3DH without a one-time key and with weaker forward secrecy |
+| IL-DE-007 | Medium | Abuse resistance | `app/api/routes/keys.py` (`fetch_key_bundle`), `app/services/prekey_limits.py` | REVIEW_ACCEPTED (Muse round 14, CI 50642624484) | Any authenticated user can empty a peer's one-time pre-key pool one claim at a time, at no cost, after which every first message to that person falls back to X3DH without a one-time key and with weaker forward secrecy |
+| IL-DE-008 | Medium | Resource exhaustion | `app/api/routes/media.py` (`_process_image`), `app/ocr.py` (`extract_text`, `_pdf_page_texts`) | FIXED_TESTED (CI 50683378283) - with the reviewer | A 50 MiB upload is not a 50 MiB bitmap: the store path and the OCR task both handed attacker-chosen bytes to a decoder with no bound on what it would produce, so a small file could make the server allocate a huge bitmap in the request path or walk an unbounded number of PDF pages in a worker |
 | SEC-03 / RISK-01 | High | Security assurance | `frontend/lib/core/crypto/`, `libsignal_protocol_dart 0.8.2` | RESIDUAL_RISK | No independent cryptographic review of the Dart Signal implementation or the app-level composition around it |
 | CI-03 | High | CI/CD | `render.yaml:41`, `render.yaml:44` | BLOCKED | `autoDeploy: true` to the only environment, on the branch that also carries unreviewed work |
 | REL-04 | Medium | Reliability | message ordering | UNVERIFIED | Ordering guarantees undocumented and untested |
@@ -654,6 +658,50 @@ the result. Recorded, not changed.
 repository is public, so the reproduction stays with the Director.
 
 ---
+
+## IL-DE-008 - one attachment could cost an unbounded amount of server work
+
+**Where.** `app/api/routes/media.py` (`_process_image`), `app/ocr.py`
+(`extract_text` and the new `_pdf_page_texts`).
+
+**What was wrong.** The upload path bounds bytes on disk - 50 MiB - and nothing
+else. Two consumers then interpret those bytes: the image processor, inside the
+request that stores the upload, and the OCR task. Both passed the bytes to a
+decoder with no bound on what the decoder would produce. A compressed image is
+not the size of the bitmap it declares: a few kilobytes of PNG can declare
+60,000 x 60,000 pixels, and the old code called `img.load()` on it without
+looking at the header first. On the OCR side the same thing happened, and PDF
+extraction walked every page the file declared, so a small PDF could occupy a
+worker for as long as it liked. Neither is a disclosure; both are a way to make
+one upload cost the server far more than it should, in a worker that is serving
+other people.
+
+**The fix.** A decode budget, checked on the image header before any pixel is
+decoded, in both consumers: 100,000,000 pixels. A page cap on PDF extraction:
+50 pages. Over budget the upload is stored exactly as sent and the request still
+succeeds; only the server-side thumbnail and the OCR text are skipped, and the
+skip is logged. Nothing is removed from the product: an ordinary photo still
+gets its recompressed copy and its thumbnail, and ordinary documents are still
+extracted.
+
+**Tests.** `tests/test_media_processing_limits.py`, seven tests. Five of them
+fail on the unfixed tree - the oversized-image store path, the header-versus-
+file-size distinction, the OCR image guard, the page cap, and the assertion that
+the configured cap actually reaches the parser. The two that pass in both runs
+are the feature-preservation ones, which is the point of them. Full before/after
+output is in `VERIFICATION_RESULTS.md`.
+
+**Commits.** `ad239798` (the media guard), `3edf0c84` (the OCR guard), `bce5bb11`
+(the tests). `a2f10304` and `e28bd37e` are a mistake and its correction: the test
+file was first created one directory too deep, and the next commit removed it
+before the file was created at the right path. It is recorded here rather than
+rewritten out of the history.
+
+**What is not claimed.** The budgets are constants chosen to sit far above
+anything a phone camera produces; they are not derived from a measured
+workload, and they are per-attachment rather than per-account. An authenticated
+account can still upload repeatedly. Per-account upload limiting is a separate
+policy decision and was not made here.
 
 ## Resolved findings, re-checked at the baseline
 
