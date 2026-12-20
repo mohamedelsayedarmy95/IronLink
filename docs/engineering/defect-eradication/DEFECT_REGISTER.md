@@ -29,6 +29,7 @@ to `join_mode = 'open'`. The detail is inside the IL-DE-004 entry.
 | IL-DE-004 | Medium | Correctness | `app/api/routes/groups.py` (`create_group`) | REVIEW_ACCEPTED (CI 50552450497) - pre-merge data condition open | A group created through the legacy route with `join_approval_required=false` is stored as `request_approval`, because the route never sets `join_mode` and the column default wins |
 | IL-DE-005 | Medium | Security | `app/services/reaction_service.py` (`set_reaction`) | REVIEW_ACCEPTED (Muse round 9) - four review rounds folded in | Any authenticated user holding a message id could write a reaction into a conversation they are not part of, and on the socket path have it pushed to every member of a group they are not in. A frame naming the right person and the wrong group did the same thing after the first fix |
 | IL-DE-006 | Medium | Robustness | `app/api/routes/websocket.py` (all frame branches and the dispatcher), `app/services/message_service.py`, `app/services/group_message_service.py` | REVIEW_ACCEPTED (Muse round 9) - three review rounds folded in | Raw frame fields reach typed and bounded columns unchecked - `client_ref`, `content`, `media_key`, `media_mime` - so a wrong type or an over-long value raises a database error the socket handler does not catch and the caller's connection drops instead of the frame being rejected |
+| IL-DE-007 | Medium | Abuse resistance | `app/api/routes/keys.py` (`fetch_key_bundle`) | CONFIRMED, not fixed - three fix shapes recorded, policy numbers are the owner's | Any authenticated user can empty a peer's one-time pre-key pool one claim at a time, at no cost, after which every first message to that person falls back to X3DH without a one-time key and with weaker forward secrecy |
 | SEC-03 / RISK-01 | High | Security assurance | `frontend/lib/core/crypto/`, `libsignal_protocol_dart 0.8.2` | RESIDUAL_RISK | No independent cryptographic review of the Dart Signal implementation or the app-level composition around it |
 | CI-03 | High | CI/CD | `render.yaml:41`, `render.yaml:44` | BLOCKED | `autoDeploy: true` to the only environment, on the branch that also carries unreviewed work |
 | REL-04 | Medium | Reliability | message ordering | UNVERIFIED | Ordering guarantees undocumented and untested |
@@ -400,6 +401,53 @@ builds) all successful, Android (release APK) still running when this entry was
 written. Run `50556757416` on `09998c06` was cancelled by the concurrency group
 when the documentation commits landed, which is why the run cited here is the
 one on the tree rather than on the code commit alone.
+
+---
+
+## IL-DE-007 - a peer's one-time pre-keys can be drained for free
+
+**Severity** Medium. **Category** Abuse resistance. **State** CONFIRMED by
+reading the code, not yet reproduced against a running server. Found by Instinct
+in the sweep of `keys.py`. **Baseline** `43485f362bcc5750491536a2e9cc28737f449fb9`.
+
+**Evidence** `app/api/routes/keys.py:330-445`, `GET /keys/bundle/{user_id}`.
+Each call claims exactly one of the target's one-time pre-keys: it deletes the
+row and writes an identity-scoped tombstone in the same transaction, which is
+correct for the concurrency it was built for. Nothing bounds how often a caller
+may do it. The store is capped at `_MAX_PREKEYS_STORED = 500`
+(`keys.py:34`), so 500 calls empty it, and the caller pays nothing for them.
+
+**Impact** Once the pool is empty, every sender's first message to that person
+falls back to X3DH without a one-time pre-key. That is the degraded case the
+response model documents (`PreKeyBundleOut`, `keys.py:107-115`): the session is
+still established and still authenticated, with weaker forward secrecy for the
+very first message. No message content is exposed, and existing sessions are
+untouched. The harm is that one authenticated user can quietly lower another
+person's first-message protection, repeatedly, for every id they can enumerate.
+
+**Why the route itself is not the defect** Any sender has to be able to fetch a
+bundle; that is what a key directory is for. Signal-style servers accept the
+same shape. What is missing is any cost to doing it in a loop: the only rate
+limiting in the application is on OTP (`app/api/routes/auth.py:63`,
+`_rate_limit_otp`), and the key directory has none.
+
+**Fix shapes, not implemented.** A rate-limit number is a policy the repository
+owner sets, so this is recorded and proposed rather than changed:
+
+1. A per-caller budget on claims, held in the existing Redis, with a short
+   window. Bounds one attacker's drain; needs a window length and a count.
+2. A per-caller-per-target budget. The same mechanism with a narrower key, so a
+   caller cannot spread the drain across many targets either. One moving part
+   more than (1) and the same policy numbers.
+3. Requiring evidence of intent before a claim - an established session with
+   the target, or a signed request. Strongest, but it changes the protocol and
+   every client's first-contact path, which this mission has no authority to do.
+
+**Recommendation** Shape 2, in Redis, with the numbers left to the owner. It
+bounds the drain without touching the protocol or the claim transaction, and it
+reuses infrastructure the application already depends on. Shape 1 alone leaves
+the spread-across-targets case open; shape 3 is a protocol decision, not a
+defect fix.
 
 ---
 
