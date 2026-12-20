@@ -40,9 +40,9 @@ def _docx_paragraph_texts(doc, limit: int | None = None) -> list[str]:
     text: list[str] = []
     budget = MAX_EXTRACTED_CHARS
     for para in doc.paragraphs[:cap]:
-        if budget <= 0:
-            break
         value = para.text
+        if budget - len(value) < 0:
+            break
         text.append(value)
         budget -= len(value)
     return text
@@ -57,12 +57,20 @@ def _sheet_row_texts(wb, limit: int | None = None) -> list[str]:
     cap = MAX_SHEET_ROWS if limit is None else limit
     text: list[str] = []
     budget = MAX_EXTRACTED_CHARS
+    rows = 0
     for sheet in wb.worksheets:
         for row in sheet.iter_rows(values_only=True):
-            if budget <= 0 or len(text) >= cap:
+            # Every iterated row counts, empty or not: a sheet can declare
+            # millions of empty rows from a dimension entry and a few styled
+            # cells, and counting only the rows that produced text would walk
+            # all of them without either budget ever running out.
+            rows += 1
+            if rows > cap or budget < 0:
                 return text
             row_text = ' '.join(str(cell) for cell in row if cell is not None)
             if row_text:
+                if budget - len(row_text) < 0:
+                    return text
                 text.append(row_text)
                 budget -= len(row_text)
     return text
