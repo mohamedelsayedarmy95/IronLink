@@ -1125,3 +1125,47 @@ account deletion, no way to hide online status, and what changes if
 - **Screen-state completeness (FL-02) is still unmeasured.** No inventory of
   which screens handle loading / empty / error / offline / permission-denied.
 - **`WsStatus.outdated` still renders nowhere** — see §16.3.
+
+---
+
+## Mission IL-SOVEREIGN-DEFECT-ERADICATION-01 - continuity checkpoint
+
+**Recorded:** 2026-12-20. This section is the current state for the repair
+mission. Everything above it is the earlier history and is left unchanged.
+
+**Repair branch:** `fix/ironlink-instinct-muse-hardening-20261220`
+**Base:** `staging/infra-recovery-03` at `43485f362bcc5750491536a2e9cc28737f449fb9`
+**Pull request:** #5, draft. Not merged, not ready, not deployed.
+**Evidence:** `docs/engineering/defect-eradication/` - `DEFECT_REGISTER.md`,
+`SECURITY_FINDINGS.md`, `FEATURE_PRESERVATION_MATRIX.md`,
+`VERIFICATION_RESULTS.md`, `INDEPENDENT_REVIEW.md`, `IL-DE-007-design.md`.
+
+**Accepted fixes (each with a test that failed before it, and a green CI run):**
+IL-DE-001 group AI consent readable by a non-member; IL-DE-002 the same gap on
+the direct scope, now requiring an independent message in each direction;
+IL-DE-003 invite-only groups joinable through the legacy route; IL-DE-004 the
+legacy create route leaving `join_mode` wrong; IL-DE-005 reactions writable into
+a conversation by a non-member; IL-DE-006 unchecked frame fields dropping the
+socket; IL-DE-007 a peer's one-time pre-keys drainable for free, now limited to
+the owner's four numbers.
+
+**Fixed, in review at the time of writing:** IL-DE-008, the unbounded decode
+work one upload could cause.
+
+**Open condition before any merge:** IL-DE-004's data condition. Staging count
+is 0 (run by the repository owner, `READ ONLY`); the production database's
+identity is unverified, and that is recorded rather than assumed. Compare the
+deployed service's endpoint against `ep-damp-breeze-ak9g85sn` at the deployment
+gate.
+
+**What is still live on the deployed service:** the fixes are on an unmerged
+branch, so every defect above is present on the running staging backend.
+`SECURITY_FINDINGS.md` says which and what each one needs.
+
+**Restrictions in force:** no merge, no deployment, no database mutation, no
+infrastructure change, no repo visibility change, no force-push, no StockMind
+access, no spending. A step that needs one of those is a blocker to report, not
+a decision to take.
+
+**Next action:** the reviewer's cumulative pass over the whole change set, then
+the mission's final delivery report.

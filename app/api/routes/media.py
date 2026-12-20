@@ -39,6 +39,9 @@ def _storage_unavailable(exc: StorageNotConfigured) -> HTTPException:
     return HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(exc))
 
 CHUNK_SIZE = 5 * 1024 * 1024          # 5 MiB per chunk
+MAX_DECODE_PIXELS = 20_000_000        # decode budget, not a file-size limit;
+                                      # 20M pixels is ~80 MB decoded, and the free
+                                      # instance has 512 MB in a single worker
 UPLOAD_STATE_TTL = 24 * 3600          # incomplete uploads survive 24h for resume
 PRESIGN_VIEW_TTL = 300                # 5-minute view links, per spec
 
@@ -308,6 +311,16 @@ async def presigned_view_url(
 
 # ── Image processing ────────────────────────────────────────────────────────────
 
+def _pixel_count_exceeds(img, limit: int) -> bool:
+    """True when the header's dimensions are over the decode budget.
+
+    Checked on the header, before any pixel is decoded: the file size says
+    nothing about the bitmap size, and that gap is the whole problem.
+    """
+    width, height = img.size
+    return width * height > limit
+
+
 def _process_image(data: bytes, mime: str) -> tuple[bytes, bytes | None]:
     """Recompress large images + build a thumbnail.
 
@@ -321,6 +334,18 @@ def _process_image(data: bytes, mime: str) -> tuple[bytes, bytes | None]:
 
     try:
         img = Image.open(io.BytesIO(data))
+        # A 50 MiB upload is not a 50 MiB bitmap. A few kilobytes of PNG can
+        # declare 60,000 x 60,000 pixels and ask the decoder for ten gigabytes
+        # of memory inside the request that is storing it. Over the budget the
+        # original is stored untouched and only the server-side thumbnail is
+        # skipped, so the attachment still sends - the feature the uploader
+        # asked for - and nothing else changes.
+        if _pixel_count_exceeds(img, MAX_DECODE_PIXELS):
+            logger.info(
+                "image_decode_skipped_oversized",
+                extra={"width": img.size[0], "height": img.size[1]},
+            )
+            return data, None
         img.load()
     except Exception:
         return data, None

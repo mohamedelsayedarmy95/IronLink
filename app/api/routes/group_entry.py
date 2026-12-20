@@ -416,17 +416,25 @@ async def set_join_mode(
 
 # ── Requesting entry (user) ───────────────────────────────────────────────────
 
-@router.post(
-    "/{group_id}/entry-request",
-    response_model=RequestOut,
-    status_code=status.HTTP_201_CREATED,
-)
-async def submit_request(
+async def request_entry(
+    db: AsyncSession,
+    *,
     group_id: UUID,
-    body: SubmitRequestIn,
-    user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
-) -> RequestOut:
+    user: User,
+    message: str | None,
+    answers: dict[str, Any] | None = None,
+) -> GroupJoinRequest:
+    """The single decision about whether someone may enter a group.
+
+    Both entry routes call this: the controlled-entry one
+    (POST /groups/{id}/entry-request) and the older one clients still use
+    (POST /groups/{id}/join). The older route used to carry its own, smaller
+    set of checks, and the two drifted apart: it read the legacy
+    `join_approval_required` boolean, which is False for an INVITE_ONLY group,
+    so anyone holding an invite-only group's id could join it without an
+    invite, and a banned user could open a fresh request. One function, one
+    set of rules.
+    """
     group = await _get_group(db, group_id)
     await _assert_not_banned(db, group_id, user.id)
 
@@ -478,7 +486,11 @@ async def submit_request(
     if group.join_mode == GroupJoinMode.REQUEST_APPROVAL and group.verification_form_id:
         form = await _load_form(db, group.verification_form_id)
         try:
-            cleaned = validate_answers(form.fields, body.answers)
+            # `answers or {}` rather than `answers`: the older entry route
+            # sends no answers at all, and validate_answers dereferences the
+            # mapping. Without this, a form-gated group answered the older
+            # route with a 500 instead of the 422 it owes the caller.
+            cleaned = validate_answers(form.fields, answers or {})
         except FormValidationError as exc:
             raise HTTPException(
                 status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -486,7 +498,7 @@ async def submit_request(
             ) from None
 
     req = existing or GroupJoinRequest(group_id=group_id, user_id=user.id)
-    req.message = body.message
+    req.message = message
     req.answers = cleaned
     # Snapshot the form so editing the group's active form later cannot change
     # what this request was asked.
@@ -507,6 +519,27 @@ async def submit_request(
         db.add(req)
     await db.commit()
     await db.refresh(req)
+    return req
+
+
+@router.post(
+    "/{group_id}/entry-request",
+    response_model=RequestOut,
+    status_code=status.HTTP_201_CREATED,
+)
+async def submit_request(
+    group_id: UUID,
+    body: SubmitRequestIn,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> RequestOut:
+    req = await request_entry(
+        db,
+        group_id=group_id,
+        user=user,
+        message=body.message,
+        answers=body.answers,
+    )
     return RequestOut.model_validate(req)
 
 

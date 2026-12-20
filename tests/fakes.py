@@ -82,6 +82,11 @@ class FakeRedis:
         self.store[key] = str(val)
         return val
 
+    async def decr(self, key):
+        val = int(self.store.get(key, "0")) - 1
+        self.store[key] = str(val)
+        return val
+
     async def exists(self, key):
         return 1 if key in self.store else 0
 

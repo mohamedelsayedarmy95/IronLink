@@ -39,7 +39,7 @@ import structlog
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Message
+from app.models import GroupMember, Message
 from app.models.message import MessageType
 from app.services import message_service
 
@@ -74,6 +74,47 @@ async def set_reaction(
     if target.deleted_for_everyone or message_service.is_expired(target):
         raise ReactionTargetMissing
 
+    # Reacting is a write into a conversation, so it needs the same
+    # participation check the read paths use. "If they could not see it, they
+    # could not have obtained its id" is an assumption about ids, not a check:
+    # a forwarded id, a shared device or a screenshot breaks it, and the
+    # result is a stranger writing a row into someone else's conversation and,
+    # on the socket path, pushing a frame to every member of a group they are
+    # not in (IL-DE-005). The conversation is taken from the message itself,
+    # never from the caller, so the caller cannot point a reaction at one
+    # conversation and file it in another.
+    # The frame carries both `to` and `group`, and the socket handler publishes
+    # on whichever one it names. So the check cannot be "the field that matches
+    # the message"; the frame has to agree with the message's own scope exactly,
+    # and the other field has to be empty. A direct message filed with a group
+    # id would be stored under that group and pushed to every one of its
+    # members, which is the whole defect again with one extra field.
+    if target.group_id is not None:
+        if group_id != target.group_id or recipient_id is not None:
+            raise ReactionTargetMissing
+        member = await db.scalar(
+            select(GroupMember.id).where(
+                GroupMember.group_id == target.group_id,
+                GroupMember.user_id == sender_id,
+            )
+        )
+        if member is None:
+            raise ReactionTargetMissing
+    else:
+        if sender_id not in (target.sender_id, target.recipient_id):
+            raise ReactionTargetMissing
+        # Read the other participant from the message; do not derive it by
+        # subtraction. A note to yourself has one participant, so the
+        # difference was empty and `.pop()` raised KeyError - a 500 on the
+        # HTTP route and a dropped connection on the socket (round 5).
+        other = (
+            target.recipient_id
+            if target.sender_id == sender_id
+            else target.sender_id
+        )
+        if recipient_id != other or group_id is not None:
+            raise ReactionTargetMissing
+
     # Replace rather than accumulate. Delete first, unconditionally, so
     # clearing and changing are the same operation up to this point.
     await db.execute(
@@ -98,9 +139,8 @@ async def set_reaction(
         content_ciphertext=content_ciphertext,
         client_ref=client_ref,
         reply_to_id=target_id,
-        # Blocks are enforced on the message being reacted to, not here. A
-        # person who can see a message can react to it; if they could not see
-        # it, they could not have obtained its id.
+        # Blocks are enforced on the message being reacted to, not here: the
+        # participation check above already decides who may write this row.
         enforce_blocks=True,
     )
     logger.info("reaction_set")

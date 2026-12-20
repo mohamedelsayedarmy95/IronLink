@@ -74,22 +74,32 @@ def test_a_direct_conversation_needs_both_people() -> None:
 
 
 def test_a_group_needs_every_member() -> None:
-    from app.services.ai_consent_service import require_group
+    from app.services import ai_consent_service
 
-    source = _source(require_group)
-    assert "GroupMember.group_id == group_id" in source
-    assert "missing" in source
+    # The member query lives in require_membership, which require_group calls
+    # first: every member's agreement, and a caller who is one of them.
+    assert "GroupMember.group_id == group_id" in _source(
+        ai_consent_service.require_membership
+    )
+    assert "missing" in _source(ai_consent_service.require_group)
+    assert "require_membership" in _source(ai_consent_service.require_group)
 
 
 def test_an_empty_group_is_refused_rather_than_allowed() -> None:
     """A membership query returning nothing must not read as 'nobody
-    objects'."""
-    from app.services.ai_consent_service import require_group
+    objects'.
 
-    source = _source(require_group)
-    assert "if not member_ids:" in source
-    index = source.index("if not member_ids:")
-    assert "raise AiConsentMissing" in source[index:index + 200]
+    Nobody can be a member of a group with no members, so the membership
+    check refuses the caller before the consent count is reached - an empty
+    list is a refusal, never an agreement.
+    """
+    from app.services.ai_consent_service import require_membership, require_group
+
+    source = _source(require_membership)
+    assert "if user_id not in member_ids:" in source
+    index = source.index("if user_id not in member_ids:")
+    assert "raise NotAMember" in source[index:index + 200]
+    assert "require_membership" in _source(require_group)
 
 
 def test_the_refusal_names_who_is_missing() -> None:

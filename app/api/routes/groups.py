@@ -9,6 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_user
+from app.api.routes.group_entry import request_entry
 from app.core.database import get_db
 from app.models import (
     AuditLog,
@@ -18,7 +19,7 @@ from app.models import (
     User,
 )
 from app.models.audit_log import AuditAction
-from app.models.group import GroupRole, JoinRequestStatus
+from app.models.group import GroupJoinMode, GroupRole, JoinRequestStatus
 from app.services import group_message_service
 
 router = APIRouter(prefix="/groups", tags=["groups"])
@@ -135,6 +136,16 @@ async def create_group(
         description=body.description,
         is_announcement_group=body.is_announcement_group,
         join_approval_required=body.join_approval_required,
+        # The legacy flag is the only thing this route knows about. Left to
+        # the column default, every group created here was stored as
+        # request_approval, so a client asking for an open group silently got
+        # a gated one (IL-DE-004). Derived exactly the way set_join_mode keeps
+        # the two in sync on write.
+        join_mode=(
+            GroupJoinMode.REQUEST_APPROVAL
+            if body.join_approval_required
+            else GroupJoinMode.OPEN
+        ),
         group_type="task_force",
     )
     db.add(group)
@@ -272,43 +283,16 @@ async def request_join(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> JoinRequestOut:
-    group = await db.scalar(select(Group).where(Group.id == group_id))
-    if group is None or group.is_archived:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "group not found")
-    if await _membership(db, group_id, user.id) is not None:
-        raise HTTPException(status.HTTP_409_CONFLICT, "already a member")
-
-    existing = await db.scalar(
-        select(GroupJoinRequest).where(
-            GroupJoinRequest.group_id == group_id,
-            GroupJoinRequest.user_id == user.id,
-        )
+    # The older entry route. It used to carry its own, smaller set of rules
+    # and to read the legacy `join_approval_required` boolean, which is False
+    # for an INVITE_ONLY group, so anyone holding an invite-only group's id
+    # could join it without an invite, and a banned user could open a fresh
+    # request past the ban check. It now makes the same decision as the
+    # controlled-entry route, from the same function, so the two cannot drift
+    # apart again (IL-DE-003).
+    req = await request_entry(
+        db, group_id=group_id, user=user, message=body.message
     )
-    if existing is not None and existing.status == JoinRequestStatus.PENDING:
-        raise HTTPException(status.HTTP_409_CONFLICT, "request already pending")
-
-    if not group.join_approval_required:
-        # Open group — join immediately, record an auto-approved request row
-        db.add(GroupMember(
-            group_id=group_id, user_id=user.id,
-            role=GroupRole.MEMBER, joined_at=datetime.now(timezone.utc),
-        ))
-        # Tells existing members to mint a new sender key, so the arrival
-        # gets one. Without it a new member sits in the group unable to read
-        # anything, with nothing indicating why.
-        await group_message_service.bump_epoch(db, group_id)
-
-    req = existing or GroupJoinRequest(group_id=group_id, user_id=user.id)
-    req.message = body.message
-    req.status = (
-        JoinRequestStatus.APPROVED
-        if not group.join_approval_required
-        else JoinRequestStatus.PENDING
-    )
-    if existing is None:
-        db.add(req)
-    await db.commit()
-    await db.refresh(req)
     return JoinRequestOut.model_validate(req)
 
 
