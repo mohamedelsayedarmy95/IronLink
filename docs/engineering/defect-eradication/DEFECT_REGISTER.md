@@ -414,18 +414,21 @@ Python-3.10 `enum.StrEnum` import, present before this change.
 ## CI of record for the accepted states
 
 The code these states describe is at `09998c06`; the documentation commits sit
-on top of it and change nothing else. CI run `50557702312` on `aa45b6b1`, which
-is that code plus documentation: Backend (pytest), Frontend, Security and
-Backend (image builds) all green. Android (release APK) failed in the runner
-while preparing NDK 28.2.13676358 with "Error reading Zip content from a
-SeekableByteChannel", a corrupted SDK download on the runner rather than a
-failure in this change, which touches only backend Python and its tests. The
-last green Android run on this branch is `50553644775`.
+on top of it and change nothing else. CI run `50558283149` on `7bcdee45`, the
+commit that introduced this section, is green on all five jobs: Backend
+(pytest), Frontend (analyze + test), Security (dependencies + secrets), Backend
+(image builds) and Android (release APK).
 
-Three runs before it show Android cancelled rather than failed: each
+The Android job is worth a note because it is the one that fails for reasons
+that are not ours. Run `50557702312` failed inside the runner while preparing
+NDK 28.2.13676358, "Error reading Zip content from a SeekableByteChannel", a
+corrupted SDK download; the same code passed on the next run with nothing
+changed. The last green Android run before that one is `50553644775`.
+
+Several runs in between show Android cancelled rather than failed: each
 documentation commit started a new run and the workflow's concurrency group
 cancelled the one in flight. That is why the states above are tied to a code
-commit and a run rather than to whichever commit is currently the head.
+commit and a named run rather than to whichever commit is currently the head.
 
 ---
 
