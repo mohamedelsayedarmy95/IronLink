@@ -19,14 +19,15 @@ which commit, and what is still unknown. Nothing here is a scanner guess.
   IL-DE-003, IL-DE-004, IL-DE-005 and IL-DE-006. Each carries a regression test
   that failed before its fix, and the review rounds that rejected earlier
   attempts are recorded in the entries rather than tidied away.
-- One defect is confirmed and deliberately not fixed: IL-DE-007, the free drain
-  on the pre-key directory. Three fix shapes and a recommendation are in the
-  entry; the numbers are a policy decision, so nothing was changed.
-- Two things wait on the owner, in the order they block work: the IL-DE-004
-  pre-merge data condition, which must be settled before any merge, and the
-  IL-DE-007 rate-limit decision. IL-DE-002 was waiting on a definition of what
-  counts as a conversation; he gave one, and it is implemented and recorded in
-  its entry.
+- IL-DE-007, the free drain on the pre-key directory, is fixed to the owner's
+  four numbers and accepted by the review. The numbers are his; this register
+  carries a monitoring item to revisit two of them against real usage, not a
+  recommendation to change them now.
+- One thing waits on the owner before any merge: the IL-DE-004 pre-merge data
+  condition, which needs the deployed database's identity proven at the
+  deployment gate. The other two questions are settled: IL-DE-002 has a
+  definition of a conversation and IL-DE-007 has his four numbers, both
+  implemented and recorded in their entries.
 - The register below is the whole record. Entries state what was checked, at
   which commit, and what is still unknown.
 
@@ -490,6 +491,11 @@ is refused with 503 instead of being served uncounted: a limiter that steps
 aside when its store is down is decoration. A request that ends over a limit
 gives back every counter it took, so a refusal leaves no trace and the counters
 hold the number of live reservations rather than the number of attempts.
+
+**Muse verdict, round 14** ACCEPT on the cumulative set, after round 13
+rejected the counter handling below. The one thing it named as stale was this
+register's own header, which still described IL-DE-007 as deliberately not
+fixed; that is corrected here.
 
 **Round 13 found a leak in the counter handling.** The counter was recorded as
 taken after its expiry was set, so a failure setting the expiry left that
