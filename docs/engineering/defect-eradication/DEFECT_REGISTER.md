@@ -80,6 +80,7 @@ deployment gate.
 | IL-DE-005 | Medium | Security | `app/services/reaction_service.py` (`set_reaction`) | REVIEW_ACCEPTED (Muse round 9) - four review rounds folded in | Any authenticated user holding a message id could write a reaction into a conversation they are not part of, and on the socket path have it pushed to every member of a group they are not in. A frame naming the right person and the wrong group did the same thing after the first fix |
 | IL-DE-006 | Medium | Robustness | `app/api/routes/websocket.py` (all frame branches and the dispatcher), `app/services/message_service.py`, `app/services/group_message_service.py` | REVIEW_ACCEPTED (Muse round 9) - three review rounds folded in | Raw frame fields reach typed and bounded columns unchecked - `client_ref`, `content`, `media_key`, `media_mime` - so a wrong type or an over-long value raises a database error the socket handler does not catch and the caller's connection drops instead of the frame being rejected |
 | IL-DE-007 | Medium | Abuse resistance | `app/api/routes/keys.py` (`fetch_key_bundle`), `app/services/prekey_limits.py` | REVIEW_ACCEPTED (Muse round 14, CI 50642624484) | Any authenticated user can empty a peer's one-time pre-key pool one claim at a time, at no cost, after which every first message to that person falls back to X3DH without a one-time key and with weaker forward secrecy |
+| IL-DE-009 | TBD | Abuse resistance | `app/api/routes/media.py` (upload routes), `app/services/storage_service.py` | PENDING CONFIRMATION / POLICY DESIGN | Uploads are bounded per request but not per account over time; no limiter on the upload routes, and the right limits need measurement before they can be set |
 | IL-DE-008 | Medium | Resource exhaustion | `app/api/routes/media.py` (`_process_image`), `app/ocr.py` (`extract_text`, `_pdf_page_texts`) | REVIEW_ACCEPTED (Muse round 18) | A 50 MiB upload is not a 50 MiB bitmap: the store path and the OCR task both handed attacker-chosen bytes to a decoder with no bound on what it would produce, so a small file could make the server allocate a huge bitmap in the request path or walk an unbounded number of PDF pages in a worker |
 | SEC-03 / RISK-01 | High | Security assurance | `frontend/lib/core/crypto/`, `libsignal_protocol_dart 0.8.2` | RESIDUAL_RISK | No independent cryptographic review of the Dart Signal implementation or the app-level composition around it |
 | CI-03 | High | CI/CD | `render.yaml:41`, `render.yaml:44` | BLOCKED | `autoDeploy: true` to the only environment, on the branch that also carries unreviewed work |
@@ -742,6 +743,51 @@ anything a phone camera produces; they are not derived from a measured
 workload, and they are per-attachment rather than per-account. An authenticated
 account can still upload repeatedly. Per-account upload limiting is a separate
 policy decision and was not made here.
+
+## IL-DE-009 - upload resource abuse resistance
+
+**State** PENDING CONFIRMATION / POLICY DESIGN. Opened at the director's
+instruction on 2026-12-21. It is not fixed, not in the change set, and not part
+of PR #5.
+
+**What is observed.** Uploads are bounded per request and nothing bounds them
+per account over time. A request may carry 50 MiB, and IL-DE-008 now bounds the
+work the server does with those bytes - a 20 million pixel decode budget, 50 PDF
+pages, 5,000 paragraphs, 5,000 rows, 200,000 characters, and a 50 MB declared
+expansion cap on archives. None of that limits how many such requests one
+authenticated account may make. The upload routes in `app/api/routes/media.py`
+have no limiter of their own, and the application's general rate limiting does
+not account for the cost of a chunked upload.
+
+**Why it is not fixed yet, and why a number is not the answer.** The absence of
+a rate limit is not evidence that the right fix is an arbitrary one. The shape
+of the protection depends on things nobody has measured here: how much a real
+user uploads and how often, how many uploads overlap in practice, what OCR
+actually costs per document in this deployment, how much of the 512 MB single
+worker an upload occupies while a chunk is being assembled, how partial and
+resumed uploads behave under a limit, and what a legitimate burst looks like.
+Choosing a number before measuring those would be a policy decision made on
+intuition.
+
+**What a design has to satisfy.**
+- Distributed and atomic: counters in the shared store, not in process memory,
+  because the deployment is one worker today and will not be one forever.
+- Compatible with the current deployment: Render Free, 512 MB, one worker,
+  `WEB_CONCURRENCY=1`, an existing Redis the application already depends on.
+- No new user-facing option, and no removal or weakening of any existing upload
+  function, including chunked and resumable uploads.
+- A refusal that is honest: 429 with `Retry-After`, and no partial state left
+  behind in staging storage.
+- Decided by the owner. The numbers are his, as the pre-key limits were.
+
+**What would move it to CONFIRMED.** A measurement of upload volume and cost in
+this deployment, plus the owner's decision on the limits those measurements
+justify. Until both exist, this stays a recorded risk rather than a defect with
+a fix.
+
+**Scope note.** This entry does not expand PR #5 and adds no code. If a critical
+security blocker is later proven here, it becomes its own change set with its
+own tests and review, not a rider on the accepted candidate.
 
 ## Resolved findings, re-checked at the baseline
 
