@@ -57,11 +57,11 @@ in the browser was signed out. One caution for whoever closes this: the
 organisation, so a match against it proves nothing; the project's own endpoint
 host is the one to compare.
 
-The smallest read-only check that would settle it, and it needs no secret and
-nothing sent to me: open the Render service's Environment page, read only the
-host part of `DATABASE_URL` (the text between the scheme and the `@`), and
-compare it with the host shown in Neon's IronLink-Staging connection details. A
-yes or no is enough. Until then this register keeps
+The owner confirmed the endpoint to compare against: `ep-damp-breeze-ak9g85sn`
+on IronLink-Staging. The Render integration available to him exposes variable
+names only, so the match cannot be proven without reading the value, and that
+stays out of bounds. The endpoint is recorded here as the one to compare against
+at the deployment gate, and the condition stays open. Until then this register keeps
 `PRODUCTION_DATABASE_COUNT_UNVERIFIED`, and the count is required again at the
 deployment gate.
 
@@ -498,6 +498,16 @@ owner sets, so this is recorded and proposed rather than changed:
    the target, or a signed request. Strongest, but it changes the protocol and
    every client's first-contact path, which this mission has no authority to do.
 
+**The owner's numbers stand.** 3 claims per requester-target pair per hour, 10
+per pair per 24 hours, 30 per target across all accounts per hour, and 100 per
+target per 24 hours, all four enforced together, rejected before any key is
+consumed, on atomic counters shared across workers, with a 429 and a
+`Retry-After`. This note argued for 5 and 200 on the reasoning below; the owner
+rejected raising them, and that recommendation is withdrawn. It is recorded as a
+monitoring item to revisit against real usage data, not as a decision: the
+figure that would settle it is distinct new conversations per day for the
+busiest accounts.
+
 **Design note** `docs/engineering/defect-eradication/IL-DE-007-design.md`
 carries the investigations the owner asked for before any number is fixed in
 code: how the client fetches bundles and how many devices a legitimate first
@@ -534,8 +544,11 @@ group scope.
 **The definition** The repository owner set it, and the code now implements it:
 
 - Knowing a user id, or having someone's number saved, is never enough.
-- A one-to-one conversation, proven by a stored direct message on the server in
-  either direction, is enough.
+- A one-to-one conversation is enough, and it means a real direct message from
+  each side to the other. One message from one side is not enough, and a reply
+  is not required specifically: what is required is an independent message in
+  each direction. Reactions, system messages, group messages and failed
+  messages never count.
 - An explicit mutually accepted connection would be enough if the product had
   one. It does not: `ContactRelation` is a one-way address-book link, not an
   accepted connection, and no mutual-consent model exists. Nothing was invented
@@ -555,8 +568,8 @@ they answer an unknown group id - the same 404, no detail - and the consent read
 returns the caller's own state with nothing about the other person. Group scope
 behaviour is unchanged.
 
-**Regression test** `tests/test_ai_consent_direct_relationship.py`, 13 tests
-(8 for the relationship itself and 5 for what is not one):
+**Regression test** `tests/test_ai_consent_direct_relationship.py`, 19 tests
+(the relationship, what is not one, and the exchange the owner requires):
 no relationship reveals nothing (status and body both checked, including that
 the peer's name is absent), no relationship cannot reach the AI provider, an
 existing conversation is enough in either direction, consent withdrawn inside a
@@ -582,15 +595,13 @@ routes, reply, reaction and client_ref run is 58 passed with 10 failures, all
 of them the Python-3.10 `enum.StrEnum` import, present before this work.
 
 **Round 11 reviewed the boundary rather than the diff, and rejected on two
-points.**
-
-The first is a question of policy, not of code, and it is left open rather than
-decided here: the relationship as the owner defined it - a stored direct message
-in either direction - can be created by one unsolicited message from the caller,
-so someone willing to send a message first can then read the other person's name
-and consent state without that person ever replying. That is what the definition
-says, and the definition is the owner's to change. It is recorded here as an open
-question with his answer to come.
+points.** The first was that one unsolicited message from the caller was enough
+to read the other person's name and consent state. The owner ruled on it: the
+standard is an independent message in each direction, which is now what the code
+implements, and the four shapes that do not count - one side only, a failed
+message, a deleted message, an expired one - each have a test that failed
+before the change. The second finding, in-flight rechecking, is unchanged and
+recorded below.
 
 The second is in-flight behaviour: the consent check runs once, before the
 provider call, and nothing rechecks after it, so a block created while a request
