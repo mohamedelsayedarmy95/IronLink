@@ -1,3 +1,250 @@
+# IRONLINK — CANONICAL ENGINEERING CONTINUITY & DIRECTORATE HANDOVER
+
+**Continuity schema:** 2.0  
+**Current checkpoint:** 2026-12-21 — IL-CONTINUITY-20261221-01  
+**Repository:** `mohamedelsayedarmy95/IronLink`  
+**Canonical continuity ref:** `docs/ironlink-continuity:HANDOVER.md`  
+**Authority:** Project Director (owner); GPT-6.2, Deputy Project Director for IronLink.  
+**Current phase:** SECURITY RELEASE QUALIFICATION — SOURCE ACCEPTED, EXECUTION HOLD.  
+**Document scope:** Coordination, evidence index, decision register and resume contract. This document grants no deployment, database, billing, or repository-visibility authority.
+
+> **READ THIS FIRST, EVERY SESSION.** Use the CURRENT CONTROL RECORD below, not an older section, a cached conversation, a prior model's claim, or the default branch as an implicit working baseline. The entire prior HANDOVER is preserved unchanged in the historical appendix. Historical instructions to delete infrastructure, use authentication bypasses, assume live health, or proceed with old missions are NOT current authorization. Reconcile conflicts with the owner and current immutable evidence before acting.
+>
+> This is a public-repository-safe coordination record. Keep credentials, private operational packages, customer information, detailed reproduction procedures and sensitive undisclosed findings in the Director's authorized private channels. Do not publish additional exploit details merely to update continuity. Public history may already have been copied.
+
+---
+
+## C0. Resume in five minutes — mandatory
+
+1. Read this file from the canonical continuity ref; record its actual commit and UTC observation time. This ref is a documentation ledger, **not** a source engineering baseline, release branch or deployment target.
+2. Identify the actual executing model and role, requested mission, repository, authorized workspace, current source branch and full SHA. Never invent a model ID or assume an old local checkout is current.
+3. Read the exact source/evidence refs in C2–C5; verify current Git refs, PR state and relevant CI rather than accepting cached status. A changed ref is not automatically authorization to follow it.
+4. Check C6–C8 for gates, dependencies and decisions. Work only within the latest explicit owner authorization. If required evidence or permissions are missing, report the smallest blocker and continue other authorized work if it is safe.
+5. Before handoff, update this canonical continuity file according to C10. State actual changes, tests, remaining blockers, exact next step and whether the candidate or deployment moved. Do not restart accepted investigations without new evidence.
+
+**Immediate next step:** Director-side database identity verification (A1), then a fresh read-only database preflight (A2). In parallel, Instinct and Muse correct the already supplied release package under the latest document-only correction order (C7). Until then the release candidate and PR remain frozen. No additional source implementation or generic audit is requested by this checkpoint.
+
+## C1. Project purpose, roles and non-negotiable boundaries
+
+IronLink is a privacy-first encrypted messaging platform with a Flutter client and a FastAPI backend. The objective is a secure, reliable, maintainable, premium product; ambitious roadmap claims are not evidence of implemented capabilities. Neither model consensus nor a green build is an external cryptographic assurance certificate or a general production-release approval.
+
+| Role | Current responsibility |
+|---|---|
+| Project Director | Final decisions, scope, spending, production risk, merge, deploy, visibility and infrastructure authorization |
+| GPT-6.2 — IronLink Deputy | Architecture and engineering coordination, independent evidence checks, acceptance gates, continuity stewardship; no self-granted production authority |
+| Instinct | Lead source executor and integration coordinator for the active mission; commits only in authorized scope |
+| Muse | Independent adversarial review of exact diffs and test evidence; challenge, reject or accept with reasons; no self-approval |
+| Other engineers/models | Only the explicitly assigned bounded mission; preserve continuity and evidence; no implied access from a role name |
+
+**Standing engineering doctrine:** safety/security/privacy/data integrity before feature scope; real evidence over assertion; fail closed; bounded changes; no feature or option silently added, removed, disabled or replaced; no fake data, fake test passes, mock implementations passed off as real, or unsupported release claims. Preserve user-selected behavior except for proven unsafe behavior corrected under the approved security contract. Keep human-readable code and genuine tests. Preserve all existing history and unrelated work. No force push, destructive cleanup, reset or broad refactoring as a convenience.
+
+**Absolute isolation:** StockMind and other projects are out of scope. No access to their repositories, databases, Render services, local worktrees, credentials or shared resource settings. No emulator or unrelated SDK/cache cleanup; physical-device qualification remains a separate authorized activity. Do not assume local paths from old documents are current; verify with the owner privately before local work.
+
+**Financial policy:** zero additional expenditure; no upgrades, paid subscriptions, payment methods, or account billing/quota changes. Do not equate an exhausted quota with a successful test. Avoid redundant CI runs. Existing CI is permitted only within the authorized mission and available no-cost limits; this checkpoint does not authorize a new run.
+
+## C2. Exact Git identities — verified at checkpoint
+
+| Identity | Immutable ref / state |
+|---|---|
+| Repository visibility | PUBLIC; private conversion is a separate pending action |
+| Default branch | `main`; not the current release baseline |
+| Live deployment branch / release base | `staging/infra-recovery-03` at `43485f362bcc5750491536a2e9cc28737f449fb9` |
+| Accepted executable source candidate | `b0ea4ab2822bb77b0c106963198517e2053641d0` |
+| Candidate Git tree | `1b679cd996596a31ef5db24fe2a7a2a8864c329c` |
+| Repair / integration branch | `fix/ironlink-instinct-muse-hardening-20261220` |
+| Current repair head (documentation-inclusive integration candidate) | `46bf6b88d9f9c58e1605849fe38ab2ca8a036577` |
+| Integration candidate Git tree | `1a8d8c9ca729755af3ff3a4bbf04d395fe4551e8` |
+| PR #5 | OPEN, DRAFT, mergeable at the observed state; base and head confirmed; NOT authorized to mark ready or merge |
+| Continuity ref | `docs/ironlink-continuity`; documentation-only ledger based on the above integration snapshot; not part of PR #5 |
+
+Direct GitHub comparison: source candidate → integration head is two commits ahead, zero behind, one changed documentation file only: `docs/engineering/defect-eradication/DEFECT_REGISTER.md` (+64/-4). The **complete trees are different**, while the executable source is unchanged. This is a critical release-plan correction: prove the bounded documentation delta and compare the eventual integration/merge tree to the complete tree of the authorized integration head, not the earlier source candidate.
+
+The branch heads above are an observation, not permanent facts; recheck before any write. No merge to the deployment branch, PR readiness change, automatic merge or deployment is authorized. Freeze both the accepted executable source and the observed repair head; this continuity update uses a separate branch precisely to avoid invalidating either.
+
+Other open PRs at the checkpoint: [#1](https://github.com/mohamedelsayedarmy95/IronLink/pull/1) keyword-alert work; [#2](https://github.com/mohamedelsayedarmy95/IronLink/pull/2) PostgreSQL/WebSocket integration; [#4](https://github.com/mohamedelsayedarmy95/IronLink/pull/4) private-channel authorization. Prior team inspection reports #2 already incorporated into the release base and #4 not duplicating this fix set; independently verify ancestry and overlap before any future integration. Do not merge or alter them as part of this mission.
+
+Evidence: [PR #5](https://github.com/mohamedelsayedarmy95/IronLink/pull/5), [candidate](https://github.com/mohamedelsayedarmy95/IronLink/commit/b0ea4ab2822bb77b0c106963198517e2053641d0), [integration head](https://github.com/mohamedelsayedarmy95/IronLink/commit/46bf6b88d9f9c58e1605849fe38ab2ca8a036577), [bounded comparison](https://github.com/mohamedelsayedarmy95/IronLink/compare/b0ea4ab2...46bf6b88).
+
+## C3. Current mission — actual progress and acceptance scope
+
+**Mission:** IL-SOVEREIGN-DEFECT-ERADICATION-01.  
+**Source disposition:** ACCEPTED, eight bounded repairs; Muse cumulative acceptance at round 18 is recorded by the executing team.  
+**Deployment disposition:** NOT DEPLOYED; production remediation remains open.  
+**Release package disposition:** CONDITIONAL ACCEPTANCE; document corrections required.  
+**Next independent finding:** IL-DE-009, registered, pending confirmation / measurement / policy design, outside the PR #5 executable-source scope.
+
+| Finding | Component / repair theme | Status |
+|---|---|---|
+| IL-DE-001 | Group AI consent authorization | Source accepted; live verification pending |
+| IL-DE-002 | Direct AI consent relationship and privacy boundary | Source accepted; live verification pending |
+| IL-DE-003 | Consistent group-entry authorization | Source accepted; live verification pending |
+| IL-DE-004 | Group creation admission-policy consistency | Source accepted; database gate still OPEN |
+| IL-DE-005 | Reaction conversation authorization | Source accepted; live verification pending |
+| IL-DE-006 | WebSocket frame validation and resilience | Source accepted; live verification pending |
+| IL-DE-007 | One-time prekey abuse resistance | Source accepted; residual state durability risk OPEN |
+| IL-DE-008 | Attachment decoding and document extraction budgets | Source accepted; resource assurance limitations remain |
+| IL-DE-009 | Aggregate upload resource abuse resistance | Registered, no implementation authorized on PR #5 |
+
+The team reports before/after regression evidence for all eight defects. The Deputy independently confirmed exact GitHub CI success, PR state, commit comparisons, selected source facts and Render/Neon metadata; not every individual test reproduction was independently rerun. The register's detailed entries and the latest accepted review supersede stale introductory wording in older reports. Do not silently reinterpret source acceptance as proof of live exploitation, production closure, or global security completeness.
+
+Ratified direct consent relationship contract: a genuine stored direct message in each direction, not a unilateral message, saved contact, pending chat, system/reaction/group frame or failed send. Preserve normal first-message initiation and personal consent management; respect blocks and deletion/expiry semantics. Do not change the agreed rule without Director approval.
+
+Prekey and media policies: see the immutable accepted defect register, implementation, tests and review at the integration head. The numeric limits are bounded engineering policy, not measured production capacity or a promise of permanent protection. Do not weaken them, retune them, or silently alter cryptography or accepted feature behavior. Publish no new exploit procedure or operational test payload in this ledger.
+
+## C4. Evidence index and qualification rules
+
+| Evidence | Result / scope |
+|---|---|
+| [CI 50691109156](https://github.com/mohamedelsayedarmy95/IronLink/actions/runs/50691109156) | Candidate b0ea4ab2; all five jobs successful |
+| [CI 50693611809](https://github.com/mohamedelsayedarmy95/IronLink/actions/runs/50693611809) | Integration head 46bf6b88; all five jobs successful, independently checked |
+| [Defect register](https://github.com/mohamedelsayedarmy95/IronLink/blob/46bf6b88d9f9c58e1605849fe38ab2ca8a036577/docs/engineering/defect-eradication/DEFECT_REGISTER.md) | Detailed per-finding evidence and dispositions |
+| [Verification results](https://github.com/mohamedelsayedarmy95/IronLink/blob/46bf6b88d9f9c58e1605849fe38ab2ca8a036577/docs/engineering/defect-eradication/VERIFICATION_RESULTS.md) | Regression and qualification evidence; verify actual commands/outcomes |
+| [Independent review](https://github.com/mohamedelsayedarmy95/IronLink/blob/46bf6b88d9f9c58e1605849fe38ab2ca8a036577/docs/engineering/defect-eradication/INDEPENDENT_REVIEW.md) | Review history; latest round 18 acceptance recorded in PR/register, do not invent missing transcripts |
+| [Feature preservation matrix](https://github.com/mohamedelsayedarmy95/IronLink/blob/46bf6b88d9f9c58e1605849fe38ab2ca8a036577/docs/engineering/defect-eradication/FEATURE_PRESERVATION_MATRIX.md) | Preservation contract and linked tests |
+| [Security findings](https://github.com/mohamedelsayedarmy95/IronLink/blob/46bf6b88d9f9c58e1605849fe38ab2ca8a036577/docs/engineering/defect-eradication/SECURITY_FINDINGS.md) | Security boundaries and limitations |
+| Release package | `IronLink_Release_Package_2026-12-21.md`, supplied privately to the Director/Deputy. Original reviewed; corrected version awaited. Do not upload its sensitive contents to this public repo. |
+
+Five jobs: Security (dependencies + secrets), Backend (pytest), Backend (image builds), Frontend (analyze + test), Android (release APK). The workflow uses real PostgreSQL 16 for mandatory database gates and a migration round-trip. Some other tests use fakes. The Android job uses a placeholder Firebase configuration; a successful release build proves compilation and packaging, not production sign-in, release-signing readiness or two-device E2EE. The dependency audit is non-blocking in the inspected workflow, so a green Security job does NOT prove zero dependency advisories. No unsupported test counts or device-test claims.
+
+Evidence levels: REPORTED, SOURCE_VERIFIED, TEST_EXECUTED, CI_VERIFIED, INDEPENDENT_REVIEW_ACCEPTED, DEPLOYED, LIVE_VERIFIED, DEVICE_VERIFIED. Keep each claim tied to its exact commit, environment and evidence. An unavailable, skipped, canceled, quota-blocked or inconclusive test is not PASS. No retroactive upgrade of evidence labels.
+
+## C5. Runtime and infrastructure snapshot
+
+The Deputy verified Render service metadata and the recorded live deployment again on 2026-12-21. Actual current liveness, readiness and user-facing behavior are not established merely by a LIVE deploy record.
+
+- `ironlink-api`: Docker web service, Free plan, Oregon. Recorded live SHA `43485f362bcc5750491536a2e9cc28737f449fb9`, deployed 2026-11-19. Auto-deploy is ON, commit trigger on `staging/infra-recovery-03`. Merge to that branch can therefore trigger deployment; no mutation authorized. See Director's private release package for exact resource identifiers and operational instructions.
+- `ironlink-redis`: Render resource metadata confirmed version 8.1.10, Free, available, `noeviction`, persistence off, maintenance recorded successful 2026-12-07. The resource configuration is verified; the effective runtime connection to it is not established merely from matching resource names. Do not request or disclose connection secrets. No restart or settings change.
+- Neon: prior scoped read-only count on `IronLink-Staging` / `ironlink_staging` returned zero matching legacy-policy rows at 2026-12-20 08:43:03 UTC. The Deputy ran it with the existing owner role in a read-only transaction; it awakened a suspended branch, with no DML/DDL or role change. This was not a dedicated read-only account. **The deployed database identity remains UNVERIFIED.** Connection identities and secret-free matching evidence belong in the private release package. Do not infer A1 from the project name, a shared proxy hostname or a successful query to a different target.
+- No resource changes, deployments, credential changes, database writes or unrelated project access were made as part of this continuity checkpoint.
+- Legacy Render service disposal and environment/workspace separation remain separate owner-governed tasks. Historical deletion suggestions are not permission; do not touch them during this release.
+
+Architecture map: `app/` is the FastAPI service; `frontend/` is Flutter; `alembic/` holds PostgreSQL migrations; `scripts/` contains startup and qualification utilities; `tests/` contains backend regression gates; `frontend/test/` covers client tests; `.github/workflows/ci.yml` defines current CI; `Dockerfile`, `docker-entrypoint.sh` and `render.yaml` describe build/startup/deploy configuration. S3-compatible storage and Firebase integrations have historical implementation evidence; requalify actual runtime configuration before claiming them working.
+
+**New source fact, important to release:** at the integration head `docker-entrypoint.sh` calls `python -m scripts.bootstrap_database` by default (or `--check-only` when configured), then `scripts.run_runtime`. It is NOT merely an `alembic upgrade head` shell command. `docs/POSTGRES_BOOTSTRAP.md` describes identity checks, a database advisory lock, upgrades, privilege/RLS/retention/constraint hardening and runtime verification. The launcher may run conditional test-user seeding when configured. No migration files changed in the repair delta, but that does not prove actual schema revision, absence of startup writes, or compatibility with the current configuration. Verify A1/A2 and authorize/qualify startup behavior separately. The bootstrap contract requires distinct runtime/migration users with the same exact host/port/database; do not accept mixed direct/pooler aliases as sufficient merely because both resolve to the same Neon project. Verify without disclosing credentials.
+
+## C6. Director decision register — release A1 through A8
+
+| Gate | Current disposition | Required evidence / authority |
+|---|---|---|
+| A1 — Database identity | OPEN | Director/Deputy confirms runtime and migration target identities, exact compatible configuration and intended logical database; no secret disclosure. Connector exposes variable names only. |
+| A2 — Fresh read-only preflight | BLOCKED BY A1 | Recheck legacy-policy count and current migration revision on the confirmed target; qualified bootstrap/startup behavior; stop on mismatch/nonzero/unexpected schema. No DML/DDL. |
+| A3 — Auto-deploy OFF | RECOMMENDED, NOT EXECUTION AUTHORIZED | Explicit Director permission; only ironlink-api; verify disabled and no in-flight deployment. |
+| A4 — PR #5 merge | NOT AUTHORIZED | A1/A2 satisfied, other pre-merge gates met, exact full SHAs, Ready transition explicitly authorized, guarded merge and post-merge tree verification. |
+| A5 — Manual deploy | NOT AUTHORIZED | Separate Director approval after integration verification; deploy exact approved SHA, not floating latest; validate startup, health/readiness and authorized smoke evidence. |
+| A6 — Rollback selection | CONDITIONAL PLANNING | Path B controlled prior-source rebuild is standing contingency; prefer Path A if the actual artifact is eligible at time of need. Confirm both limits, free build capacity, compatibility and emergency authority. Neither path guaranteed. |
+| A7 — Redis residual risk | OPEN; no explicit Director acceptance recorded | Current development deployment only if expressly accepted; no general commercial security assurance. |
+| A8 — Repository privacy | APPROVED IN PRINCIPLE, NOT EXECUTED | Separate post-release task; confirm Render/reviewer access, free scanning/CI and budget constraints first. |
+
+A1/A2 are hard gates, not the only prerequisites. Any newly evidenced blocker remains a blocker. Do not convert a recommendation, proposal, or Deputy engineering acceptance into an owner execution approval. Preserve separate approvals for merge, deploy, runtime test writes, rollback authority, and any infrastructure change.
+
+## C7. Release package correction order — latest handoff
+
+Instinct and Muse were instructed to correct the existing private package, not change executable source or move the frozen repair branch. The Deputy's independent review found:
+
+| ID | Mandatory correction |
+|---|---|
+| F-REL-01 | Correct false full-tree equality; bounded documentation diff is proven, compare resulting integrated tree to authorized documentation-inclusive head. |
+| F-REL-02 | Add explicit Draft → Ready transition only after authorization; recheck full expected head/base and checks, no bypass. |
+| F-REL-03 | Read-only actual Alembic revision after A1; qualify bootstrap, conditional seeding and startup effects; same migration files do not prove a no-op. |
+| F-REL-04 | If build fails, first identify actual live deploy. Do not roll back an unchanged healthy live deployment. Confirm artifact eligibility or qualified rebuild; explicit emergency authority; no live rehearsal. |
+| F-REL-05 | Production smoke-test application writes require bounded separate authority, disposable identities, isolation, cleanup/retention, privacy-safe evidence and positive feature checks. |
+| F-REL-06 | Safe bounded fixtures on live service only; resource stress and adversarial concurrency tests belong in isolation. Check health response status AND body. |
+| F-REL-07 | A7 not accepted until Director explicitly approves the residual risk; correct contradictory package wording. |
+| F-REL-08 | Verify Render free build quota and feasible rollback; GitHub billing protection does not guarantee Render free capacity. |
+
+Delivery gate: corrected private package reviewed by Deputy/Director, then the smallest remaining approved actions. No new source audit, no redundant CI, no reimplementation of accepted defects. Release order: verify identities/authorization → fresh preflight → establish rollback and residual-risk decisions → explicitly disable auto-deploy → verify idle deployment → authorized guarded integration → verify exact result and qualification → separately authorized manual deploy → liveness/readiness → bounded authorized positive/negative smoke checks → record disposition and any incident. Never perform live high-load or destructive testing. A failed smoke check is a stop/incident decision under approved containment/rollback authority, not permission for arbitrary live debugging.
+
+## C8. Unresolved risk ledger and next work
+
+| Item | Disposition |
+|---|---|
+| PRODUCTION_DATABASE_COUNT_UNVERIFIED | OPEN; A1/A2 gate. |
+| CI-03 automatic deployment | OPEN until explicitly changed and verified; no automatic re-enable. |
+| IL-RISK-REDIS-001 | OPEN; volatile security counters reset with restart, noeviction is not durability; full-store/failure behavior and runtime binding require actual qualification. Study durable state using existing PostgreSQL only in a separately authorized design task. |
+| Ghostscript/ImageMagick advisory | No direct source usage observed per investigation; deployed-image exposure UNVERIFIED. Free service has no direct shell; local rebuild is not the historic artifact. Seek inventory/SBOM tied to a future authorized artifact; no paid upgrade or false closure. |
+| Rollback availability | Prior live artifact retention after replacement unproven. Source rebuild is a different artifact because of mutable dependencies/base image. Rollback reintroduces known source defects; incident only. |
+| Public disclosure | Public repository verified; prior copies cannot be recalled by privacy change. Limit further public security disclosure. A8 separate. |
+| Independent cryptographic review | OPEN. `docs/CRYPTO_REVIEW_SCOPE.md` describes third-party Dart Signal implementation and composition risks. Model review does not substitute for independent specialist review. |
+| IL-DE-009 | Registered in defect register, pending confirmation/measurement/policy design. Separate future mission: measure legitimate and abusive aggregate upload/processing/storage behavior and choose bounded policies; no new limits or code on PR #5. |
+| REL-04, PERF-01, TD-02 | Historical register backlog, not closed by this mission; ordering contract, physical profiling and ADRs require separate evidence/selection. |
+| Product/device/release readiness | Current source/CI only; two-device E2EE, actual signed mobile release, real device behavior, performance and privacy assurance not newly verified. |
+| Cost/CI/security posture | Owner-reported zero-dollar Actions budget with paid usage blocked; account billing not independently verified here. Existing gitleaks step and non-blocking pip-audit verified in workflow. Recheck private-repo tooling compatibility/actual usage; prefer free CLI alternatives if required. Dependabot alerts/security updates, Bandit and Semgrep OSS are separate approved-in-principle improvements, not executed or added to frozen candidate. |
+
+Priority: finish the bounded release gate first; do not block known security fixes with unrelated product expansion unless a proven blocker demands it. After successful authorized deployment and live verification, record eight findings individually and resume separate privacy/CI, IL-DE-009, durability and crypto-assurance work according to the Director's next mission. General commercial release remains a distinct decision, not implied by deployment to the current free development service.
+
+## C9. Product preservation and source-of-truth map
+
+This continuity record is the authoritative cross-mission coordination index. The defect register remains the authoritative detailed defect ledger; the private release package is the executable approval plan; Git and live provider evidence determine current state. Do not create competing continuity documents or treat a historical design proposal as an implemented feature.
+
+Use these existing references from the relevant source revision:
+
+- [Development handoff](https://github.com/mohamedelsayedarmy95/IronLink/blob/46bf6b88d9f9c58e1605849fe38ab2ca8a036577/docs/IRONLINK_DEVELOPMENT_HANDOFF.md), [PostgreSQL bootstrap](https://github.com/mohamedelsayedarmy95/IronLink/blob/46bf6b88d9f9c58e1605849fe38ab2ca8a036577/docs/POSTGRES_BOOTSTRAP.md), [channel authorization](https://github.com/mohamedelsayedarmy95/IronLink/blob/46bf6b88d9f9c58e1605849fe38ab2ca8a036577/docs/CHANNEL_AUTHORIZATION.md): historical implementation and integration contracts.
+- [Engineering standard](https://github.com/mohamedelsayedarmy95/IronLink/blob/46bf6b88d9f9c58e1605849fe38ab2ca8a036577/docs/ENGINEERING_STANDARD.md): preserved historical standard; file itself records later charter supersession. Apply current owner directives and stronger approved safeguards, not obsolete permissions.
+- [Roadmap](https://github.com/mohamedelsayedarmy95/IronLink/blob/46bf6b88d9f9c58e1605849fe38ab2ca8a036577/docs/PRODUCT_MOAT_ROADMAP.md), [remaining scope](https://github.com/mohamedelsayedarmy95/IronLink/blob/46bf6b88d9f9c58e1605849fe38ab2ca8a036577/docs/REMAINING_SCOPE.md): feature inventory and historical estimates. Do not use their old counts as current completion metrics without reconciliation.
+- [Crypto review scope](https://github.com/mohamedelsayedarmy95/IronLink/blob/46bf6b88d9f9c58e1605849fe38ab2ca8a036577/docs/CRYPTO_REVIEW_SCOPE.md), [data classification](https://github.com/mohamedelsayedarmy95/IronLink/blob/46bf6b88d9f9c58e1605849fe38ab2ca8a036577/docs/DATA_CLASSIFICATION.md), [runbook](https://github.com/mohamedelsayedarmy95/IronLink/blob/46bf6b88d9f9c58e1605849fe38ab2ca8a036577/docs/RUNBOOK.md), [SLOs](https://github.com/mohamedelsayedarmy95/IronLink/blob/46bf6b88d9f9c58e1605849fe38ab2ca8a036577/docs/SLO.md): security, operations and evidence constraints.
+- Historical audit v4/v5, device reports, keyword-alert reports and the original HANDOVER below: preserve for provenance; revalidate against current SHA.
+
+Preserve core messaging, individual/group E2EE, sessions, group entry, channels/communities, attachments/OCR, privacy/consent, offline recovery, notifications, bilingual/accessibility behavior, security controls and existing settings. Preserve the roadmap of 20 named capabilities (IronShield, IronDocs, IronVault, IronSearch, IronAI, IronWatch, Controlled Group Entry, IronMesh, IronFlow, IronMemory, fraud intelligence, IronMasks, Escrow, Canvas, Proof, Ghost, Legacy, secure transcription, Creator/Business OS, Advanced Communities) without claiming they are all implemented. For any future product mission, reconcile each capability and option through REGISTERED → SPECIFIED → IMPLEMENTED → INTEGRATED → DEVICE_VERIFIED → SECURITY_REVIEWED → RELEASE_READY → PRODUCTION_VALIDATED, applying evidence only where earned. No deletion or scope substitution to obtain a green build.
+
+## C10. Mandatory continuity update protocol — ALL engineers and administrative sessions
+
+**Director mandate:** update this file after every meaningful completed or failed engineering, verification, review, release, infrastructure or administrative decision step, and before every handoff or session change. Do not wait for the end of a long mission. A new model must be able to resume without relying on chat memory. An uneventful read-only check need not create a new Git commit if it adds no evidence, decision or state change; record meaningful observations promptly.
+
+### C10.1 Read/write and concurrency contract
+
+- Single coordination file: `HANDOVER.md` on `docs/ironlink-continuity`. Re-read latest file and actual branch head before updating. The branch is never a deploy target. Do not edit the frozen PR, default branch, deployment branch or another engineer's branch just to update continuity. For future authorized integration, explicitly reconcile the ledger into the agreed product branch in a separate reviewed doc-only operation; never merge this whole coordination branch merely to transfer its file.
+- One writer per continuity update; use Git compare-and-swap/expected-head checks, preserve unrelated entries, use fast-forward only, verify exact post-write SHA, parent, changed paths and persisted content. If concurrent movement occurs, re-read/reconcile; no force push. If the next model cannot write GitHub, return a ready-to-append checkpoint with exact evidence to the authorized writer and clearly report `CONTINUITY_UPDATE_PENDING`; do not claim it was published.
+- Update the current control record when facts change AND add a dated append-only checkpoint. Preserve prior evidence and correction history. Do not silently delete or downgrade accepted features, risks, or historical records. Old statuses may be superseded with a reason and evidence; never overwrite their history.
+- Keep production approvals explicit. Record approvals as granted only when the Director actually grants them; record boundaries, actor and time. A document change is not a merge/deploy/DB/visibility/billing permission.
+- Before writing, inspect workflow triggers and deployment branch routing. Do not trigger unnecessary CI or infrastructure changes. A documentation update is not an excuse to alter workflows, disable gates, enable auto-merge or run a paid action.
+- Maintain a public-safe summary only while the repository is public; private package, credentials and sensitive security material stay in an authorized private channel. Never commit tokens, full DSNs, passwords, personal data or test payloads. Reference private evidence by title, scoped identifier and verified status, not contents.
+- No automatic background synchronization or enforcement mechanism is installed by this rule. Every executing/reviewing model and administrative session is responsible for following it; Deputy validates publication at handoff.
+
+### C10.2 Checkpoint format (copy for each meaningful step)
+
+```text
+Checkpoint ID / UTC:
+Actor / actual model identity / role:
+Mission / authorized action / explicit exclusions:
+Continuity parent SHA / source base SHA / candidate HEAD / tree:
+Action performed (or attempted) and exact changed paths:
+Observed outcome and evidence level:
+Verification commands, test counts/outcomes, CI IDs, review verdict/refs:
+Runtime/deployment/database/config changes (or NONE):
+Feature/option preservation and compatibility:
+Open risks / exact blocker / owner decision required:
+Next smallest authorized step / assigned role:
+No-spend / unrelated-project protection:
+Continuity publication status (verify actual commit; no self-referential hash):
+```
+
+Do not invent fields when unknown; write UNVERIFIED, NOT RUN, BLOCKED or NOT APPLICABLE and explain why. Use full SHAs and immutable evidence, not just green icons. For a documentation commit, record the predecessor in the content and report the resulting commit after publication externally; do not create an infinite self-referential hash or CI loop.
+
+### C10.3 Definition of handoff completeness
+
+The next model can identify the exact current mission, safe source baseline, actual accepted and deployed revisions, what changed, test and review provenance, authorized actions, protected resources, open gates, residual risks, next concrete step and how to update this file. If not, the handoff is PARTIAL. Source code, provider observations and explicit approvals outrank claims in stale documents; escalate conflicts rather than making them disappear.
+
+## C11. Append-only checkpoint journal (current epoch)
+
+### IL-CONTINUITY-20261221-01 — Directorate consolidation
+
+- Actor: GPT-6.2, Deputy Project Director, via owner request.
+- Authorized scope: update existing continuity documentation and define the recurring update contract; preserve frozen repair and deployment refs. No source, infrastructure, visibility, production data or billing change authorized.
+- Continuity starting snapshot: repair integration head `46bf6b88d9f9c58e1605849fe38ab2ca8a036577`, existing HANDOVER blob `f7e083a4cd037badbf58ea5735c184c5b4851cee`.
+- Source baseline and accepted executable candidate: C2. GitHub checks confirmed two-commit documentation-only delta, exact differing trees, both existing CI runs and current PR/base/head. Render confirms prior live deployment and auto-deploy enabled. Startup source fact corrected in C5.
+- State: source eight-defect remediation accepted; release package conditional, F-REL-01 through 08 corrections outstanding; A1/A2 open; A3/A4/A5/A7/A8 execution not granted; A6 contingency conditional. No merge or deployment.
+- Evidence: C2–C5. The prior private package is not duplicated here. No new tests or CI are needed solely for this documentation update.
+- Next: Director/Deputy resolve A1/A2 with authorized read-only evidence; Instinct/Muse return the corrected private package; preserve repair head and wait for explicit subsequent release approvals.
+- Publication: this record is prepared for a dedicated, documentation-only continuity branch; verify resulting commit and one-path diff before declaring publication successful.
+
+---
+
+# HISTORICAL APPENDIX — PRESERVED ORIGINAL HANDOVER
+
+The following content is the complete previous HANDOVER as retrieved from the integration head, preserved verbatim. Dates, recommendations, status labels, commands, operational references and permissions below are historical, not current execution authority. The current control record C0–C11 supersedes conflicting status and instructions.
+
+---
+
 # IronLink — Project Status & Release Readiness
 
 **Last updated:** 2026-08-17
