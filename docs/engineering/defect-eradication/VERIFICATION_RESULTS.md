@@ -31,7 +31,8 @@ below and are never counted as evidence of a fix.
 | IL-DE-005, IL-DE-006 | `7bcdee45` | 50558283149 | green, all five jobs including Android |
 | IL-DE-002 | | 50641018484 | green |
 | IL-DE-007 | `5d65ece8` | 50642624484 | green: Security 0.8m, image builds 1.1m, pytest 2.4m, frontend 1.6m, Android 7.3m |
-| IL-DE-008 | `bce5bb11` | 50683378283 | run of record for the fix; see the register for its conclusion |
+| IL-DE-008, first version | `bce5bb11` | 50683378283 | green, all five jobs |
+| IL-DE-008, final version | `f6668f82` | 50685321435 | green, all five jobs |
 
 ## How each fix was verified before its CI run
 
@@ -44,7 +45,7 @@ test passing.
 ```
 # on the unfixed tree (fix stashed, tests present)
 $ python -m pytest -q tests/test_media_processing_limits.py
-5 failed, 2 passed
+8 failed, 4 passed
   test_oversized_image_is_stored_untouched_and_gets_no_thumbnail
   test_pixel_budget_is_read_from_the_header_not_the_file_size
   test_ocr_skips_an_oversized_image
@@ -53,13 +54,19 @@ $ python -m pytest -q tests/test_media_processing_limits.py
 
 # after the fix
 $ python -m pytest -q tests/test_media_processing_limits.py
-7 passed
+12 passed
 ```
 
-The two tests that pass in both runs are the feature-preservation ones: an
-ordinary image still gets a thumbnail, and an ordinary image still reaches the
-extractor. That is the evidence that the fix removed work rather than the
-feature.
+The four tests that pass in both runs are the feature-preservation ones: an
+ordinary image still gets a thumbnail, an ordinary image still reaches the
+extractor, and the header-versus-file-size distinction holds. That is the
+evidence that the fix removed work rather than the feature.
+
+The reviewer rejected the first two versions of this fix and both rejections are
+recorded in the register with their corrections: round 15 found the document
+paths unbounded, round 16 found that empty spreadsheet rows were not counted
+against the row cap. Round 17 accepted the result and named two limits it does
+not close, which the register also records.
 
 Related suites, unchanged and still green in the same local environment:
 
