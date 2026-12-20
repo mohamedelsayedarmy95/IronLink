@@ -37,6 +37,22 @@ from app.models import (
 from app.models.base import Base
 from tests.conftest import requires_db
 
+@pytest.fixture(autouse=True)
+def _no_claim_budget(monkeypatch):
+    """This file exercises the key directory, not the claim budget.
+
+    It claims far more keys in a row than any real sender would - draining a
+    pool is the point of several of these tests - so the budget, which is
+    covered in tests/test_prekey_claim_limits.py, is stubbed out here.
+    """
+    from app.services import prekey_limits
+
+    async def _allow(**_kwargs):
+        return None
+
+    monkeypatch.setattr(prekey_limits, "reserve", _allow)
+
+
 pytestmark = [requires_db, pytest.mark.asyncio]
 
 
