@@ -459,6 +459,65 @@ commit and a named run rather than to whichever commit is currently the head.
 
 ---
 
+## IL-DE-007 - a peer's one-time pre-keys can be drained for free
+
+**Severity** Medium. **Category** Abuse resistance. **State** CONFIRMED by
+reading the code, not yet reproduced against a running server. Found by Instinct
+in the sweep of `keys.py`. **Baseline** `43485f362bcc5750491536a2e9cc28737f449fb9`.
+
+**Evidence** `app/api/routes/keys.py:330-445`, `GET /keys/bundle/{user_id}`.
+Each call claims exactly one of the target's one-time pre-keys: it deletes the
+row and writes an identity-scoped tombstone in the same transaction, which is
+correct for the concurrency it was built for. Nothing bounds how often a caller
+may do it. The store is capped at `_MAX_PREKEYS_STORED = 500`
+(`keys.py:34`), so 500 calls empty it, and the caller pays nothing for them.
+
+**Impact** Once the pool is empty, every sender's first message to that person
+falls back to X3DH without a one-time pre-key. That is the degraded case the
+response model documents (`PreKeyBundleOut`, `keys.py:107-115`): the session is
+still established and still authenticated, with weaker forward secrecy for the
+very first message. No message content is exposed, and existing sessions are
+untouched. The harm is that one authenticated user can quietly lower another
+person's first-message protection, repeatedly, for every id they can enumerate.
+
+**Why the route itself is not the defect** Any sender has to be able to fetch a
+bundle; that is what a key directory is for. Signal-style servers accept the
+same shape. What is missing is any cost to doing it in a loop: the only rate
+limiting in the application is on OTP (`app/api/routes/auth.py:63`,
+`_rate_limit_otp`), and the key directory has none.
+
+**Fix shapes, not implemented.** A rate-limit number is a policy the repository
+owner sets, so this is recorded and proposed rather than changed:
+
+1. A per-caller budget on claims, held in the existing Redis, with a short
+   window. Bounds one attacker's drain; needs a window length and a count.
+2. A per-caller-per-target budget. The same mechanism with a narrower key, so a
+   caller cannot spread the drain across many targets either. One moving part
+   more than (1) and the same policy numbers.
+3. Requiring evidence of intent before a claim - an established session with
+   the target, or a signed request. Strongest, but it changes the protocol and
+   every client's first-contact path, which this mission has no authority to do.
+
+**Design note** `docs/engineering/defect-eradication/IL-DE-007-design.md`
+carries the investigations the owner asked for before any number is fixed in
+code: how the client fetches bundles and how many devices a legitimate first
+contact involves, publication and replenishment quantities, the claim's existing
+atomicity, where the counter has to sit relative to the claim, retry behaviour,
+Redis-down behaviour, multi-account abuse, and a test matrix. It argues two of
+his four numbers from evidence: 5 per pair per hour rather than 3, because three
+devices on first contact spend 3 before any retry, and 200 per target per 24
+hours rather than 100, because the pool holds 500 and replenishes 100 at a time.
+Neither is measured against production traffic, which this mission cannot read;
+one figure from him - distinct new conversations per day for the busiest
+accounts - settles it better than reasoning can.
+
+**Recommendation** Shape 2, in Redis, with the numbers left to the owner. It
+bounds the drain without touching the protocol or the claim transaction, and it
+reuses infrastructure the application already depends on. Shape 1 alone leaves
+the spread-across-targets case open; shape 3 is a protocol decision, not a
+defect fix.
+
+---
 ## IL-DE-002 - the same gap on the direct scope
 
 **Severity** Medium. **Category** Security - information disclosure.
