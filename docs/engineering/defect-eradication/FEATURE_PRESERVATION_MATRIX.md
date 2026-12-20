@@ -21,7 +21,7 @@ mission still covers it and was not edited.
 | IL-DE-005 | Members can react, change their reaction, and clear it; a reaction still replaces rather than accumulates | `tests/test_reaction_authorization.py` (new cases) and the existing reaction tests | preserved |
 | IL-DE-006 | A well-formed frame with every optional field still delivers; a malformed frame is answered with an error instead of closing the connection | `tests/test_websocket_sessions.py`, `tests/test_ws_manager.py` | preserved, and improved: the frame is rejected rather than the socket dropped |
 | IL-DE-007 | Fetching a key bundle still returns a bundle with a one-time pre-key when the pool has one, and the client's batch size and low-water mark are untouched | `tests/test_key_bundle_integrity.py`, `tests/test_prekey_claim_limits.py` | preserved |
-| IL-DE-008 | An upload is still stored exactly as sent; an ordinary photo still gets a recompressed copy and a thumbnail; OCR still runs on ordinary images and documents | `tests/test_media_processing_limits.py` (`test_image_inside_the_budget_still_gets_its_thumbnail`, `test_ocr_still_reads_an_image_inside_the_budget`), `tests/test_encrypted_media.py` | preserved |
+| IL-DE-008 | An upload is still stored and still succeeds; an ordinary photo still gets a recompressed copy (when it pays off, as before) and a thumbnail; an ordinary image, PDF, DOCX or XLSX is still extracted in full | `tests/test_media_processing_limits.py` (`test_image_inside_the_budget_still_gets_its_thumbnail`, `test_ocr_still_reads_an_image_inside_the_budget`), `tests/test_encrypted_media.py` | preserved |
 
 ## What was deliberately not changed
 
