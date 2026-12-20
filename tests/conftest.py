@@ -53,6 +53,21 @@ requires_db = pytest.mark.skipif(
 )
 
 
+@pytest.fixture(autouse=True)
+def prekey_budget_store(monkeypatch):
+    """A Redis for the pre-key claim budget, so tests are not refused by it.
+
+    The budget fails closed when its counters cannot be read, which is right in
+    production and would make every claim in the suite answer 503 here. This
+    gives each test its own in-memory store, the same way `db` gives it its own
+    database; a test that wants to inspect or break the store overrides it.
+    """
+    from app.services import prekey_limits
+    from tests.fakes import FakeRedis
+
+    monkeypatch.setattr(prekey_limits, "redis_otp", FakeRedis())
+
+
 @pytest_asyncio.fixture()
 async def db():
     """A session on a real database, rolled back when the test ends.
