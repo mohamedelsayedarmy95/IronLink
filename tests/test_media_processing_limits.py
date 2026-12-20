@@ -173,3 +173,43 @@ def test_xlsx_extraction_stops_at_the_row_budget(monkeypatch, tmp_path):
     )
 
     assert text.count("\n") <= 10, "extraction must stop at the row budget"
+
+
+def _xlsx_with_gap(empty_until: int, marker: str) -> bytes:
+    """A small workbook that declares many rows, almost all of them empty."""
+    import openpyxl
+
+    book = openpyxl.Workbook()
+    sheet = book.active
+    sheet.cell(row=1, column=1, value="first")
+    sheet.cell(row=empty_until, column=1, value=marker)
+    buf = io.BytesIO()
+    book.save(buf)
+    return buf.getvalue()
+
+
+def test_xlsx_empty_rows_count_against_the_row_budget(monkeypatch, tmp_path):
+    """Empty rows are still rows: a declared range must not be walked in full."""
+    monkeypatch.setattr(ocr, "MAX_SHEET_ROWS", 10)
+    path = tmp_path / "gap.xlsx"
+    path.write_bytes(_xlsx_with_gap(500, "MARKER"))
+
+    text = ocr.extract_text(
+        str(path),
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+
+    assert "MARKER" not in text, "extraction must stop before walking empty rows"
+
+
+def test_docx_does_not_overshoot_the_character_budget(monkeypatch, tmp_path):
+    monkeypatch.setattr(ocr, "MAX_EXTRACTED_CHARS", 50)
+    path = tmp_path / "one-long.docx"
+    path.write_bytes(_docx_with_paragraphs(1, 500))
+
+    text = ocr.extract_text(
+        str(path),
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    )
+
+    assert len(text) <= 50, "a paragraph longer than the budget must not be added"
