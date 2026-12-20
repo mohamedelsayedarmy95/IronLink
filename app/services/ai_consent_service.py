@@ -21,6 +21,8 @@ from app.models import (
     User,
     UserBlock,
 )
+from app.models.message import MessageType
+from app.services import message_service
 
 
 class NotAMember(Exception):
@@ -114,6 +116,18 @@ async def revoke(
     return True
 
 
+#: The message types that mean two people actually talked. Reactions, sender
+#: keys and system notices are stored as messages but are not conversation.
+_CONVERSATION_MESSAGE_TYPES = (
+    MessageType.TEXT.value,
+    MessageType.IMAGE.value,
+    MessageType.VIDEO.value,
+    MessageType.AUDIO.value,
+    MessageType.FILE.value,
+    MessageType.LOCATION.value,
+)
+
+
 async def has_direct_relationship(
     db: AsyncSession, *, user_id: UUID, peer_id: UUID
 ) -> bool:
@@ -147,11 +161,18 @@ async def has_direct_relationship(
     if blocked is not None:
         return False
 
+    # Only a message somebody actually said counts. A reaction row is a reply
+    # to a message, a sender-key row is key material distributed to a group
+    # co-member, and a system row is the server speaking; none of them means
+    # these two have ever talked. An expired or destructed message is gone, so
+    # it proves nothing either.
     conversation = await db.scalar(
         select(Message.id)
         .where(
             Message.group_id.is_(None),
             Message.deleted_for_everyone.is_(False),
+            Message.message_type.in_(_CONVERSATION_MESSAGE_TYPES),
+            message_service.visible_message_clause(),
             or_(
                 and_(
                     Message.sender_id == user_id,
