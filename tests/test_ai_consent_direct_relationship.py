@@ -143,6 +143,7 @@ async def test_an_existing_conversation_is_enough(world):
     alice = world["people"]["alice"]
     bob = world["people"]["bob"]
     await _conversation(world["db"], alice, bob)
+    await _conversation(world["db"], bob, alice)
     await both_consent(world, alice, bob)
 
     response = await request(world, "alice", "GET", f"/ai/consent?peer_id={bob.id}")
@@ -151,10 +152,11 @@ async def test_an_existing_conversation_is_enough(world):
     assert response.json()["everyone_agreed"] is True
 
 
-async def test_the_conversation_counts_in_either_direction(world):
+async def test_one_message_from_each_side_is_a_conversation(world):
     alice = world["people"]["alice"]
     bob = world["people"]["bob"]
     await _conversation(world["db"], bob, alice)
+    await _conversation(world["db"], alice, bob)
 
     assert await ai_consent_service.has_direct_relationship(
         world["db"], user_id=alice.id, peer_id=bob.id
@@ -165,6 +167,7 @@ async def test_consent_withdrawn_is_reported_inside_a_conversation(world):
     alice = world["people"]["alice"]
     bob = world["people"]["bob"]
     await _conversation(world["db"], alice, bob)
+    await _conversation(world["db"], bob, alice)
     await both_consent(world, alice, bob)
     await ai_consent_service.revoke(
         world["db"], user_id=bob.id, scope_type="direct", scope_id=alice.id
@@ -184,6 +187,7 @@ async def test_a_block_ends_the_relationship(world):
     alice = world["people"]["alice"]
     bob = world["people"]["bob"]
     await _conversation(world["db"], alice, bob)
+    await _conversation(world["db"], bob, alice)
     await both_consent(world, alice, bob)
     world["db"].add(UserBlock(blocker_id=bob.id, blocked_id=alice.id))
     await world["db"].flush()
@@ -241,13 +245,13 @@ async def test_starting_a_new_conversation_is_not_gated(world):
 # while the message is still visible.
 
 async def _row(db, *, sender: User, recipient: User, message_type: str, **extra) -> Message:
+    fields = {"status": "sent", **extra}
     message = Message(
         sender_id=sender.id,
         recipient_id=recipient.id,
         message_type=message_type,
         content_ciphertext="ciphertext",
-        status="sent",
-        **extra,
+        **fields,
     )
     db.add(message)
     await db.flush()
@@ -363,3 +367,64 @@ async def test_repeated_and_concurrent_requests_stay_neutral(world):
     # A second round after the first must answer the same way.
     again = await ask()
     assert again.json()["waiting_on"] == []
+
+
+# ── One side is not enough ──────────────────────────────────────────────────
+#
+# The owner's ruling after review round 11: revealing the other party's
+# identity or consent state needs a real direct message from each side to the
+# other. One message from one side is something a stranger can produce on
+# demand, and it says nothing about whether the other person took part. A reply
+# is not required specifically - what is required is an independent message in
+# each direction.
+
+async def test_one_message_from_the_caller_is_not_a_relationship(world):
+    alice = world["people"]["alice"]
+    bob = world["people"]["bob"]
+    await _conversation(world["db"], alice, bob)
+
+    assert not await ai_consent_service.has_direct_relationship(
+        world["db"], user_id=alice.id, peer_id=bob.id
+    )
+
+    response = await request(world, "alice", "GET", f"/ai/consent?peer_id={bob.id}")
+    assert response.json()["waiting_on"] == []
+    assert bob.full_name not in response.text
+
+
+async def test_one_message_from_the_peer_is_not_a_relationship_either(world):
+    alice = world["people"]["alice"]
+    bob = world["people"]["bob"]
+    await _conversation(world["db"], bob, alice)
+
+    assert not await ai_consent_service.has_direct_relationship(
+        world["db"], user_id=alice.id, peer_id=bob.id
+    )
+
+
+async def test_a_failed_message_does_not_count(world):
+    alice = world["people"]["alice"]
+    bob = world["people"]["bob"]
+    await _row(world["db"], sender=alice, recipient=bob, message_type="text")
+    await _row(
+        world["db"], sender=bob, recipient=alice, message_type="text",
+        status="failed",
+    )
+
+    assert not await ai_consent_service.has_direct_relationship(
+        world["db"], user_id=alice.id, peer_id=bob.id
+    )
+
+
+async def test_a_deleted_message_does_not_count_towards_the_exchange(world):
+    alice = world["people"]["alice"]
+    bob = world["people"]["bob"]
+    await _conversation(world["db"], alice, bob)
+    await _row(
+        world["db"], sender=bob, recipient=alice, message_type="text",
+        deleted_for_everyone=True,
+    )
+
+    assert not await ai_consent_service.has_direct_relationship(
+        world["db"], user_id=alice.id, peer_id=bob.id
+    )
