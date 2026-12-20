@@ -99,13 +99,20 @@ async def reserve(*, requester: UUID, target: UUID, redis=None) -> None:
     for key, limit, window in _budgets(requester, target):
         try:
             value = await store.incr(key)
-            if value == 1:
+            # Taken before the expiry is set, so a failure there gives this
+            # counter back too instead of leaving it at 1 with no TTL - a
+            # counter that would then never expire and would spend that
+            # window's budget forever (round 13).
+            taken.append(key)
+            # The TTL is also set when a counter exists without one, which is
+            # what a half-finished earlier request can leave behind. Without
+            # this the window never resets and the budget is spent for good.
+            if value == 1 or await store.ttl(key) < 0:
                 await store.expire(key, window)
         except RedisError as exc:
             await _rollback(store, taken)
             raise ClaimLimiterUnavailable() from exc
 
-        taken.append(key)
         if value > limit:
             retry_after = await _retry_after(store, key, window)
             await _rollback(store, taken)
