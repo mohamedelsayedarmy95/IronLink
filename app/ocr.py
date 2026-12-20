@@ -16,6 +16,13 @@ logger = logging.getLogger(__name__)
 # bitmap or how many pages the parser is asked to produce.
 MAX_IMAGE_PIXELS = 100_000_000
 MAX_PDF_PAGES = 50
+# The same reasoning applies to the two zip-based formats: a DOCX or XLSX is a
+# compressed archive, so a small file can expand into an unbounded number of
+# paragraphs, rows or characters. Extraction stops when either budget runs out
+# and returns what it has, which is what keyword alerting actually reads.
+MAX_DOCX_PARAGRAPHS = 5_000
+MAX_SHEET_ROWS = 5_000
+MAX_EXTRACTED_CHARS = 200_000
 
 def normalize_text(text: str) -> str:
     """Normalize text for keyword matching: lowercase, remove extra whitespace and punctuation."""
@@ -26,6 +33,40 @@ def normalize_text(text: str) -> str:
     # Collapse multiple spaces
     text = re.sub(r'\s+', ' ', text).strip()
     return text
+
+def _docx_paragraph_texts(doc, limit: int | None = None) -> list[str]:
+    """Paragraph text, stopping at the paragraph or character budget."""
+    cap = MAX_DOCX_PARAGRAPHS if limit is None else limit
+    text: list[str] = []
+    budget = MAX_EXTRACTED_CHARS
+    for para in doc.paragraphs[:cap]:
+        if budget <= 0:
+            break
+        value = para.text
+        text.append(value)
+        budget -= len(value)
+    return text
+
+
+def _sheet_row_texts(wb, limit: int | None = None) -> list[str]:
+    """Row text across every sheet, stopping at the row or character budget.
+
+    openpyxl in read_only mode parses lazily, so breaking out of the loop stops
+    the work rather than only discarding it.
+    """
+    cap = MAX_SHEET_ROWS if limit is None else limit
+    text: list[str] = []
+    budget = MAX_EXTRACTED_CHARS
+    for sheet in wb.worksheets:
+        for row in sheet.iter_rows(values_only=True):
+            if budget <= 0 or len(text) >= cap:
+                return text
+            row_text = ' '.join(str(cell) for cell in row if cell is not None)
+            if row_text:
+                text.append(row_text)
+                budget -= len(row_text)
+    return text
+
 
 def _pdf_page_texts(reader, limit: int | None = None) -> list[str]:
     """Text from at most `limit` pages.
@@ -67,21 +108,13 @@ def extract_text(file_path: str, mime_type: str) -> str:
                            'application/msword']:
             # .docx
             doc = docx.Document(file_path)
-            text = [para.text for para in doc.paragraphs]
-            return '\n'.join(text)
+            return '\n'.join(_docx_paragraph_texts(doc))
 
         elif mime_type in ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
                            'application/vnd.ms-excel']:
             # .xlsx
             wb = openpyxl.load_workbook(file_path, read_only=True, data_only=True)
-            text = []
-            for sheet in wb.worksheets:
-                for row in sheet.iter_rows(values_only=True):
-                    # Convert each cell to string and join by space
-                    row_text = ' '.join(str(cell) for cell in row if cell is not None)
-                    if row_text:
-                        text.append(row_text)
-            return '\n'.join(text)
+            return '\n'.join(_sheet_row_texts(wb))
 
         elif mime_type.startswith('text/'):
             # Plain text, CSV, etc.
