@@ -21,7 +21,7 @@ from app.models import (
     User,
     UserBlock,
 )
-from app.models.message import MessageType
+from app.models.message import MessageStatus, MessageType
 from app.services import message_service
 
 
@@ -128,15 +128,42 @@ _CONVERSATION_MESSAGE_TYPES = (
 )
 
 
+async def _has_message_from(
+    db: AsyncSession, *, sender_id: UUID, recipient_id: UUID
+) -> bool:
+    """Whether this person has sent a real one-to-one message to that one.
+
+    Content only: a reaction is a reply to something else, a sender-key row is
+    key material, a system row is the server speaking, and a failed message was
+    never delivered. A message that was deleted for everyone, or whose lifetime
+    has ended, is gone and proves nothing.
+    """
+    found = await db.scalar(
+        select(Message.id)
+        .where(
+            Message.group_id.is_(None),
+            Message.sender_id == sender_id,
+            Message.recipient_id == recipient_id,
+            Message.deleted_for_everyone.is_(False),
+            Message.message_type.in_(_CONVERSATION_MESSAGE_TYPES),
+            Message.status != MessageStatus.FAILED.value,
+            message_service.visible_message_clause(),
+        )
+        .limit(1)
+    )
+    return found is not None
+
+
 async def has_direct_relationship(
     db: AsyncSession, *, user_id: UUID, peer_id: UUID
 ) -> bool:
     """Whether these two people have a one-to-one conversation here.
 
-    The relationship is a stored direct message in either direction. Knowing
-    someone's id is not one, a saved phone number is not one, a search is not
-    one, and neither is a pending chat or an unanswered request - none of them
-    means the other person has ever been in a conversation with you.
+    The relationship is a stored direct message from each person to the other.
+    One message from one side is not enough: a stranger can produce that on
+    demand and the other person never took part. Knowing someone's id is not a
+    relationship, a saved phone number is not one, a search is not one, and
+    neither is a pending chat or an unanswered request.
 
     A block in either direction ends it. The person who blocked withdrew the
     relationship, and the person who was blocked must not be able to use it to
@@ -166,27 +193,15 @@ async def has_direct_relationship(
     # co-member, and a system row is the server speaking; none of them means
     # these two have ever talked. An expired or destructed message is gone, so
     # it proves nothing either.
-    conversation = await db.scalar(
-        select(Message.id)
-        .where(
-            Message.group_id.is_(None),
-            Message.deleted_for_everyone.is_(False),
-            Message.message_type.in_(_CONVERSATION_MESSAGE_TYPES),
-            message_service.visible_message_clause(),
-            or_(
-                and_(
-                    Message.sender_id == user_id,
-                    Message.recipient_id == peer_id,
-                ),
-                and_(
-                    Message.sender_id == peer_id,
-                    Message.recipient_id == user_id,
-                ),
-            ),
-        )
-        .limit(1)
+    # Both directions, not either. One message from one side is something a
+    # stranger can produce on demand, and it says nothing about whether the
+    # other person has ever taken part. A message each way is the smallest
+    # thing that two people have to do together.
+    return await _has_message_from(
+        db, sender_id=user_id, recipient_id=peer_id
+    ) and await _has_message_from(
+        db, sender_id=peer_id, recipient_id=user_id
     )
-    return conversation is not None
 
 
 async def require_direct(
