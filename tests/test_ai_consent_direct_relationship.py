@@ -229,3 +229,87 @@ async def test_starting_a_new_conversation_is_not_gated(world):
     )
 
     assert message is not None and message.recipient_id == stranger.id
+
+
+# ── Only a conversation is a conversation ───────────────────────────────────
+#
+# Round 10 of the independent review found the predicate too loose: it counted
+# any row with no group id, so a sender-key distribution row between two members
+# of the same group, a reaction left behind by a deleted message, or a
+# destructed message as the only row each looked like a conversation. None of
+# them is one. The predicate now counts content message types only, and only
+# while the message is still visible.
+
+async def _row(db, *, sender: User, recipient: User, message_type: str, **extra) -> Message:
+    message = Message(
+        sender_id=sender.id,
+        recipient_id=recipient.id,
+        message_type=message_type,
+        content_ciphertext="ciphertext",
+        status="sent",
+        **extra,
+    )
+    db.add(message)
+    await db.flush()
+    return message
+
+
+async def test_a_sender_key_row_is_not_a_conversation(world):
+    alice = world["people"]["alice"]
+    bob = world["people"]["bob"]
+    await _row(world["db"], sender=alice, recipient=bob, message_type="skdm")
+
+    assert not await ai_consent_service.has_direct_relationship(
+        world["db"], user_id=alice.id, peer_id=bob.id
+    )
+
+    response = await request(world, "alice", "GET", f"/ai/consent?peer_id={bob.id}")
+    assert response.json()["waiting_on"] == []
+    assert bob.full_name not in response.text
+
+
+async def test_a_reaction_row_is_not_a_conversation(world):
+    alice = world["people"]["alice"]
+    bob = world["people"]["bob"]
+    await _row(world["db"], sender=alice, recipient=bob, message_type="reaction")
+
+    assert not await ai_consent_service.has_direct_relationship(
+        world["db"], user_id=alice.id, peer_id=bob.id
+    )
+
+
+async def test_a_system_row_is_not_a_conversation(world):
+    alice = world["people"]["alice"]
+    bob = world["people"]["bob"]
+    await _row(world["db"], sender=alice, recipient=bob, message_type="system")
+
+    assert not await ai_consent_service.has_direct_relationship(
+        world["db"], user_id=alice.id, peer_id=bob.id
+    )
+
+
+async def test_a_destructed_message_is_not_a_conversation(world):
+    alice = world["people"]["alice"]
+    bob = world["people"]["bob"]
+    await _row(
+        world["db"], sender=alice, recipient=bob, message_type="text",
+        is_destructed=True,
+    )
+
+    assert not await ai_consent_service.has_direct_relationship(
+        world["db"], user_id=alice.id, peer_id=bob.id
+    )
+
+
+async def test_an_expired_message_is_not_a_conversation(world):
+    alice = world["people"]["alice"]
+    bob = world["people"]["bob"]
+    await _row(
+        world["db"], sender=alice, recipient=bob, message_type="text",
+        destruct_after_seconds=60,
+        destruct_at=datetime.now(timezone.utc) - timedelta(minutes=5),
+    )
+
+    assert not await ai_consent_service.has_direct_relationship(
+        world["db"], user_id=alice.id, peer_id=bob.id
+    )
