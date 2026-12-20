@@ -80,7 +80,7 @@ deployment gate.
 | IL-DE-005 | Medium | Security | `app/services/reaction_service.py` (`set_reaction`) | REVIEW_ACCEPTED (Muse round 9) - four review rounds folded in | Any authenticated user holding a message id could write a reaction into a conversation they are not part of, and on the socket path have it pushed to every member of a group they are not in. A frame naming the right person and the wrong group did the same thing after the first fix |
 | IL-DE-006 | Medium | Robustness | `app/api/routes/websocket.py` (all frame branches and the dispatcher), `app/services/message_service.py`, `app/services/group_message_service.py` | REVIEW_ACCEPTED (Muse round 9) - three review rounds folded in | Raw frame fields reach typed and bounded columns unchecked - `client_ref`, `content`, `media_key`, `media_mime` - so a wrong type or an over-long value raises a database error the socket handler does not catch and the caller's connection drops instead of the frame being rejected |
 | IL-DE-007 | Medium | Abuse resistance | `app/api/routes/keys.py` (`fetch_key_bundle`), `app/services/prekey_limits.py` | REVIEW_ACCEPTED (Muse round 14, CI 50642624484) | Any authenticated user can empty a peer's one-time pre-key pool one claim at a time, at no cost, after which every first message to that person falls back to X3DH without a one-time key and with weaker forward secrecy |
-| IL-DE-008 | Medium | Resource exhaustion | `app/api/routes/media.py` (`_process_image`), `app/ocr.py` (`extract_text`, `_pdf_page_texts`) | FIXED_TESTED (CI 50683378283) - with the reviewer | A 50 MiB upload is not a 50 MiB bitmap: the store path and the OCR task both handed attacker-chosen bytes to a decoder with no bound on what it would produce, so a small file could make the server allocate a huge bitmap in the request path or walk an unbounded number of PDF pages in a worker |
+| IL-DE-008 | Medium | Resource exhaustion | `app/api/routes/media.py` (`_process_image`), `app/ocr.py` (`extract_text`, `_pdf_page_texts`) | FIXED_TESTED (CI 50683378283) - with the reviewer; round 15 found the document paths unbounded, now bounded | A 50 MiB upload is not a 50 MiB bitmap: the store path and the OCR task both handed attacker-chosen bytes to a decoder with no bound on what it would produce, so a small file could make the server allocate a huge bitmap in the request path or walk an unbounded number of PDF pages in a worker |
 | SEC-03 / RISK-01 | High | Security assurance | `frontend/lib/core/crypto/`, `libsignal_protocol_dart 0.8.2` | RESIDUAL_RISK | No independent cryptographic review of the Dart Signal implementation or the app-level composition around it |
 | CI-03 | High | CI/CD | `render.yaml:41`, `render.yaml:44` | BLOCKED | `autoDeploy: true` to the only environment, on the branch that also carries unreviewed work |
 | REL-04 | Medium | Reliability | message ordering | UNVERIFIED | Ordering guarantees undocumented and untested |
@@ -466,8 +466,8 @@ commit and a named run rather than to whichever commit is currently the head.
 
 ## IL-DE-007 - a peer's one-time pre-keys can be drained for free
 
-**Severity** Medium. **Category** Abuse resistance. **State** FIXED_TESTED, CI
-pending. Found by Instinct in the sweep of `keys.py`. **Baseline**
+**Severity** Medium. **Category** Abuse resistance. **State** REVIEW_ACCEPTED (Muse round 14, CI 50642624484).
+Found by Instinct in the sweep of `keys.py`. **Baseline**
 `43485f362bcc5750491536a2e9cc28737f449fb9`.
 
 **Evidence** `app/api/routes/keys.py:330-445`, `GET /keys/bundle/{user_id}`.
@@ -576,7 +576,7 @@ defect fix.
 ## IL-DE-002 - the same gap on the direct scope
 
 **Severity** Medium. **Category** Security - information disclosure.
-**State** FIXED_TESTED, CI pending. **Baseline**
+**State** REVIEW_ACCEPTED (Muse round 12, CI 50641018484). **Baseline**
 `43485f362bcc5750491536a2e9cc28737f449fb9`.
 
 **What was wrong** `require_direct` checked both parties' consent rows and
@@ -677,12 +677,23 @@ one upload cost the server far more than it should, in a worker that is serving
 other people.
 
 **The fix.** A decode budget, checked on the image header before any pixel is
-decoded, in both consumers: 100,000,000 pixels. A page cap on PDF extraction:
-50 pages. Over budget the upload is stored exactly as sent and the request still
-succeeds; only the server-side thumbnail and the OCR text are skipped, and the
-skip is logged. Nothing is removed from the product: an ordinary photo still
-gets its recompressed copy and its thumbnail, and ordinary documents are still
-extracted.
+decoded, in both consumers: 100,000,000 pixels. Extraction budgets on the three
+document paths: 50 PDF pages, 5,000 paragraphs, 5,000 spreadsheet rows, and
+200,000 characters of extracted text in total. The document budgets stop the
+work rather than only discarding it, because the parsers stream.
+
+Over budget, the image path stores the upload exactly as sent and the request
+still succeeds; only the server-side thumbnail and the OCR text are skipped, and
+the skip is logged. The document paths return the text they had when the budget
+ran out, which is what keyword alerting reads. Nothing is removed from the
+product: an ordinary photo still gets its recompressed copy and its thumbnail,
+and ordinary documents are still extracted in full.
+
+The first version of this fix bounded only the image and PDF paths. The
+reviewer rejected it for exactly that: a DOCX or XLSX is a compressed archive,
+so a small upload could still expand into an unbounded number of paragraphs or
+rows, and the entry claimed a bound the code did not apply. The document
+budgets and their three tests are the correction.
 
 **Tests.** `tests/test_media_processing_limits.py`, seven tests. Five of them
 fail on the unfixed tree - the oversized-image store path, the header-versus-
