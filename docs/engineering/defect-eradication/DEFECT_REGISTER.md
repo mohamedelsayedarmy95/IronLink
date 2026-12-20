@@ -22,10 +22,11 @@ which commit, and what is still unknown. Nothing here is a scanner guess.
 - One defect is confirmed and deliberately not fixed: IL-DE-007, the free drain
   on the pre-key directory. Three fix shapes and a recommendation are in the
   entry; the numbers are a policy decision, so nothing was changed.
-- Three things wait on the owner, in the order they block work: the IL-DE-004
-  pre-merge data condition, which must be settled before any merge; IL-DE-002,
-  which needs a definition of what counts as a conversation before it can be
-  fixed; and the IL-DE-007 rate-limit decision.
+- Two things wait on the owner, in the order they block work: the IL-DE-004
+  pre-merge data condition, which must be settled before any merge, and the
+  IL-DE-007 rate-limit decision. IL-DE-002 was waiting on a definition of what
+  counts as a conversation; he gave one, and it is implemented and recorded in
+  its entry.
 - The register below is the whole record. Entries state what was checked, at
   which commit, and what is still unknown.
 
@@ -43,7 +44,7 @@ to `join_mode = 'open'`. The detail is inside the IL-DE-004 entry.
 | ID | Severity | Category | Component | State | One line |
 |---|---|---|---|---|---|
 | IL-DE-001 | High | Security | `app/services/ai_consent_service.py`, `app/api/routes/ai.py` | REVIEW_ACCEPTED (CI 50547698469) | A non-member could read a group's member roster through the AI consent state, and write a consent row for a group they are not in |
-| IL-DE-002 | Medium | Security | `app/services/ai_consent_service.py` (`require_direct`) | SUSPECTED | The same missing-relationship check on the direct scope: a caller who has never exchanged a message with `peer_id` learns that person's full name and that they have not consented |
+| IL-DE-002 | Medium | Security | `app/services/ai_consent_service.py` (`require_direct`, `has_direct_relationship`), `app/api/routes/ai.py` | FIXED_TESTED (CI pending) | The same missing-relationship check on the direct scope: a caller with no conversation with `peer_id` could learn that the account existed, its owner's name, and their consent state |
 | IL-DE-003 | High | Security | `app/api/routes/groups.py` (`request_join`), `app/api/routes/group_entry.py` (`set_join_mode`) | REVIEW_ACCEPTED (CI 50552450497) | An invite-only group can be joined without an invite through the legacy join route, which never reads `join_mode`, the ban list or the verification form |
 | IL-DE-004 | Medium | Correctness | `app/api/routes/groups.py` (`create_group`) | REVIEW_ACCEPTED (CI 50552450497) - pre-merge data condition open | A group created through the legacy route with `join_approval_required=false` is stored as `request_approval`, because the route never sets `join_mode` and the column default wins |
 | IL-DE-005 | Medium | Security | `app/services/reaction_service.py` (`set_reaction`) | REVIEW_ACCEPTED (Muse round 9) - four review rounds folded in | Any authenticated user holding a message id could write a reaction into a conversation they are not part of, and on the socket path have it pushed to every member of a group they are not in. A frame naming the right person and the wrong group did the same thing after the first fix |
@@ -115,8 +116,8 @@ acceptance for that reason. The verbatim review is in `INDEPENDENT_REVIEW.md`.
 **Muse verdict, round 3** ACCEPT on the cumulative set, which is the clean
 round the directive requires; the state is `REVIEW_ACCEPTED`.
 
-**Residual** The direct (one-to-one) scope has the same shape and is not
-fixed here; see IL-DE-002.
+**Residual** The direct (one-to-one) scope had the same shape. It is IL-DE-002
+below, fixed after the owner defined what counts as a conversation.
 
 ---
 
@@ -432,21 +433,57 @@ commit and a named run rather than to whichever commit is currently the head.
 
 ---
 
-## IL-DE-002 - the same gap on the direct scope (not fixed in this pass)
+## IL-DE-002 - the same gap on the direct scope
 
 **Severity** Medium. **Category** Security - information disclosure.
-**State** SUSPECTED (confirmed by reading the code; not yet reproduced
-end-to-end, and deliberately not fixed in the IL-DE-001 commit).
+**State** FIXED_TESTED, CI pending. **Baseline**
+`43485f362bcc5750491536a2e9cc28737f449fb9`.
 
-`require_direct` checks both parties' consent rows but never checks that the
-caller has any relationship with `peer_id`. `read_consent` then returns the
-peer's full name in `waiting_on` when they have not consented. A caller who
-knows a user's UUID learns their name and their consent state without sharing
-a conversation with them. Lower impact than IL-DE-001 - user ids are not
-secret to anyone who has received a message from that user - but it is the
-same class of missing check, and the fix belongs with a decision about what
-counts as "a conversation" (an existing message, a contact match, or a
-pending chat).
+**What was wrong** `require_direct` checked both parties' consent rows and
+never checked that the caller had any relationship with `peer_id`. The refusal
+then named the other person, so a caller who had never spoken to them learned
+that the account existed, its owner's full name, and whether they had agreed to
+AI processing. Same class as IL-DE-001, on the direct scope instead of the
+group scope.
+
+**The definition** The repository owner set it, and the code now implements it:
+
+- Knowing a user id, or having someone's number saved, is never enough.
+- A one-to-one conversation, proven by a stored direct message on the server in
+  either direction, is enough.
+- An explicit mutually accepted connection would be enough if the product had
+  one. It does not: `ContactRelation` is a one-way address-book link, not an
+  accepted connection, and no mutual-consent model exists. Nothing was invented
+  to stand in for one.
+- A search, a pending chat or an unanswered contact request is not enough.
+- A block in either direction ends the relationship.
+- A user may always read and manage their own consent.
+- With no relationship the response carries no name, no consent state and no
+  confirmation that the account exists.
+- Ordinary messaging is untouched: starting a new conversation is not gated by
+  any of this.
+
+**What changed** `ai_consent_service.has_direct_relationship` answers the
+relationship question from the stored conversation, and `require_direct` asks it
+before it reads a single consent row. The AI routes answer its absence the way
+they answer an unknown group id - the same 404, no detail - and the consent read
+returns the caller's own state with nothing about the other person. Group scope
+behaviour is unchanged.
+
+**Regression test** `tests/test_ai_consent_direct_relationship.py`, 8 tests:
+no relationship reveals nothing (status and body both checked, including that
+the peer's name is absent), no relationship cannot reach the AI provider, an
+existing conversation is enough in either direction, consent withdrawn inside a
+conversation is reported by name to the person in it, a block ends the
+relationship and reveals nothing, a user can always set their own consent, and
+starting a new conversation still works with no consent rows at all. Before the
+change the relationship and disclosure tests fail; after it, 8 of 8 pass, and
+the AI consent, AI routes, reply, reaction and client_ref suites together are 40
+passed with 10 failures that are the Python-3.10 `enum.StrEnum` import, present
+before this change.
+
+**Not in this register** The exact request sequence that exposed the gap. The
+repository is public, so the reproduction stays with the Director.
 
 ---
 
