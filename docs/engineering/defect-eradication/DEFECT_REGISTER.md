@@ -27,8 +27,8 @@ to `join_mode = 'open'`. The detail is inside the IL-DE-004 entry.
 | IL-DE-002 | Medium | Security | `app/services/ai_consent_service.py` (`require_direct`) | SUSPECTED | The same missing-relationship check on the direct scope: a caller who has never exchanged a message with `peer_id` learns that person's full name and that they have not consented |
 | IL-DE-003 | High | Security | `app/api/routes/groups.py` (`request_join`), `app/api/routes/group_entry.py` (`set_join_mode`) | REVIEW_ACCEPTED (CI 50552450497) | An invite-only group can be joined without an invite through the legacy join route, which never reads `join_mode`, the ban list or the verification form |
 | IL-DE-004 | Medium | Correctness | `app/api/routes/groups.py` (`create_group`) | REVIEW_ACCEPTED (CI 50552450497) - pre-merge data condition open | A group created through the legacy route with `join_approval_required=false` is stored as `request_approval`, because the route never sets `join_mode` and the column default wins |
-| IL-DE-005 | Medium | Security | `app/services/reaction_service.py` (`set_reaction`) | FIXED_TESTED (CI pending), three review rounds folded in | Any authenticated user holding a message id could write a reaction into a conversation they are not part of, and on the socket path have it pushed to every member of a group they are not in. A frame naming the right person and the wrong group did the same thing after the first fix |
-| IL-DE-006 | Medium | Robustness | `app/api/routes/websocket.py` (all frame branches and the dispatcher), `app/services/message_service.py`, `app/services/group_message_service.py` | FIXED_TESTED (CI pending) | Raw frame fields reach typed and bounded columns unchecked - `client_ref`, `content`, `media_key`, `media_mime` - so a wrong type or an over-long value raises a database error the socket handler does not catch and the caller's connection drops instead of the frame being rejected |
+| IL-DE-005 | Medium | Security | `app/services/reaction_service.py` (`set_reaction`) | REVIEW_ACCEPTED (CI 50556757416) - four review rounds folded in | Any authenticated user holding a message id could write a reaction into a conversation they are not part of, and on the socket path have it pushed to every member of a group they are not in. A frame naming the right person and the wrong group did the same thing after the first fix |
+| IL-DE-006 | Medium | Robustness | `app/api/routes/websocket.py` (all frame branches and the dispatcher), `app/services/message_service.py`, `app/services/group_message_service.py` | REVIEW_ACCEPTED (CI 50556757416) - three review rounds folded in | Raw frame fields reach typed and bounded columns unchecked - `client_ref`, `content`, `media_key`, `media_mime` - so a wrong type or an over-long value raises a database error the socket handler does not catch and the caller's connection drops instead of the frame being rejected |
 | SEC-03 / RISK-01 | High | Security assurance | `frontend/lib/core/crypto/`, `libsignal_protocol_dart 0.8.2` | RESIDUAL_RISK | No independent cryptographic review of the Dart Signal implementation or the app-level composition around it |
 | CI-03 | High | CI/CD | `render.yaml:41`, `render.yaml:44` | BLOCKED | `autoDeploy: true` to the only environment, on the branch that also carries unreviewed work |
 | REL-04 | Medium | Reliability | message ordering | UNVERIFIED | Ordering guarantees undocumented and untested |
@@ -219,8 +219,9 @@ the code change can settle, and it is not done.
 
 **Severity** Medium. **Category** Security - broken authorization.
 **Baseline** `43485f362bcc5750491536a2e9cc28737f449fb9`, still present at
-`4f129feb59683d31765116222ecec422a9b525a5`. **State** FIXED_TESTED, CI
-pending at the time of this entry. Found by Instinct in the sweep of the
+`4f129feb59683d31765116222ecec422a9b525a5`. **State** REVIEW_ACCEPTED,
+accepted by the independent review in round 9 after four rounds on this
+defect. Found by Instinct in the sweep of the
 socket send path.
 
 **Evidence** `app/services/reaction_service.py:53-107` loaded the target
@@ -288,6 +289,12 @@ cannot be filed at somebody else. Before the third fix both fail with
 `KeyError: 'pop from an empty set'`; after it, 10 of 10 pass and the reaction
 and reply suites together are 17 passed.
 
+**Muse verdict, round 9** ACCEPT on the cumulative set, after rounds 4, 5, 6,
+7 and 8 each returned REJECT with a finding that held: the mixed-scope frame,
+the self-message crash, the unchecked fields, and the sender-key branch that did
+not catch the new error. Every one of those is fixed above with a test that
+failed first.
+
 **Residual, not fixed here** the exactly-one-of-`recipient_id`/`group_id`
 constraint the model comment promises does not exist in any migration, and rows
 written before this fix may already violate it. Adding it needs a data pass
@@ -297,8 +304,9 @@ first, so it is recorded rather than applied.
 
 ## IL-DE-006 - a frame's client_ref reaches the database unchecked
 
-**Severity** Medium. **Category** Robustness. **State** FIXED_TESTED, found
-by Muse in review round 6. **Baseline** `43485f362bcc5750491536a2e9cc28737f449fb9`.
+**Severity** Medium. **Category** Robustness. **State** REVIEW_ACCEPTED,
+accepted in review round 9 after three rounds on this defect. Found by Muse in
+review round 6. **Baseline** `43485f362bcc5750491536a2e9cc28737f449fb9`.
 
 **Evidence** `app/api/routes/websocket.py:436-437` passes `frame.get("client_ref")`
 straight into `set_reaction`, and `save_message` stores it in
@@ -449,3 +457,8 @@ regression test that fails before the change and passes after it.
 `REVIEW_ACCEPTED` requires Muse's independent review of the diff, not this
 register's summary. Findings that are refused as incorrect are recorded as
 `FALSE_POSITIVE` with the reason, so they are not re-litigated.
+
+**Muse verdict, round 9** ACCEPT on the cumulative set. Rounds 6, 7 and 8 each
+found the same mechanism one field or one branch further out, and each was
+right; the entry above records all three, including the correction Muse made to
+this register about `content_ciphertext`.
