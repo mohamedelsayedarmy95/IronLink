@@ -39,7 +39,9 @@ def _storage_unavailable(exc: StorageNotConfigured) -> HTTPException:
     return HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(exc))
 
 CHUNK_SIZE = 5 * 1024 * 1024          # 5 MiB per chunk
-MAX_DECODE_PIXELS = 100_000_000       # decode budget, not a file-size limit
+MAX_DECODE_PIXELS = 20_000_000        # decode budget, not a file-size limit;
+                                      # 20M pixels is ~80 MB decoded, and the free
+                                      # instance has 512 MB in a single worker
 UPLOAD_STATE_TTL = 24 * 3600          # incomplete uploads survive 24h for resume
 PRESIGN_VIEW_TTL = 300                # 5-minute view links, per spec
 
