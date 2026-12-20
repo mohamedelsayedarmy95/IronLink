@@ -75,7 +75,7 @@ deployment gate.
 | IL-DE-004 | Medium | Correctness | `app/api/routes/groups.py` (`create_group`) | REVIEW_ACCEPTED (CI 50552450497) - pre-merge data condition open | A group created through the legacy route with `join_approval_required=false` is stored as `request_approval`, because the route never sets `join_mode` and the column default wins |
 | IL-DE-005 | Medium | Security | `app/services/reaction_service.py` (`set_reaction`) | REVIEW_ACCEPTED (Muse round 9) - four review rounds folded in | Any authenticated user holding a message id could write a reaction into a conversation they are not part of, and on the socket path have it pushed to every member of a group they are not in. A frame naming the right person and the wrong group did the same thing after the first fix |
 | IL-DE-006 | Medium | Robustness | `app/api/routes/websocket.py` (all frame branches and the dispatcher), `app/services/message_service.py`, `app/services/group_message_service.py` | REVIEW_ACCEPTED (Muse round 9) - three review rounds folded in | Raw frame fields reach typed and bounded columns unchecked - `client_ref`, `content`, `media_key`, `media_mime` - so a wrong type or an over-long value raises a database error the socket handler does not catch and the caller's connection drops instead of the frame being rejected |
-| IL-DE-007 | Medium | Abuse resistance | `app/api/routes/keys.py` (`fetch_key_bundle`) | CONFIRMED, not fixed - three fix shapes recorded, policy numbers are the owner's | Any authenticated user can empty a peer's one-time pre-key pool one claim at a time, at no cost, after which every first message to that person falls back to X3DH without a one-time key and with weaker forward secrecy |
+| IL-DE-007 | Medium | Abuse resistance | `app/api/routes/keys.py` (`fetch_key_bundle`), `app/services/prekey_limits.py` | FIXED_TESTED (CI pending) | Any authenticated user can empty a peer's one-time pre-key pool one claim at a time, at no cost, after which every first message to that person falls back to X3DH without a one-time key and with weaker forward secrecy |
 | SEC-03 / RISK-01 | High | Security assurance | `frontend/lib/core/crypto/`, `libsignal_protocol_dart 0.8.2` | RESIDUAL_RISK | No independent cryptographic review of the Dart Signal implementation or the app-level composition around it |
 | CI-03 | High | CI/CD | `render.yaml:41`, `render.yaml:44` | BLOCKED | `autoDeploy: true` to the only environment, on the branch that also carries unreviewed work |
 | REL-04 | Medium | Reliability | message ordering | UNVERIFIED | Ordering guarantees undocumented and untested |
@@ -461,9 +461,9 @@ commit and a named run rather than to whichever commit is currently the head.
 
 ## IL-DE-007 - a peer's one-time pre-keys can be drained for free
 
-**Severity** Medium. **Category** Abuse resistance. **State** CONFIRMED by
-reading the code, not yet reproduced against a running server. Found by Instinct
-in the sweep of `keys.py`. **Baseline** `43485f362bcc5750491536a2e9cc28737f449fb9`.
+**Severity** Medium. **Category** Abuse resistance. **State** FIXED_TESTED, CI
+pending. Found by Instinct in the sweep of `keys.py`. **Baseline**
+`43485f362bcc5750491536a2e9cc28737f449fb9`.
 
 **Evidence** `app/api/routes/keys.py:330-445`, `GET /keys/bundle/{user_id}`.
 Each call claims exactly one of the target's one-time pre-keys: it deletes the
@@ -479,6 +479,29 @@ still established and still authenticated, with weaker forward secrecy for the
 very first message. No message content is exposed, and existing sessions are
 untouched. The harm is that one authenticated user can quietly lower another
 person's first-message protection, repeatedly, for every id they can enumerate.
+
+**What was built** `app/services/prekey_limits.py` enforces all four of the
+owner's numbers together - 3 per requester-target pair per hour, 10 per pair per
+24 hours, 30 per target across all requesters per hour, 100 per target per 24
+hours - as counters in the Redis every worker shares. A request reserves before
+the claim runs, so a refusal costs the peer no key, and the answer is a 429 with
+a `Retry-After` the client can act on. If the counters cannot be read, the claim
+is refused with 503 instead of being served uncounted: a limiter that steps
+aside when its store is down is decoration. A request that ends over a limit
+gives back every counter it took, so a refusal leaves no trace and the counters
+hold the number of live reservations rather than the number of attempts.
+
+**Regression test** `tests/test_prekey_claim_limits.py`, 10 tests: each of the
+four limits at its boundary, a refusal leaving the counters where the successes
+left them, twelve concurrent requests for one pair yielding exactly three
+successes, Redis failure refusing the claim, a legitimate first contact still
+consuming exactly one key, the fourth claim in an hour answered 429 with a
+`Retry-After` and consuming none, and Redis down answered 503 with none. With
+the limiter removed from the route, the last two fail - the fourth claim
+succeeds and Redis-down serves the claim - which is the behaviour they replace.
+The key directory and bundle-integrity suites still pass; the two files that
+drain a pool on purpose now stub the budget explicitly, because they test the
+directory and not the budget.
 
 **Why the route itself is not the defect** Any sender has to be able to fetch a
 bundle; that is what a key directory is for. Signal-style servers accept the
