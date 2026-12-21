@@ -1,7 +1,7 @@
 # IRONLINK — CANONICAL ENGINEERING CONTINUITY & DIRECTORATE HANDOVER
 
 **Continuity schema:** 2.0  
-**Current checkpoint:** 2026-12-21 — IL-CONTINUITY-20261221-07  
+**Current checkpoint:** 2026-12-21 — IL-CONTINUITY-20261221-08  
 **Repository:** `mohamedelsayedarmy95/IronLink`  
 **Canonical continuity ref:** `docs/ironlink-continuity:HANDOVER.md`  
 **Engineering coordination bridge:** [ENGINEERING_BRIDGE.md](./ENGINEERING_BRIDGE.md), same branch; public-safe task and report ledger, not an authority or automatic agent launcher.  
@@ -84,7 +84,7 @@ Evidence: [PR #5](https://github.com/mohamedelsayedarmy95/IronLink/pull/5), [can
 | IL-DE-006 | WebSocket frame validation and resilience | Source accepted; live verification pending |
 | IL-DE-007 | One-time prekey abuse resistance | Source accepted; residual state durability risk OPEN |
 | IL-DE-008 | Attachment decoding and document extraction budgets | Source accepted; resource assurance limitations remain |
-| IL-DE-009 | Aggregate upload resource abuse resistance | Registered, no implementation authorized on PR #5 |
+| IL-DE-009 | Aggregate upload resource abuse resistance | Registered; design and measurement plan prepared privately, no limits set, no implementation authorized on PR #5 |
 
 The team reports before/after regression evidence for all eight defects. The Deputy independently confirmed exact GitHub CI success, PR state, commit comparisons, selected source facts and Render/Neon metadata; not every individual test reproduction was independently rerun. The register's detailed entries and the latest accepted review supersede stale introductory wording in older reports. Do not silently reinterpret source acceptance as proof of live exploitation, production closure, or global security completeness.
 
@@ -315,6 +315,24 @@ Continuity publication status: pending at the time of writing; the resulting com
 - Next: resolve the existing owner-side release gates and qualification prerequisites. Preliminary read-only database evidence remains scoped and cannot close the target-identity gate. No new source work is assigned.
 - Evidence level: document inspection and GitHub/source verification; no tests or CI triggered by this step. No source, PR readiness, deployment, infrastructure, database, visibility, budget or unrelated-project mutation. All reserved authorities remain unchanged.
 - Publication: guarded fast-forward of the documentation ledger only, with read-back verification; preserve prior checkpoints and historical appendix.
+
+### IL-CONTINUITY-20261221-08 — IL-DE-009 design and measurement plan prepared (private)
+
+```text
+Checkpoint ID / UTC: IL-CONTINUITY-20261221-08 / 2026-12-21T01:33Z (observed 2026-12-21 03:33 EET)
+Actor / actual model identity / role: Instinct, Lead Executor (task agent). No model identity is asserted beyond the executing agent role.
+Mission / authorized action / explicit exclusions: IL-SOVEREIGN-DEFECT-ERADICATION-01, owner-directed preparation of the IL-DE-009 design and measurement plan and of the private tester note the feature-preservation matrix implies. Explicitly excluded and NOT performed: any source change, any code in PR #5, any new user-facing option, any limit value, any CI run, merge, deploy, auto-deploy change, database write, secret read, infrastructure mutation, repository visibility change, paid service, StockMind access including its Muse session, and any change to the frozen candidate or the repair head.
+Continuity parent SHA / source base SHA / candidate HEAD / tree: continuity parent 103d5f17e030e5183fd1777e1f36a214ec2bd5c5; predecessor HANDOVER.md blob f7ce2138ef0cc1a55d3ee3b068d09588dda4ac3e, 112020 bytes. Source base 43485f362bcc5750491536a2e9cc28737f449fb9; accepted candidate b0ea4ab2822bb77b0c106963198517e2053641d0, tree 1b679cd996596a31ef5db24fe2a7a2a8864c329c; repair integration head 46bf6b88d9f9c58e1605849fe38ab2ca8a036577, tree 1a8d8c9ca729755af3ff3a4bbf04d395fe4551e8. All unchanged.
+Action performed (or attempted) and exact changed paths: prepared two private documents and delivered them to the Director through the approved private channel, referenced here by title only: the IL-DE-009 design and measurement plan, and the tester note covering the eight preserved-behaviour rows. Appended this checkpoint, advanced the current-checkpoint pointer, and updated the IL-DE-009 row in C3 to record that the design now exists. Changed path: HANDOVER.md only, on docs/ironlink-continuity.
+Observed outcome and evidence level: CONTINUITY UPDATE plus REPORTED private preparation, until this checkpoint's own commit is read back from the remote. The two private documents have had no independent review and no owner decision.
+Verification commands, test counts/outcomes, CI IDs, review verdict/refs: source facts read directly at 46bf6b88, not recalled: app/api/routes/media.py (chunk size, decode budget, 24h state TTL, init/chunk/status/complete, in-memory assembly, background OCR scheduling), app/services/storage_service.py (50 MiB request cap, staging layout, owner metadata stamp), app/ocr.py (the IL-DE-008 decode and extraction budgets), app/services/prekey_limits.py (the reserve-and-rollback limiter pattern with fail-closed behaviour), app/api/routes/auth.py (the OTP limiter), app/core/redis.py (three Redis databases, noeviction, persistence off), app/core/observability.py (route-labelled request counters and latency histogram, token-gated /metrics), app/services/retention_worker.py (the timid sweeper pattern), app/models/message.py (media_size_bytes), render.yaml and Dockerfile (free plan, single worker). No tests were run and no CI was requested: nothing executable changed. No independent review of the two documents is claimed.
+Runtime/deployment/database/config changes (or NONE): NONE. No Render, Neon, Redis, repository-settings or workflow change. Auto-deploy remains ON and untouched. Live deployment remains 43485f362bcc5750491536a2e9cc28737f449fb9 / dep-dbv6ehe7bikc73fneic0.
+Feature/option preservation and compatibility: no source change, therefore no feature, option, endpoint or wire-contract change. The design deliberately adds no user-facing setting, keeps chunked and resumable uploads, encrypted media, thumbnails and OCR unchanged, and separates any stored-bytes policy from the abuse controls so that no product change travels with a security fix.
+Open risks / exact blocker / owner decision required: IL-DE-009 remains PENDING CONFIRMATION. The design records three concrete gaps (no per-account bound over time, no concurrency bound on assembly and decode, no reclamation of abandoned staging objects) and states that the numbers are the owner's. Five decisions are open for the owner: whether a stored-bytes policy is in scope at all and whether it refuses or notifies; whether a refusal explains which budget was hit or stays a bare 429 with Retry-After; whether counters may reset on platform restart as the pre-key budgets already do; whether OCR defers or is skipped under load; and whether a refused upload consumes the window's byte budget. Read-only measurement of the existing database and object storage would need explicit authorization before it is run. Release gates unchanged: A1 OPEN; A2 preliminary on the scoped Neon, final blocked by A1; A3, A4, A5, A7, A8 not granted; A6 conditional. The Deputy's recorded narrow private execution-checklist clarification remains outstanding for the affected smoke test and is not held by the executor.
+Next smallest authorized step / assigned role: (1) Owner: A1, then the gate-bound A2 recheck. (2) Owner: decisions on the five IL-DE-009 questions, and authorization for the read-only measurements if wanted. (3) Deputy: incorporate the private execution-checklist clarification before the affected smoke test. No implementation, CI, deployment, database or infrastructure action is authorized by this checkpoint.
+No-spend / unrelated-project protection: zero additional expenditure; the Actions budget untouched at zero with paid usage blocked; no CI run created; StockMind and all other projects untouched, including its Muse session.
+Continuity publication status: pending at the time of writing; the resulting commit, parent, changed paths and persisted content are verified by read-back from the remote and reported to the Deputy externally. This entry does not self-certify publication.
+```
 
 ---
 
