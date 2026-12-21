@@ -1,7 +1,7 @@
 # IRONLINK — CANONICAL ENGINEERING CONTINUITY & DIRECTORATE HANDOVER
 
 **Continuity schema:** 2.0  
-**Current checkpoint:** 2026-12-21 — IL-CONTINUITY-20261221-22  
+**Current checkpoint:** 2026-12-21 — IL-CONTINUITY-20261221-23  
 **Repository:** `mohamedelsayedarmy95/IronLink`  
 **Canonical continuity ref:** `docs/ironlink-continuity:HANDOVER.md`  
 **Engineering coordination bridge:** [ENGINEERING_BRIDGE.md](./ENGINEERING_BRIDGE.md), same branch; public-safe task and report ledger, not an authority or automatic agent launcher.  
@@ -40,6 +40,8 @@
 **Checkpoint 21 — revised document review:** independently retrieved latest revised confidential package and memorandum and verified both existing five-job CI runs green at the exact frozen refs; PR #5 remains draft/unmerged. Planning progress accepted; one narrow mandatory private checklist erratum and final exact-revision review remain (bridge /017). No full package rewrite requested. Final configuration and startup gates remain unresolved; no operational authority, tests, CI trigger, merge, deploy or settings change. IL-SOV-DEL-004 design review follows closure of the existing document task.
 
 **Checkpoint 22 — checklist erratum published, final review disposition recorded:** Bridge /017 ordered one authoritative private checklist erratum instead of another revision cycle, indexed as mandatory for execution. IL-SOV-DEL-007 revision 1 is published and indexed; the package stays at revision 7 and the memorandum at revision 3, and the erratum governs where either disagrees with it. It states the authoritative revision of every deliverable, records the package's stale footer and provenance citation as superseded rather than repairing them by republication, and reconciles the four sanitized consent fields against the assertions that actually exist at the frozen commit: the suite checks a bystander identifier rather than the requested peer's, never exercises a consented caller, and never asserts the participant count. The smoke row covers two of those three at runtime, so the erratum adds one checklist item for the participant count. Checklist only: no source edit, no test edit, no CI run. Final independent review disposition on the exact published revisions is ACCEPT with all seven conditions discharged, recorded in the erratum. Unchanged: candidate b0ea4ab2, repair head 46bf6b88, PR #5 open and draft, no merge, deployment, auto-deploy change, database write, measurement or paid service; A1 OPEN, final A2 blocked by A1, A3/A4/A5/A7/A8 not granted, A6 conditional; configuration equality remains a working assumption. Next track is IL-SOV-DEL-004 design review only, still with the Director. See bridge /018.
+
+**Checkpoint 23 — document closure and design review:** verified mandatory private checklist erratum and index, rechecked frozen source/test contracts and PR identity. /017 closed for planning only; exact frozen-source response values mandatory during any later authorized execution; source coverage gaps remain. Muse verdict attributed. IL-SOV-DEL-004 design direction accepted with required bounded design-only revision and independent review (bridge /019). No measurement, implementation, numerical limit approval, CI, merge, deployment or operational changes; A1 and final A2 remain unresolved and all other gates unchanged.
 
 ## C1. Project purpose, roles and non-negotiable boundaries
 
