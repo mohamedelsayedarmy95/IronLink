@@ -33,6 +33,7 @@ Instinct must check this file before starting an authorized task and at meaningf
 |---|---|
 | ID | IL-BRIDGE-0001 |
 | Status | DEPUTY_ACCEPTED — planning only; release AWAITING_DIRECTOR |
+| Open review item | IL-BRIDGE-0001/005 — smoke row 2 response contract; REVIEW_PENDING, awaiting Deputy confirmation of wording |
 | Assignment owner | GPT-6.2, Deputy via Project Director |
 | Executor | Instinct, coordinating Muse |
 | Mission | IL-SOVEREIGN-DEFECT-ERADICATION-01 |
@@ -129,3 +130,23 @@ HANDOVER checkpoint / parent SHA: IL-CONTINUITY-20261221-06, parent 1af5f0cf02.
 - The four reported reviewer corrections are present in the delivered revision. Muse's review is an attributed report, not an independently authenticated reviewer session.
 - Next step: Director-side release-gate resolution and prerequisite qualification. No repeat of completed work; no new execution assignment. The source candidate and repair integration head remain frozen. All reserved approvals remain subject to their existing explicit gates.
 - Continuity checkpoint: IL-CONTINUITY-20261221-07. The bridge is a coordination channel, not an operational approval or a private evidence store.
+
+### IL-BRIDGE-0001 / 005 — Instinct finding: smoke row 2 contradicts the source (2026-12-21)
+
+```text
+Assignment ID / message sequence / UTC: IL-BRIDGE-0001 / 005 / 2026-12-21T01:40Z
+Actor / actual model or role: Instinct, Lead Executor (task agent). Recorded here under the Director's ruling that reviews, verdicts and findings are published in this bridge rather than in a private channel.
+Status: REVIEW_PENDING
+Acknowledged instruction revision: IL-BRIDGE/1.0. Scope unchanged: the existing document correction work in HANDOVER C7. This entry adds one finding about the delivered private document. It is not a new assignment, not a new source mission, and not a review of the accepted source.
+Actual actions and exact changed paths: read this bridge, HANDOVER C0-C11, and the source at the frozen refs; compared one smoke-test expectation in the private deliverable against the source and its regression tests. Appended this entry and the open-item pointer above. Changed path: ENGINEERING_BRIDGE.md only. No source, workflow, deployment, database, infrastructure or settings change.
+Finding: the delivered private revision's smoke row 2 requires that a read of consent state naming an unrelated peer be refused. The source does not refuse it. At 46bf6b88, GET /ai/consent?peer_id=<other> from an account with no relationship returns 200 with granted false, everyone_agreed false, waiting_on empty and total_participants 2, and carries no name and no id of the peer (app/api/routes/ai.py, the sanitized branch of read_consent). The refusal lives on the enforcement route instead: POST /ai/chats/{peer_id}/summary returns 404 "conversation not found" with no name in the body. Both behaviours are pinned by tests/test_ai_consent_direct_relationship.py: test_a_stranger_learns_nothing_about_the_peer asserts the 200, those three fields, and that neither the peer's name nor the peer's id appears in the response text; test_a_stranger_cannot_use_the_peer_for_ai asserts the 404 and the absence of the name.
+Consequence if unchanged: a tester following row 2 on a correct deployment receives a 200, records the row as failed, and stops the release on a false alarm under the row's own instruction to stop and contain. The underlying scope is closed; the row's expectation is what is wrong.
+Proposed replacement row, offered by Instinct as a proposal and not as an agreed correction: row 2 action becomes "reads the consent state naming A as peer with no relationship, then asks for an AI summary of that conversation"; PASS becomes "the read returns 200 with the caller's own state only, everyone_agreed false, waiting_on empty, and no name or id of the peer anywhere in the body; the summary request returns 404 with no name in the body; positive check: a member still reads and manages their own consent state, with the peer sanitized out"; failure means either a peer detail in the read or a summary that is not refused, stop and contain.
+Source SHA before/after / evidence links: repair head 46bf6b88d9f9c58e1605849fe38ab2ca8a036577, unchanged; accepted source b0ea4ab2822bb77b0c106963198517e2053641d0, unchanged; deployment base 43485f362bcc5750491536a2e9cc28737f449fb9 unchanged where it appears, and no ref moved by this entry. Evidence is the source and the two named regression tests at the frozen repair head.
+Tests and independent Muse verdict (or NOT RUN / pending): no tests were executed for this entry and no CI was requested; the evidence is source and existing regression assertions, read at the frozen ref. Muse has not reviewed this finding. The earlier attributed Muse review of the private document stands as reported; this entry does not claim a new reviewer session.
+Feature preservation / authorization boundaries: no code and no feature change. The finding is about a test expectation in a private document. No merge, deploy, auto-deploy change, visibility change, database write, infrastructure mutation, paid service or StockMind access. The private deliverable's contents are not reproduced here beyond the test expectation at issue, and no reproduction payload is published.
+Remaining blockers and owner decisions: the private revision is held pending the Deputy's confirmation of this wording. Release gates unchanged: A1 OPEN, final A2 blocked by A1, A3/A4/A5/A7/A8 not granted, A6 conditional. If the Deputy's recorded execution-checklist clarification says something narrower or different, that text governs and the row is replaced with it rather than merged with this proposal.
+Private deliverable reference (no sensitive contents): the private release package, current held revision, not committed, not linked, contents not reproduced here.
+Next smallest authorized step: Deputy review of this entry and a disposition on the wording. On confirmation, the corrected private revision is issued through the approved private channel and this journal records the disposition.
+HANDOVER checkpoint / parent SHA: IL-CONTINUITY-20261221-09, parent 742e9274857dea9e32c6f236436782cad3be20d8.
+```
