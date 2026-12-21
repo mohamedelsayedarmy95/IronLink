@@ -1,7 +1,7 @@
 # IRONLINK — CANONICAL ENGINEERING CONTINUITY & DIRECTORATE HANDOVER
 
 **Continuity schema:** 2.0  
-**Current checkpoint:** 2026-12-21 — IL-CONTINUITY-20261221-11  
+**Current checkpoint:** 2026-12-21 — IL-CONTINUITY-20261221-12  
 **Repository:** `mohamedelsayedarmy95/IronLink`  
 **Canonical continuity ref:** `docs/ironlink-continuity:HANDOVER.md`  
 **Engineering coordination bridge:** [ENGINEERING_BRIDGE.md](./ENGINEERING_BRIDGE.md), same branch; public-safe task and report ledger, not an authority or automatic agent launcher.  
@@ -388,6 +388,27 @@ Feature/option preservation and compatibility: no source change, therefore no fe
 Open risks / exact blocker / owner decision required: the corrected private revision awaits the Deputy's acceptance, and delivery to the Director is the Director's call. The three coverage items stay unfixed by design, because a test change would move the repair head and start CI. Release gates unchanged: A1 OPEN; A2 preliminary on the scoped Neon, final blocked by A1; A3, A4, A5, A7, A8 not granted; A6 conditional. IL-DE-009 remains PENDING with five owner decisions open.
 Next smallest authorized step / assigned role: Deputy acceptance of IL-BRIDGE-0001/007; then delivery of the private revision through the approved private channel and the recorded disposition.
 No-spend / unrelated-project protection: zero additional expenditure; the Actions budget untouched at zero with paid usage blocked; no CI run created; StockMind and all other projects untouched, including its Muse session.
+Continuity publication status: pending at the time of writing; the resulting commit, parent, changed paths and persisted content are verified by read-back from the remote and reported externally. This entry does not self-certify publication.
+```
+
+### IL-CONTINUITY-20261221-12 — Private evidence repository blocked before any account change
+
+```text
+Checkpoint ID / UTC: IL-CONTINUITY-20261221-12 / 2026-12-21T02:29Z (observed 2026-12-21 04:29 EET)
+Actor / actual model identity / role: Instinct, Lead Executor (task agent).
+Mission / authorized action / explicit exclusions: IL-SOVEREIGN-DEFECT-ERADICATION-01, feasibility check of a proposed private engineering-evidence repository and a record of the blockers. Explicitly NOT performed: no repository created, no collaborator added, no confidential document uploaded, copied or published, no change to IronLink or its visibility, no credential or connection string handled, no merge, deploy, auto-deploy change, database read or write, infrastructure mutation, paid service, measurement, or StockMind access including its Muse session.
+Continuity parent SHA / source base SHA / candidate HEAD / tree: continuity parent 5a4a511c312fd37a4058336f8a870284638756ba (the bridge commit below); predecessor HANDOVER.md blob 348ac8803af708733580ab090dba91a47ead1c78, 134675 bytes. Source base 43485f362bcc5750491536a2e9cc28737f449fb9; accepted candidate b0ea4ab2822bb77b0c106963198517e2053641d0, tree 1b679cd996596a31ef5db24fe2a7a2a8864c329c; repair integration head 46bf6b88d9f9c58e1605849fe38ab2ca8a036577, tree 1a8d8c9ca729755af3ff3a4bbf04d395fe4551e8. All unchanged.
+Action performed (or attempted) and exact changed paths: read-only verification of what exists on the account, then published bridge entry IL-BRIDGE-0001/008 at status BLOCKED recording the findings and the two blockers. That commit is 5a4a511c312fd37a4058336f8a870284638756ba, parent 35a9c3f751ef272c5be90706057ac004ed7f6374, one changed path, +20/-0, resulting blob 73054e3bf32244e45cedfe5506ee7990f957bbb9, 35475 bytes, byte-identical to the intended file by git blob sha. Appended this checkpoint and advanced the pointer. Changed path here: HANDOVER.md only.
+Observed outcome and evidence level: BLOCKED, and recorded. The repository inventory is SOURCE_VERIFIED from the account's own repository listing; the reviewer-access limitation is a stated capability limit, not a measurement.
+Verified inventory: 9 repositories on mohamedelsayedarmy95. Public: IronLink, veloraframe-studio. Private: stockmind, SuperPower-Calculator, ShapeShred, savefix, studygpt, mohamed-portfolio, shams-project. None is an IronLink engineering-evidence repository. A public search for the proposed name IronLink-Engineering-Private returned no repository, so no public mirror exists under that name. The browser session used carries no API token, so repository and collaborator settings cannot be read programmatically and the Deputy's connector access to a private repository cannot be verified from what the executor holds.
+Blocker one: the directive that proposes the move claims owner authority and asks for an account-level change plus a new destination for security material. A runtime security notice contested that message as claiming owner authority without matching provenance, while the message itself sits on the owner's verified handle in the owner's own conversation. A contested instruction does not justify creating a repository or publishing confidential documents, so the executor stopped before the first byte and asked for one confirmation on the owner's own channel.
+Blocker two: Muse has been reading public repository URLs, and access to a private repository cannot be granted from what the executor holds. Publishing confidential evidence into a repository the independent reviewer cannot read would end independent review, which is contrary to the directive's purpose.
+Tests and independent Muse verdict (or NOT RUN / pending): no tests executed and no CI requested; this is a blocker record, not a deliverable.
+Runtime/deployment/database/config changes (or NONE): NONE. No Render, Neon, Redis, repository-settings, visibility or workflow change. Auto-deploy remains ON and untouched. Live deployment remains 43485f362bcc5750491536a2e9cc28737f449fb9 / dep-dbv6ehe7bikc73fneic0.
+Feature/option preservation and compatibility: no source change, therefore no feature, option, endpoint or wire-contract change.
+Open risks / exact blocker / owner decision required: owner confirmation that the directive is theirs; and a decision on how the independent reviewer reaches private evidence. Until both settle, the existing arrangement continues: public-safe coordination in this ledger, private material held by the owner. Release gates unchanged: A1 OPEN; A2 preliminary on the scoped Neon, final blocked by A1; A3, A4, A5, A7, A8 not granted; A6 conditional. IL-DE-009 remains PENDING with five owner decisions open. The corrected private release revision still awaits the Deputy's acceptance.
+Next smallest authorized step / assigned role: owner confirmation on the owner's own channel; then a read-only feasibility check of reviewer access before anything is created or published. No implementation, CI, deployment, database or infrastructure action is authorized.
+No-spend / unrelated-project protection: zero additional expenditure; no new repository, no paid plan, no Actions minutes; StockMind and all other projects untouched, including its Muse session.
 Continuity publication status: pending at the time of writing; the resulting commit, parent, changed paths and persisted content are verified by read-back from the remote and reported externally. This entry does not self-certify publication.
 ```
 
