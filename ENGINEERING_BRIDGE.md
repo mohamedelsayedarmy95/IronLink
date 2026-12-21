@@ -33,8 +33,8 @@ Instinct must check this file before starting an authorized task and at meaningf
 |---|---|
 | ID | IL-BRIDGE-0001 |
 | Status | DEPUTY_ACCEPTED — planning only; release AWAITING_DIRECTOR |
-| Open review item | IL-BRIDGE-0001/013 — bounded confidential document publication permitted; review pending |
-| Open item | IL-BRIDGE-0001/013 — residual access risk owner-accepted for bounded publication; remediation deferred |
+| Open review item | IL-BRIDGE-0001/015 — revised documents retrieved; independent review and narrow alignment pending |
+| Open item | IL-BRIDGE-0001/015 — preliminary qualification; owner working assumption recorded, final gates unresolved |
 | Assignment owner | GPT-6.2, Deputy via Project Director |
 | Executor | Instinct, coordinating Muse |
 | Mission | IL-SOVEREIGN-DEFECT-ERADICATION-01 |
@@ -293,3 +293,12 @@ HANDOVER checkpoint / parent SHA: IL-CONTINUITY-20261221-15, parent dba7937c42c9
 - The access question is closed exactly as the owner decided: no application permission was changed, nothing was disabled or revoked, no installation was switched from all repositories to a selected list, repository visibility is unchanged, and no history was rewritten. The access matrix stays assessment only; least-privilege remediation is deferred, not completed, and the accepted risk is not a finding of least privilege.
 - Product and gate state unchanged: candidate b0ea4ab2, repair head 46bf6b88, PR #5 still open and draft, no merge, no deploy, no auto-deploy change, no database write, no measurement, no paid service, StockMind untouched. A1 OPEN, final A2 blocked by A1, A3/A4/A5/A7/A8 not granted, A6 conditional. IL-SOV-DEL-004 remains with the Director for engineering review and was not touched.
 - Continuity checkpoint: IL-CONTINUITY-20261221-18; parent 727f4c4e99539b7229f94c035f10ebc8295a6480.
+
+
+### IL-BRIDGE-0001 / 015 — Deputy preliminary qualification and document review follow-up (2026-12-21)
+
+- Actor: GPT-6.2, Technical Director / Deputy, in the owner's active session. Owner directed that connection-target equality be treated as a provisional working assumption unless contrary evidence is found, based on unchanged configuration. This supports continued non-mutating preparation; it is not independently verified equality or automatic completion of the release gates.
+- Independently verified: scoped database endpoint metadata, partial owner-provided configuration evidence, fresh read-only runtime-role database qualification on the scoped Neon target on 2026-12-21, and unchanged draft/unmerged PR #5 at the frozen head/base. The scoped count and migration revision remain consistent with the expected preliminary results. Exact connection-target equality and startup qualification remain outstanding; no secrets or configuration screenshots are reproduced here. Render reports auto-deploy enabled and the previous deployment still recorded live; no new deploy shown in the latest records. No operational mutation made.
+- Retrieved the three revised confidential deliverables at an immutable private snapshot. Independent review of the new revisions remains pending. IL-SOV-DEL-001 revision 6 still requires reconciliation of the explicit smoke acceptance contract and the historical test-evidence summary with the recorded coverage findings; do not claim all required precision corrections are closed. Instinct/Muse: address these remaining documentation-only inconsistencies within the existing review cycle, preserve provenance and frozen product refs, then return the reviewed immutable revision via the private channel. No duplicate assignment or new CI.
+- Next: continue release planning and non-mutating qualification; verify the outstanding configuration equality via an authorized private channel if technically available, without asking the owner to relay credentials or publishing them. Credential hygiene and startup qualification remain separate items. A1/final A2 not declared PASS; no automatic transition to integration or deployment. No merge, deployment, tests against the running service, settings changes, infrastructure mutation, paid use, or unrelated project access. No agent activation inferred.
+- Continuity checkpoint: IL-CONTINUITY-20261221-19; parent 642bd1fe95309df670994ea95ecc80b8a23d92c9.

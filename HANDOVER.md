@@ -1,7 +1,7 @@
 # IRONLINK — CANONICAL ENGINEERING CONTINUITY & DIRECTORATE HANDOVER
 
 **Continuity schema:** 2.0  
-**Current checkpoint:** 2026-12-21 — IL-CONTINUITY-20261221-18  
+**Current checkpoint:** 2026-12-21 — IL-CONTINUITY-20261221-19  
 **Repository:** `mohamedelsayedarmy95/IronLink`  
 **Canonical continuity ref:** `docs/ironlink-continuity:HANDOVER.md`  
 **Engineering coordination bridge:** [ENGINEERING_BRIDGE.md](./ENGINEERING_BRIDGE.md), same branch; public-safe task and report ledger, not an authority or automatic agent launcher.  
@@ -32,6 +32,8 @@
 **Checkpoint 17 — bounded publication hold lifted:** owner supplied evidence of explicit acceptance of the residual access risk for the existing confidential evidence channel. This is a limited risk decision, not verified least privilege or closure of the access finding. See bridge /013. Publish only previously authorized corrected deliverables and reconcile the private index, then obtain independent review. No installation change, source change, CI, merge, deployment or additional release authority. A1 and final A2 remain unresolved, and the separate runtime risk remains unaccepted.
 
 **Checkpoint 18 — publication completed under owner-accepted risk:** The owner explicitly accepted the residual repository-access risk on 2026-12-21, choosing acceptance over isolation; bridge /013 recorded the decision and lifted the temporary publication hold for the authorised document corrections only, and /014 records the execution. IL-SOV-DEL-001 revision 6, IL-SOV-DEL-005 revision 2 and IL-SOV-DEL-006 revision 2 are published in the private evidence channel with every superseded revision preserved and readable, and the private delivery index was reconciled by appended addendum rather than rewritten; exact commit identifiers and paths are held in the private index and are deliberately not reproduced here. IL-SOV-DEL-005 revision 2 was put to the independent reviewer in the IronLink session; no review result is claimed. No application permission was changed, nothing was disabled or revoked, no installation was switched to a selected list, repository visibility is unchanged and no history was rewritten; least-privilege remediation is deferred, not completed, and the accepted risk is not a finding of least privilege. Candidate b0ea4ab2, repair head 46bf6b88 and PR #5 open and draft are unchanged; no merge, deployment, auto-deploy change, database write, measurement or paid service. A1 OPEN, final A2 blocked by A1, A3/A4/A5/A7/A8 not granted, A6 conditional; IL-SOV-DEL-004 remains with the Director for engineering review and was not touched.
+
+**Checkpoint 19 — preliminary qualification:** owner-approved provisional configuration equality assumption, not an independently verified A1 pass. Fresh scoped runtime-role read-only database evidence consistent with preliminary A2; final target equality and startup qualification remain open. Revised confidential deliverables retrieved; independent review and narrow documentation reconciliation remain pending (bridge /015). PR frozen and draft; existing deployment and enabled auto-deploy observed. No operational mutation, test run, CI trigger, merge, deployment or new release authority. Do not reproduce credential-bearing evidence in this ledger.
 
 ## C1. Project purpose, roles and non-negotiable boundaries
 
