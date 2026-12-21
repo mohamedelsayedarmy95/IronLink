@@ -1,7 +1,7 @@
 # IRONLINK — CANONICAL ENGINEERING CONTINUITY & DIRECTORATE HANDOVER
 
 **Continuity schema:** 2.0  
-**Current checkpoint:** 2026-12-21 — IL-CONTINUITY-20261221-20  
+**Current checkpoint:** 2026-12-21 — IL-CONTINUITY-20261221-21  
 **Repository:** `mohamedelsayedarmy95/IronLink`  
 **Canonical continuity ref:** `docs/ironlink-continuity:HANDOVER.md`  
 **Engineering coordination bridge:** [ENGINEERING_BRIDGE.md](./ENGINEERING_BRIDGE.md), same branch; public-safe task and report ledger, not an authority or automatic agent launcher.  
@@ -36,6 +36,8 @@
 **Checkpoint 19 — preliminary qualification:** owner-approved provisional configuration equality assumption, not an independently verified A1 pass. Fresh scoped runtime-role read-only database evidence consistent with preliminary A2; final target equality and startup qualification remain open. Revised confidential deliverables retrieved; independent review and narrow documentation reconciliation remain pending (bridge /015). PR frozen and draft; existing deployment and enabled auto-deploy observed. No operational mutation, test run, CI trigger, merge, deployment or new release authority. Do not reproduce credential-bearing evidence in this ledger.
 
 **Checkpoint 20 — review conditions applied, revisions republished:** Independent review returned ACCEPT WITH CONDITIONS on IL-SOV-DEL-001 revision 6 and IL-SOV-DEL-005 revision 2. Both sets of conditions are applied and republished in the private evidence channel as IL-SOV-DEL-001 revision 7 and IL-SOV-DEL-005 revision 3, with the reviewed revisions left readable; exact commit identifiers stay in the private index. Revision 7 corrects the stale rev-5 title and restates the test evidence as CI execution evidence for the suite as written, bounded by the three coverage gaps, rather than demoting CI to build evidence. Revision 3 applies five line corrections without changing any row's intent: the hold statement, the direct-consent positive check, a bounded key-bundle burst, two bounded upload fixtures, and an admission check read back through the API. The private delivery index records both commits by further append. Unchanged: no application permission, no disablement or revocation, no installation switched to a selected list, no visibility change, no history rewrite. Candidate b0ea4ab2, repair head 46bf6b88, PR #5 open and draft; no merge, deployment, auto-deploy change, database write, measurement or paid service. A1 OPEN, final A2 blocked by A1, A3/A4/A5/A7/A8 not granted, A6 conditional. IL-SOV-DEL-004 untouched. See bridge /016.
+
+**Checkpoint 21 — revised document review:** independently retrieved latest revised confidential package and memorandum and verified both existing five-job CI runs green at the exact frozen refs; PR #5 remains draft/unmerged. Planning progress accepted; one narrow mandatory private checklist erratum and final exact-revision review remain (bridge /017). No full package rewrite requested. Final configuration and startup gates remain unresolved; no operational authority, tests, CI trigger, merge, deploy or settings change. IL-SOV-DEL-004 design review follows closure of the existing document task.
 
 ## C1. Project purpose, roles and non-negotiable boundaries
 

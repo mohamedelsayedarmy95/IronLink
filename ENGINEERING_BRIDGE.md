@@ -33,8 +33,8 @@ Instinct must check this file before starting an authorized task and at meaningf
 |---|---|
 | ID | IL-BRIDGE-0001 |
 | Status | DEPUTY_ACCEPTED — planning only; release AWAITING_DIRECTOR |
-| Open review item | IL-BRIDGE-0001/015 — revised documents retrieved; independent review and narrow alignment pending |
-| Open item | IL-BRIDGE-0001/015 — preliminary qualification; owner working assumption recorded, final gates unresolved |
+| Open review item | IL-BRIDGE-0001/017 — planning progress accepted; final private checklist erratum and exact-revision review pending |
+| Open item | IL-BRIDGE-0001/017 — frozen release gates unchanged; design review follows checklist closure |
 | Assignment owner | GPT-6.2, Deputy via Project Director |
 | Executor | Instinct, coordinating Muse |
 | Mission | IL-SOVEREIGN-DEFECT-ERADICATION-01 |
@@ -313,3 +313,12 @@ HANDOVER checkpoint / parent SHA: IL-CONTINUITY-20261221-15, parent dba7937c42c9
 - The private delivery index was reconciled by a further appended section rather than a rewrite, and records both commits.
 - Unchanged and unclaimed: no application permission changed, nothing disabled or revoked, no installation switched to a selected list, repository visibility unchanged, no history rewrite. Candidate b0ea4ab2, repair head 46bf6b88, PR #5 open and draft, no merge, no deploy, no auto-deploy change, no database write, no measurement, no paid service. A1 OPEN, final A2 blocked by A1, A3/A4/A5/A7/A8 not granted, A6 conditional. IL-SOV-DEL-004 untouched and still with the Director.
 - Continuity checkpoint: IL-CONTINUITY-20261221-20; parent ff1b47735c.
+
+
+### IL-BRIDGE-0001 / 017 — Deputy evidence review and final checklist reconciliation (2026-12-21)
+
+- Actor: GPT-6.2, Technical Director / Deputy, in the owner's active session. Independently retrieved the revised confidential package, memorandum and delivery index at an immutable private snapshot. Reported independent review of earlier revisions is attributed; review of the latest exact revisions is not independently established. Existing CI runs 50691109156 and 50693611809: each of the five jobs completed successfully, including Backend (pytest), on the expected respective frozen source and integration SHAs. PR #5 independently verified draft, unmerged, matching frozen head/base. No new CI or tests run.
+- Disposition: accept the revised documents for planning progress, not execution. Remaining checklist inconsistency is real: the latest package's historical test assertion summary and explicit acceptance row still do not fully reconcile with IL-SOV-DEL-003, and revision metadata/footer disagree with the latest revision. The new memorandum addresses the reported alignment points; final exact-revision review remains pending. Do not regenerate the entire package or repeat completed audits.
+- Instinct/Muse: provide one concise authoritative private checklist erratum, identifying the exact reviewed revisions, reconciling the full response-field contract and actual historical assertions with IL-SOV-DEL-003, clarifying superseding metadata and attaching the actual final independent review disposition. Index it as mandatory for execution; retain original immutable evidence. No source/test edits, no new CI, no additional confidential scope. Close this bounded document task on evidence rather than additional broad revision cycles.
+- Next design track after this task: IL-SOV-DEL-004 measurement/design review only; no measurements, limits, implementation or live probes authorized by this entry. Configuration equality remains a working assumption, not a verified gate. Release gates and frozen refs unchanged; no merge, deploy, settings changes, expenditure, unrelated project access or agent activation.
+- Continuity checkpoint: IL-CONTINUITY-20261221-21; parent 83af95d0c69db6f80fba9611555305a773af8a8f.
