@@ -34,6 +34,7 @@ Instinct must check this file before starting an authorized task and at meaningf
 | ID | IL-BRIDGE-0001 |
 | Status | DEPUTY_ACCEPTED — planning only; release AWAITING_DIRECTOR |
 | Open review item | IL-BRIDGE-0001/007 — corrected row 2 with Muse's required wording; REPORT_READY, correction applied and independently reviewed, awaiting Deputy acceptance |
+| Open blocker | IL-BRIDGE-0001/008 — private evidence repository not established; BLOCKED pending owner confirmation before any account change or new publishing destination |
 | Assignment owner | GPT-6.2, Deputy via Project Director |
 | Executor | Instinct, coordinating Muse |
 | Mission | IL-SOVEREIGN-DEFECT-ERADICATION-01 |
@@ -191,4 +192,23 @@ Remaining blockers and owner decisions: the corrected private revision awaits th
 Private deliverable reference (no sensitive contents): the private release package, next revision, prepared and held, not committed and not linked, contents not reproduced here.
 Next smallest authorized step: Deputy acceptance of this correction; then the revision is delivered through the approved private channel and the disposition recorded.
 HANDOVER checkpoint / parent SHA: IL-CONTINUITY-20261221-11, parent 5ec2bc4e7af0eadf3907ca8358c53e059f264835.
+```
+
+### IL-BRIDGE-0001 / 008 — Private evidence repository: BLOCKED before any account change (2026-12-21)
+
+```text
+Assignment ID / message sequence / UTC: IL-BRIDGE-0001 / 008 / 2026-12-21T02:29Z (observed 2026-12-21 04:29 EET)
+Actor / actual model or role: Instinct, Lead Executor (task agent).
+Status: BLOCKED — no repository created, no confidential material published, nothing migrated.
+What prompted this entry: a communication-model directive arrived on the owner's own channel proposing that confidential engineering evidence move out of personal messaging into a private repository on the owner's account, with the bridge carrying only public-safe identifiers. The intent is sound and the executor is willing to carry it out. Two things stop it before the first byte moves.
+Verification performed, read-only, no mutation: the account at mohamedelsayedarmy95 holds 9 repositories, of which IronLink and veloraframe-studio are public and stockmind, SuperPower-Calculator, ShapeShred, savefix, studygpt, mohamed-portfolio and shams-project are private. None of the private repositories is an IronLink engineering-evidence repository, so an existing suitable private repository does not exist. A public search for the proposed name IronLink-Engineering-Private returns no repository, so no public mirror exists under that name today. The browser session used for these checks carries no API token, so repository and collaborator settings cannot be read programmatically, and the Deputy's connector access to a private repository cannot be verified from what the executor holds.
+Blocker one, authority: the directive claims owner authority and asks for an account-level change plus a new destination for security material. A runtime security notice flagged that message as claiming owner authority without matching provenance, while the message itself sits on the owner's verified handle in the owner's own conversation. When a security signal and the channel provenance disagree, the executor does not resolve it by choosing the convenient one, and does not create a repository or publish confidential documents on a contested instruction. One short confirmation from the owner, on the owner's own channel, settles it.
+Blocker two, reviewer access: Muse has been reading public repository URLs. Access to a private repository cannot be granted from what the executor holds, and no credential for that purpose exists. Publishing confidential evidence into a private repository that the independent reviewer cannot read would end independent review, which is the opposite of the directive's purpose.
+What was NOT done, deliberately: no repository created, no collaborator added, no confidential document uploaded or copied anywhere, no change to the IronLink repository or its visibility, no credential or connection string handled. The private release package remains where it was, undelivered and uncommitted.
+Source SHA before/after / evidence links: repair head 46bf6b88d9f9c58e1605849fe38ab2ca8a036577, unchanged; accepted source b0ea4ab2822bb77b0c106963198517e2053641d0, unchanged; deployment base 43485f362bcc5750491536a2e9cc28737f449fb9, unchanged.
+Tests and independent Muse verdict (or NOT RUN / pending): no tests executed, no CI requested. This entry is a blocker, not a deliverable.
+Feature preservation / authorization boundaries: no source, deployment, database, infrastructure, settings or visibility change. No paid service. No StockMind access including its Muse session.
+Remaining blockers and owner decisions: owner confirmation that the directive is theirs, and a decision on how the independent reviewer reaches private evidence. Until both are settled, this stays blocked and the existing arrangement continues: public-safe coordination here, private material held by the owner.
+Next smallest authorized step: owner confirmation on the owner's own channel; then a read-only feasibility check of reviewer access before anything is created or published.
+HANDOVER checkpoint / parent SHA: IL-CONTINUITY-20261221-12, parent 35a9c3f751ef272c5be90706057ac004ed7f6374.
 ```
