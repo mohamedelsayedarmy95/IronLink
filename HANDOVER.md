@@ -1,7 +1,7 @@
 # IRONLINK — CANONICAL ENGINEERING CONTINUITY & DIRECTORATE HANDOVER
 
 **Continuity schema:** 2.0  
-**Current checkpoint:** 2026-12-21 — IL-CONTINUITY-20261221-02  
+**Current checkpoint:** 2026-12-21 — IL-CONTINUITY-20261221-03  
 **Repository:** `mohamedelsayedarmy95/IronLink`  
 **Canonical continuity ref:** `docs/ironlink-continuity:HANDOVER.md`  
 **Authority:** Project Director (owner); GPT-6.2, Deputy Project Director for IronLink.  
@@ -22,7 +22,7 @@
 4. Check C6–C8 for gates, dependencies and decisions. Work only within the latest explicit owner authorization. If required evidence or permissions are missing, report the smallest blocker and continue other authorized work if it is safe.
 5. Before handoff, update this canonical continuity file according to C10. State actual changes, tests, remaining blockers, exact next step and whether the candidate or deployment moved. Do not restart accepted investigations without new evidence.
 
-**Immediate next step:** Director-side database identity verification (A1), then a fresh read-only database preflight (A2). In parallel, Instinct and Muse correct the already supplied release package under the latest document-only correction order (C7). Until then the release candidate and PR remain frozen. No additional source implementation or generic audit is requested by this checkpoint.
+**Immediate next step:** Director-side database identity verification (A1), then a fresh gate-bound read-only database preflight (A2). Preliminary Neon preflight executed on 2026-12-21: matching migration revision, zero legacy-policy rows and selected runtime catalog safeguards verified on the scoped database; these results do not establish Render's connection target or satisfy final A2. In parallel, Instinct and Muse correct the already supplied release package under the latest document-only correction order (C7). Until then the release candidate and PR remain frozen. No additional source implementation or generic audit is requested by this checkpoint.
 
 ## C1. Project purpose, roles and non-negotiable boundaries
 
@@ -112,6 +112,8 @@ Evidence levels: REPORTED, SOURCE_VERIFIED, TEST_EXECUTED, CI_VERIFIED, INDEPEND
 
 The Deputy verified Render service metadata and the recorded live deployment again on 2026-12-21. Actual current liveness, readiness and user-facing behavior are not established merely by a LIVE deploy record.
 
+**2026-12-21 preliminary database qualification:** A scoped Neon connector transaction explicitly used READ ONLY, PostgreSQL 16.16, the designated IronLink staging database and the existing migration-owner role. At 00:36:50 UTC, the legacy-policy count was 0 and the recorded migration revision was exactly the candidate's latest revision, `0015_prekey_tombstones`. A second READ ONLY transaction connected directly using the existing application role: selected identity, administrative-role, membership-admin, database ownership/CREATE, schema ownership/CREATE and relation ownership checks showed no violations; audit RLS was enabled without FORCE, two policies existed, pgcrypto was present, and the message-target constraint was validated. The application role also read the expected migration revision. These are scoped catalog observations, not a full bootstrap, full privilege audit, production identity match or live application test. No secret, personal row, role mutation, DML or DDL was requested. The migration-owner account is privileged; do not use it as the runtime identity. Detailed privilege observations remain in the Director's private session. The actual Render URL values remain inaccessible through the key-name-only connector. A1 remains OPEN; repeat the required gate-bound query after identity is established.
+
 - `ironlink-api`: Docker web service, Free plan, Oregon. Recorded live SHA `43485f362bcc5750491536a2e9cc28737f449fb9`, deployed 2026-11-19. Auto-deploy is ON, commit trigger on `staging/infra-recovery-03`. Merge to that branch can therefore trigger deployment; no mutation authorized. See Director's private release package for exact resource identifiers and operational instructions.
 - `ironlink-redis`: Render resource metadata confirmed version 8.1.10, Free, available, `noeviction`, persistence off, maintenance recorded successful 2026-12-07. The resource configuration is verified; the effective runtime connection to it is not established merely from matching resource names. Do not request or disclose connection secrets. No restart or settings change.
 - Neon: prior scoped read-only count on `IronLink-Staging` / `ironlink_staging` returned zero matching legacy-policy rows at 2026-12-20 08:43:03 UTC. The Deputy ran it with the existing owner role in a read-only transaction; it awakened a suspended branch, with no DML/DDL or role change. This was not a dedicated read-only account. **The deployed database identity remains UNVERIFIED.** Connection identities and secret-free matching evidence belong in the private release package. Do not infer A1 from the project name, a shared proxy hostname or a successful query to a different target.
@@ -127,7 +129,7 @@ Architecture map: `app/` is the FastAPI service; `frontend/` is Flutter; `alembi
 | Gate | Current disposition | Required evidence / authority |
 |---|---|---|
 | A1 — Database identity | OPEN | Director/Deputy confirms runtime and migration target identities, exact compatible configuration and intended logical database; no secret disclosure. Connector exposes variable names only. |
-| A2 — Fresh read-only preflight | BLOCKED BY A1 | Recheck legacy-policy count and current migration revision on the confirmed target; qualified bootstrap/startup behavior; stop on mismatch/nonzero/unexpected schema. No DML/DDL. |
+| A2 — Fresh read-only preflight | PRELIMINARY PASS ON SCOPED NEON; FINAL BLOCKED BY A1 | 2026-12-21: count 0; revision 0015_prekey_tombstones; selected runtime catalog checks pass. Recheck on the confirmed Render target at the gate; qualify bootstrap/startup behavior; stop on mismatch/nonzero/unexpected schema. No DML/DDL. |
 | A3 — Auto-deploy OFF | RECOMMENDED, NOT EXECUTION AUTHORIZED | Explicit Director permission; only ironlink-api; verify disabled and no in-flight deployment. |
 | A4 — PR #5 merge | NOT AUTHORIZED | A1/A2 satisfied, other pre-merge gates met, exact full SHAs, Ready transition explicitly authorized, guarded merge and post-merge tree verification. |
 | A5 — Manual deploy | NOT AUTHORIZED | Separate Director approval after integration verification; deploy exact approved SHA, not floating latest; validate startup, health/readiness and authorized smoke evidence. |
@@ -254,6 +256,18 @@ Next smallest authorized step / assigned role: (1) Owner and Deputy: resolve A1,
 No-spend / unrelated-project protection: zero additional expenditure; the Actions budget is untouched at zero with paid usage blocked; no new CI run was created for this documentation update; StockMind and all other projects untouched.
 Continuity publication status: pending at the time of writing; the resulting commit is verified by read-back and reported to the Deputy. This entry does not self-certify publication.
 ```
+
+### IL-CONTINUITY-20261221-03 — Scoped database preflight execution
+
+- Actor: GPT-6.2, IronLink Deputy, under the Director's expanded execution authorization.
+- Scope: actual read-only database qualification and provider capability checks; existing IronLink resources only; no merge, deploy, service interruption, secrets, role changes, billing changes or unrelated-project access.
+- Continuity predecessor: `394f50220bcfa91442ebe51e1b03cf6e5bd66ceb`. Repair HEAD remains `46bf6b88d9f9c58e1605849fe38ab2ca8a036577`; base remains `43485f362bcc5750491536a2e9cc28737f449fb9`; PR #5 is open/draft.
+- Actual evidence: two successful explicit READ ONLY transactions on the scoped Neon database, using existing migration-owner and application identities. Owner-transaction observation at 2026-12-21 00:36:50 UTC: legacy-policy count 0; PostgreSQL 16.16; Alembic revision 0015_prekey_tombstones. Application identity and selected catalog safeguards verified without violations; C5 records the bounded results. No full bootstrap or application tests executed.
+- Repository source inspection: migration directory, entrypoint, startup bootstrap, identity and target configuration. Matching revision does not imply startup hardening is write-free. No source code changes.
+- Provider capability: service Auto-Deploy remains ON. Current connector has no service-settings update action for this setting; suspension, environment-variable changes and Blueprint changes are not safe substitutes. Render environment listing returns keys only, not DSN values, so database binding cannot be asserted.
+- Outcome: preliminary A2 evidence improved, but final A2 remains gated by A1; no release approval or risk acceptance inferred from broad authorization. Next step is the exact secret-free target match and an authorized service-setting change through the dashboard or another supported scoped action. Reconfirm current refs and all release prerequisites before integration.
+- Concurrency: initial expected-head check correctly detected Instinct's intervening checkpoint IL-CONTINUITY-20261221-02. Re-read and reconciled the current ledger, preserving the intervening checkpoint and historical appendix. No force or overwrite of competing work.
+- Publication: update the continuity ledger only; no new CI requested.
 
 ---
 
