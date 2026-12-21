@@ -1,7 +1,7 @@
 # IRONLINK — CANONICAL ENGINEERING CONTINUITY & DIRECTORATE HANDOVER
 
 **Continuity schema:** 2.0  
-**Current checkpoint:** 2026-12-21 — IL-CONTINUITY-20261221-16  
+**Current checkpoint:** 2026-12-21 — IL-CONTINUITY-20261221-17  
 **Repository:** `mohamedelsayedarmy95/IronLink`  
 **Canonical continuity ref:** `docs/ironlink-continuity:HANDOVER.md`  
 **Engineering coordination bridge:** [ENGINEERING_BRIDGE.md](./ENGINEERING_BRIDGE.md), same branch; public-safe task and report ledger, not an authority or automatic agent launcher.  
@@ -28,6 +28,8 @@
 **Checkpoint 14 — confidential evidence retrieval confirmed:** GPT-6.2 independently retrieved the five deliverables and index through the authorized private channel; repository visibility PRIVATE. A stale index path was reconciled against the actual tree. See bridge /010 for the bounded document disposition. Document corrections and access-control assessment remain pending; no permission change, source change, CI trigger, merge, deployment or new production authority. PR #5 independently rechecked open/draft/unmerged at the frozen head/base. The communication retrieval gate is closed; release gate A1 remains open and final A2 remains blocked. Historical ledger contents are retained; any confidentiality redaction requires a separately bounded proposal.
 
 **Checkpoint 16 — access assessment reviewed:** IL-SOV-DEL-006 retrieved and conditionally accepted as assessment only. Current-text redaction accepted with historical exposure explicitly retained. See bridge /012 for the narrowly scoped isolation proposal, required scope reconciliation and owner authorization boundary. Preserve required coordination and reviewer access and all other currently authorized repository access. Confidential document publication remains held pending verified access boundary or explicit owner risk acceptance. No settings change, source change, CI, merge, deployment or new release authority.
+
+**Checkpoint 17 — bounded publication hold lifted:** owner supplied evidence of explicit acceptance of the residual access risk for the existing confidential evidence channel. This is a limited risk decision, not verified least privilege or closure of the access finding. See bridge /013. Publish only previously authorized corrected deliverables and reconcile the private index, then obtain independent review. No installation change, source change, CI, merge, deployment or additional release authority. A1 and final A2 remain unresolved, and the separate runtime risk remains unaccepted.
 
 ## C1. Project purpose, roles and non-negotiable boundaries
 

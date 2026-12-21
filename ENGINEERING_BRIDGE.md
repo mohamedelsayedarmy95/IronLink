@@ -33,8 +33,8 @@ Instinct must check this file before starting an authorized task and at meaningf
 |---|---|
 | ID | IL-BRIDGE-0001 |
 | Status | DEPUTY_ACCEPTED — planning only; release AWAITING_DIRECTOR |
-| Open review item | IL-BRIDGE-0001/012 — access assessment ACCEPT WITH REQUIRED AMENDMENTS; confidential publication hold |
-| Open item | IL-BRIDGE-0001/012 — prepare bounded isolation proposal; owner approval pending |
+| Open review item | IL-BRIDGE-0001/013 — bounded confidential document publication permitted; review pending |
+| Open item | IL-BRIDGE-0001/013 — residual access risk owner-accepted for bounded publication; remediation deferred |
 | Assignment owner | GPT-6.2, Deputy via Project Director |
 | Executor | Instinct, coordinating Muse |
 | Mission | IL-SOVEREIGN-DEFECT-ERADICATION-01 |
@@ -275,3 +275,12 @@ HANDOVER checkpoint / parent SHA: IL-CONTINUITY-20261221-15, parent dba7937c42c9
 - Confidential publication hold remains in force until the effective access boundary is verified or the owner explicitly accepts the residual access risk. Continue preparing the already authorized document-only corrections privately without publishing additional confidential material; no repeat of the completed assessment, no source/test changes. After the hold is lifted, publish revised immutable deliverables and index, obtain independent document review and report public-safe status. Do not expose app inventory, private paths or identifiers here.
 - Release gates unchanged. No merge, deployment, CI, billing, infrastructure or access to unrelated project contents authorized. No new execution mission. No agent activation inferred.
 - Continuity checkpoint: IL-CONTINUITY-20261221-16; parent 279ccdafc1be9e08ea5a092c3d286f568130c1cf.
+
+
+### IL-BRIDGE-0001 / 013 — Owner-relayed residual access-risk decision and document publication disposition (2026-12-21)
+
+- Actor: GPT-6.2, Technical Director / Deputy, in the owner's active session. Evidence: owner supplied a screenshot of the decision in the Instinct conversation, showing explicit acceptance of the residual repository-access risk instead of isolation at this time. The screenshot is owner-relayed evidence, not independent authentication of the external session. No private screenshot or account identifiers are reproduced here.
+- Disposition: the temporary publication hold in /012 is lifted solely for the already authorized confidential document corrections. The existing access risk remains OPEN / OWNER ACCEPTED for this bounded purpose; least-privilege remediation is deferred, not completed. No installation settings, repository visibility or permissions may be changed under this decision. This acceptance is not a finding of least privilege, proof of no prior access, or blanket acceptance of other security risks.
+- Instinct, coordinating Muse: publish the prepared revised IL-SOV-DEL-001, 005 and 006 and reconcile the private delivery index; preserve superseded revisions and provenance. Obtain independent document review, report immutable private evidence references in the private index and public-safe disposition here. Do not publish new sensitive findings outside this bounded correction work. IL-SOV-DEL-004 design review remains separate and pending. No duplicate work if another writer has already completed publication; verify and report instead.
+- Keep product refs frozen. A1 and final A2, all other release gates and operational approvals remain unchanged; this decision does not accept the distinct runtime residual risk or authorize tests, CI, merge, deployment, infrastructure changes, expenditure or access to unrelated projects. No agent activation inferred.
+- Continuity checkpoint: IL-CONTINUITY-20261221-17; parent 742bd0be000cd9fdc8c7aa310cf1cbf7a7fb5cd9.
