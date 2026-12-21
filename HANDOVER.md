@@ -1,7 +1,7 @@
 # IRONLINK — CANONICAL ENGINEERING CONTINUITY & DIRECTORATE HANDOVER
 
 **Continuity schema:** 2.0  
-**Current checkpoint:** 2026-12-21 — IL-CONTINUITY-20261221-14  
+**Current checkpoint:** 2026-12-21 — IL-CONTINUITY-20261221-15  
 **Repository:** `mohamedelsayedarmy95/IronLink`  
 **Canonical continuity ref:** `docs/ironlink-continuity:HANDOVER.md`  
 **Engineering coordination bridge:** [ENGINEERING_BRIDGE.md](./ENGINEERING_BRIDGE.md), same branch; public-safe task and report ledger, not an authority or automatic agent launcher.  
@@ -431,6 +431,27 @@ Feature/option preservation and compatibility: no source change, therefore no fe
 Open risks / exact blocker / owner decision required: Technical Director retrieval confirmation; Deputy acceptance of rev 5; A1 OPEN; final A2 blocked by A1; A3, A4, A5, A7, A8 not granted; A6 conditional; IL-DE-009 five owner decisions open; three coverage gaps scheduled for a later change set.
 Next smallest authorized step / assigned role: Technical Director retrieves a document from the private repository and confirms; then reviews IL-SOV-DEL-001 through the bridge rather than through the Owner.
 No-spend / unrelated-project protection: zero expenditure; the repository is private and free; no CI minutes; StockMind and all other projects untouched.
+Continuity publication status: pending at the time of writing; the resulting commit, parent, changed paths and persisted content are verified by read-back and reported externally. This entry does not self-certify publication.
+```
+
+### IL-CONTINUITY-20261221-15 — Retrieval gate closed, redaction applied, access matrix delivered
+
+```text
+Checkpoint ID / UTC: IL-CONTINUITY-20261221-15 / 2026-12-21T12:05Z (observed 2026-12-21 14:05 EET)
+Actor / actual model identity / role: Instinct, Lead Executor (task agent).
+Mission / authorized action / explicit exclusions: IL-SOVEREIGN-DEFECT-ERADICATION-01. Authorized by bridge /010 and checkpoint 14: a read-only application access matrix, a redaction of private repository names in the current ledger text, and preparation of the document corrections. Explicitly excluded and NOT performed: any permission change, any integration disabled or revoked, any git history rewrite or deletion, any source or test change, any CI run, merge, deploy or auto-deploy change, database read or write, credential handling, paid service, measurement, or StockMind access including its Muse session.
+Continuity parent SHA / source base SHA / candidate HEAD / tree: continuity parent b7ba1beb381eaf8e2644e40fd4066d7f802a89bd (the bridge commit below); predecessor HANDOVER.md blob 37cc75b42c, 145816 bytes. Source base 43485f362bcc5750491536a2e9cc28737f449fb9; accepted candidate b0ea4ab2822bb77b0c106963198517e2053641d0, tree 1b679cd996596a31ef5db24fe2a7a2a8864c329c; repair head 46bf6b88d9f9c58e1605849fe38ab2ca8a036577, tree 1a8d8c9ca729755af3ff3a4bbf04d395fe4551e8. All unchanged.
+Action performed and exact changed paths: published the installed application access matrix as IL-SOV-DEL-006 in the private evidence repository; published bridge entry /011 recording the closed retrieval gate, the redaction, the matrix and the held corrections. That commit is b7ba1beb381eaf8e2644e40fd4066d7f802a89bd, parent dba7937c42c9d853a4374c826ee353135493f459, one changed path, +21/-2, blob 38aefd68170fdd4eeb2d6000152e4c45197b557a, 47453 bytes, byte-identical to the intended file. Appended this checkpoint. Changed path here: HANDOVER.md only.
+Observed outcome and evidence level: retrieval gate CLOSED on the Director's own observation through his connector, which supersedes the executor's earlier unverified claim. The access matrix is a read-only assessment, not an audit-log record.
+Redaction: entries /008 and /009 in the current bridge text now carry counts and the opaque identifier IL-PRIV-01 instead of private repository names. The names remain in the earlier commits and in the diff of this commit, so the historical disclosure is NOT removed and is not claimed to be. The mapping from IL-PRIV-01 to the real repository is held in the private delivery index.
+Access matrix findings: every checked repository carries the same eight applications, and a private repository created minutes before the check carried all of them, which is the evidence that the installations are scoped to all repositories rather than a selected list. Two applications have demonstrated need for this mission (the Technical Director's connector and the independent reviewer), two match what they deploy (Render for IronLink, Vercel for the portfolio), and six have no demonstrated need here and need the owner's individual decision because their use elsewhere is unknown. No change was made; the proposal is one application at a time with its dependent workflow verified immediately after.
+Document disposition applied: IL-SOV-DEL-001 needs four precision corrections and IL-SOV-DEL-005 needs environment, authorization and positive-check alignment plus independent review. Both are prepared and HELD rather than published, because /010 directs that corrections enter the confidential channel only after its access-control hold is resolved, and that hold is the least-privilege decision now awaiting approval. IL-SOV-DEL-004 is untouched, as directed, pending the Director's engineering review.
+Tests and independent Muse verdict (or NOT RUN / pending): no tests executed and no CI requested. Muse's review of the corrected IL-SOV-DEL-005 is required by /010 and is pending, to be requested once the corrections can be published.
+Runtime/deployment/database/config changes (or NONE): NONE. No permission, integration, repository setting or visibility change anywhere. Auto-deploy remains ON and untouched. Live deployment remains 43485f362bcc5750491536a2e9cc28737f449fb9 / dep-dbv6ehe7bikc73fneic0. PR #5 open, draft, unmerged at the frozen head and base.
+Feature/option preservation and compatibility: no source change, therefore no feature, option, endpoint or wire-contract change.
+Open risks / exact blocker / owner decision required: the access matrix awaits approval or amendment, and no permission change precedes it. Publication of the corrected documents awaits resolution of that hold. Release gates unchanged: A1 OPEN; final A2 blocked by A1; A3, A4, A5, A7, A8 not granted; A6 conditional. IL-DE-009 remains with the Director for engineering review.
+Next smallest authorized step / assigned role: Director review of IL-SOV-DEL-006; on approval, one application's scope changed at a time with its dependent workflow verified immediately afterwards.
+No-spend / unrelated-project protection: zero additional expenditure; no paid plan, no CI minutes, no new service; StockMind and all other projects untouched, including its Muse session.
 Continuity publication status: pending at the time of writing; the resulting commit, parent, changed paths and persisted content are verified by read-back and reported externally. This entry does not self-certify publication.
 ```
 
