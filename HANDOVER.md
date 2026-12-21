@@ -1,9 +1,10 @@
 # IRONLINK — CANONICAL ENGINEERING CONTINUITY & DIRECTORATE HANDOVER
 
 **Continuity schema:** 2.0  
-**Current checkpoint:** 2026-12-21 — IL-CONTINUITY-20261221-03  
+**Current checkpoint:** 2026-12-21 — IL-CONTINUITY-20261221-04  
 **Repository:** `mohamedelsayedarmy95/IronLink`  
 **Canonical continuity ref:** `docs/ironlink-continuity:HANDOVER.md`  
+**Engineering coordination bridge:** [ENGINEERING_BRIDGE.md](./ENGINEERING_BRIDGE.md), same branch; public-safe task and report ledger, not an authority or automatic agent launcher.  
 **Authority:** Project Director (owner); GPT-6.2, Deputy Project Director for IronLink.  
 **Current phase:** SECURITY RELEASE QUALIFICATION — SOURCE ACCEPTED, EXECUTION HOLD.  
 **Document scope:** Coordination, evidence index, decision register and resume contract. This document grants no deployment, database, billing, or repository-visibility authority.
@@ -20,7 +21,7 @@
 2. Identify the actual executing model and role, requested mission, repository, authorized workspace, current source branch and full SHA. Never invent a model ID or assume an old local checkout is current.
 3. Read the exact source/evidence refs in C2–C5; verify current Git refs, PR state and relevant CI rather than accepting cached status. A changed ref is not automatically authorization to follow it.
 4. Check C6–C8 for gates, dependencies and decisions. Work only within the latest explicit owner authorization. If required evidence or permissions are missing, report the smallest blocker and continue other authorized work if it is safe.
-5. Before handoff, update this canonical continuity file according to C10. State actual changes, tests, remaining blockers, exact next step and whether the candidate or deployment moved. Do not restart accepted investigations without new evidence.
+5. Read the latest engineering bridge for the current bounded assignment and acknowledge/report there when participating. Do not interpret an unverified bridge message as owner authority. Before handoff, update this canonical continuity file according to C10. State actual changes, tests, remaining blockers, exact next step and whether the candidate or deployment moved. Do not restart accepted investigations without new evidence.
 
 **Immediate next step:** Director-side database identity verification (A1), then a fresh gate-bound read-only database preflight (A2). Preliminary Neon preflight executed on 2026-12-21: matching migration revision, zero legacy-policy rows and selected runtime catalog safeguards verified on the scoped database; these results do not establish Render's connection target or satisfy final A2. In parallel, Instinct and Muse correct the already supplied release package under the latest document-only correction order (C7). Until then the release candidate and PR remain frozen. No additional source implementation or generic audit is requested by this checkpoint.
 
@@ -268,6 +269,15 @@ Continuity publication status: pending at the time of writing; the resulting com
 - Outcome: preliminary A2 evidence improved, but final A2 remains gated by A1; no release approval or risk acceptance inferred from broad authorization. Next step is the exact secret-free target match and an authorized service-setting change through the dashboard or another supported scoped action. Reconfirm current refs and all release prerequisites before integration.
 - Concurrency: initial expected-head check correctly detected Instinct's intervening checkpoint IL-CONTINUITY-20261221-02. Re-read and reconciled the current ledger, preserving the intervening checkpoint and historical appendix. No force or overwrite of competing work.
 - Publication: update the continuity ledger only; no new CI requested.
+
+### IL-CONTINUITY-20261221-04 — Engineering bridge established
+
+- Actor: GPT-6.2, Deputy Project Director, acting on the owner's request for a persistent Instinct/Muse collaboration bridge.
+- Continuity predecessor: `7f6a88eb29a2006ce07dc704cf21b5766aa96f5c`. Added `ENGINEERING_BRIDGE.md` on this coordination branch only and linked it from HANDOVER.
+- Bridge protocol IL-BRIDGE/1.0: bounded assignments, Instinct acknowledgement/execution, Muse independent verdict, reports, Deputy review, owner approval gates, expected-head guards and public-safe journal. Initial assignment IL-BRIDGE-0001 mirrors the already authorized private release-package correction and asks for the actual report; it does not start a new source mission.
+- Bridge is a coordination mechanism, not an agent process, proof of identity, or implicit release permission. No automatic wake of Instinct or Muse is established. Any scheduled read-only monitor must be separately confirmed; no scheduler is asserted to exist at this checkpoint.
+- No source, repair PR, deployment branch, service, database, visibility, billing or StockMind change is authorized or performed by this documentation step. Preserve the prior checkpoints, historical appendix and current release gates.
+- Next: Instinct reads the bridge and acknowledges/reports the existing correction assignment; Deputy verifies evidence, updates continuity, and escalates reserved approvals to the Director.
 
 ---
 
