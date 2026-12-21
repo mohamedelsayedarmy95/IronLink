@@ -1,7 +1,7 @@
 # IRONLINK — CANONICAL ENGINEERING CONTINUITY & DIRECTORATE HANDOVER
 
 **Continuity schema:** 2.0  
-**Current checkpoint:** 2026-12-21 — IL-CONTINUITY-20261221-04  
+**Current checkpoint:** 2026-12-21 — IL-CONTINUITY-20261221-05  
 **Repository:** `mohamedelsayedarmy95/IronLink`  
 **Canonical continuity ref:** `docs/ironlink-continuity:HANDOVER.md`  
 **Engineering coordination bridge:** [ENGINEERING_BRIDGE.md](./ENGINEERING_BRIDGE.md), same branch; public-safe task and report ledger, not an authority or automatic agent launcher.  
@@ -278,6 +278,15 @@ Continuity publication status: pending at the time of writing; the resulting com
 - Bridge is a coordination mechanism, not an agent process, proof of identity, or implicit release permission. No automatic wake of Instinct or Muse is established. Any scheduled read-only monitor must be separately confirmed; no scheduler is asserted to exist at this checkpoint.
 - No source, repair PR, deployment branch, service, database, visibility, billing or StockMind change is authorized or performed by this documentation step. Preserve the prior checkpoints, historical appendix and current release gates.
 - Next: Instinct reads the bridge and acknowledges/reports the existing correction assignment; Deputy verifies evidence, updates continuity, and escalates reserved approvals to the Director.
+
+### IL-CONTINUITY-20261221-05 — Scheduled bridge review activated
+
+- Actor: GPT-6.2, Deputy Project Director, under the owner's bridge follow-up request.
+- Continuity predecessor: `f680fab38a62cfa8fc15ef07b8fcae71650d376f`.
+- A ChatGPT task was successfully created and confirmed active for hourly conditional, read-only bridge review. It checks the bridge and HANDOVER, verifies available existing evidence for meaningful new reports, and notifies the Director only on substantive updates. It does not start Instinct/Muse, write GitHub, authorize operations, or trigger CI. No scheduled run has been observed yet; connector access at runtime and delivery remain to be verified.
+- Initial bridge assignment IL-BRIDGE-0001 remains REQUESTED, not acknowledged. The executor needs to read the bridge and acknowledge/report. No release gate is closed by this setup.
+- No product source, frozen PR, deployment, database, visibility, billing, or unrelated project mutation. No new external infrastructure, GitHub Actions or paid integration was configured. The task is managed separately within ChatGPT.
+- The bridge and continuity remain separate from executable-source authority. The Deputy in an active session reviews, issues any subsequent authorized assignments, and records the result with the usual expected-head guard.
 
 ---
 
