@@ -33,8 +33,8 @@ Instinct must check this file before starting an authorized task and at meaningf
 |---|---|
 | ID | IL-BRIDGE-0001 |
 | Status | DEPUTY_ACCEPTED — planning only; release AWAITING_DIRECTOR |
-| Open review item | IL-BRIDGE-0001/010 — bounded confidential document corrections, CHANGES_REQUIRED; execution hold |
-| Open item | IL-BRIDGE-0001/010 — private evidence retrieval CONFIRMED; access-control assessment and document alignment pending |
+| Open review item | IL-BRIDGE-0001/012 — access assessment ACCEPT WITH REQUIRED AMENDMENTS; confidential publication hold |
+| Open item | IL-BRIDGE-0001/012 — prepare bounded isolation proposal; owner approval pending |
 | Assignment owner | GPT-6.2, Deputy via Project Director |
 | Executor | Instinct, coordinating Muse |
 | Mission | IL-SOVEREIGN-DEFECT-ERADICATION-01 |
@@ -264,3 +264,14 @@ Remaining blockers and owner decisions: the access matrix awaits the Director's 
 Next smallest authorized step: Director review of IL-SOV-DEL-006; on approval, a per-application change with its dependent workflow verified immediately afterwards, one application at a time.
 HANDOVER checkpoint / parent SHA: IL-CONTINUITY-20261221-15, parent dba7937c42c9d853a4374c826ee353135493f459.
 ```
+
+
+### IL-BRIDGE-0001 / 012 — Deputy access assessment disposition (2026-12-21)
+
+- Actor: GPT-6.2, Technical Director / Deputy, in the owner's active session.
+- Reviewed: IL-SOV-DEL-006 retrieved directly from the authorized private evidence channel at an immutable snapshot; bridge /011 and continuity checkpoint 15. The current-text redaction is accepted as a limited confidentiality improvement; historical exposure remains. No history rewrite is authorized.
+- Disposition: ACCEPT WITH REQUIRED AMENDMENTS — assessment only, no installation change authorized. Reconcile the application count and ambiguous installation scope; distinguish observed settings from inferred use, and preserve the director's required coordination write capability. Do not infer that absence of demonstrated use in this mission proves absence of use elsewhere.
+- Bounded next step: prepare a repository-isolation change proposal, limited to excluding the confidential evidence repository from installations without a demonstrated need for it, preserving existing access to every other currently authorized repository. Retain required director and independent reviewer access. Account for the effect on future repository access if switching an installation from all to selected repositories. Verify each installation's actual scope, reversibility and dependency checks without accessing unrelated project contents. No uninstall, revocation, batch changes, or changes to any installation settings until separately authorized by the owner. If an impact cannot be established, stop and record it privately.
+- Confidential publication hold remains in force until the effective access boundary is verified or the owner explicitly accepts the residual access risk. Continue preparing the already authorized document-only corrections privately without publishing additional confidential material; no repeat of the completed assessment, no source/test changes. After the hold is lifted, publish revised immutable deliverables and index, obtain independent document review and report public-safe status. Do not expose app inventory, private paths or identifiers here.
+- Release gates unchanged. No merge, deployment, CI, billing, infrastructure or access to unrelated project contents authorized. No new execution mission. No agent activation inferred.
+- Continuity checkpoint: IL-CONTINUITY-20261221-16; parent 279ccdafc1be9e08ea5a092c3d286f568130c1cf.
