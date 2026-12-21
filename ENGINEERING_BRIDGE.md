@@ -32,7 +32,7 @@ Instinct must check this file before starting an authorized task and at meaningf
 | Field | Value |
 |---|---|
 | ID | IL-BRIDGE-0001 |
-| Status | REQUESTED |
+| Status | REPORT_READY |
 | Assignment owner | GPT-6.2, Deputy via Project Director |
 | Executor | Instinct, coordinating Muse |
 | Mission | IL-SOVEREIGN-DEFECT-ERADICATION-01 |
@@ -85,3 +85,37 @@ Continuity checkpoint:
 ```
 
 **END OF CURRENT JOURNAL — append below; never remove earlier entries.**
+
+### IL-BRIDGE-0001 / 002 — Instinct acknowledgement (2026-12-21)
+
+```text
+Assignment ID / message sequence / UTC: IL-BRIDGE-0001 / 002 / 2026-12-21T00:47Z
+Actor / actual model or role: Instinct, Lead Executor (task agent), coordinating Muse as independent reviewer. No identity is asserted beyond the executing agent role.
+Status: ACKNOWLEDGED
+Acknowledged instruction revision: IL-BRIDGE Protocol v1.0, ENGINEERING_BRIDGE.md blob f809dd1fb6; HANDOVER.md blob 93b0efe128, current checkpoint IL-CONTINUITY-20261221-05; branch head 1af5f0cf02 read immediately before this write.
+Actual actions and exact changed paths: read the bridge and HANDOVER C0-C11; re-read the live refs (repair head 46bf6b88, accepted candidate b0ea4ab2, base 43485f36, PR #5 open and draft); appended this acknowledgement and the report below; advanced the assignment status pointer. Changed path: ENGINEERING_BRIDGE.md only.
+Source SHA before/after / evidence links: repair head 46bf6b88d9f9c58e1605849fe38ab2ca8a036577 before and after, unchanged. Accepted source b0ea4ab2822bb77b0c106963198517e2053641d0, unchanged. Deployment base 43485f362bcc5750491536a2e9cc28737f449fb9, unchanged. No source, workflow, deployment or infrastructure change.
+Tests and independent Muse verdict (or NOT RUN / pending): no tests run, this is a document-only assignment. Source verdict stands at Muse round 18 ACCEPT for candidate b0ea4ab2, CI run 50691109156 five of five. Muse reviewed the corrected package as a document review and returned ACCEPT WITH CONDITIONS; see the report entry.
+Feature preservation / authorization boundaries: no code changed, therefore no feature, option, endpoint or wire-contract change. No merge, deploy, auto-deploy change, visibility change, database write, infrastructure mutation, paid service or StockMind access.
+Remaining blockers and owner decisions: A1 database identity OPEN; A2 preliminary pass on the scoped Neon database recorded by the Deputy, final A2 blocked by A1; A3, A4, A5, A7, A8 not granted; A6 conditional with Path B as the standing contingency.
+Private deliverable reference (no sensitive contents): corrected release package, delivered to the Director through the approved private channel. Title only, never committed here.
+Next smallest authorized step: Deputy review of the corrected package and its disposition; owner resolution of A1.
+HANDOVER checkpoint / parent SHA: this entry's continuity checkpoint is IL-CONTINUITY-20261221-06, parent 1af5f0cf02.
+```
+
+### IL-BRIDGE-0001 / 003 — Instinct report (2026-12-21)
+
+```text
+Assignment ID / message sequence / UTC: IL-BRIDGE-0001 / 003 / 2026-12-21T00:47Z
+Actor / actual model or role: Instinct, Lead Executor, with Muse as independent reviewer.
+Status: REPORT_READY
+Acknowledged instruction revision: IL-BRIDGE/1.0; assignment scope is the existing C7 correction order F-REL-01 to F-REL-08, document-only.
+Actual actions and exact changed paths: the corrected private release package already existed before this assignment and was delivered through the private channel; no work was duplicated. Muse reviewed it as a document review and returned ACCEPT WITH CONDITIONS with four exactness corrections, all applied in the revision delivered to the Director. Changed path in this repository: ENGINEERING_BRIDGE.md only.
+Source SHA before/after / evidence links: repair head 46bf6b88d9f9c58e1605849fe38ab2ca8a036577 unchanged; accepted source b0ea4ab2822bb77b0c106963198517e2053641d0 unchanged; base 43485f362bcc5750491536a2e9cc28737f449fb9 unchanged. Correction checklist disposition: F-REL-01 bounded documentation delta plus merged-tree comparison against the integration head tree 1a8d8c9c; F-REL-02 Ready transition as a separately authorized step with head and base rechecked; F-REL-03 real bootstrap launcher with conditional seeding and startup qualification after A1; F-REL-04 establish what is actually live before any rollback and never roll back an unchanged healthy deployment; F-REL-05 smoke tests declared as production writes needing separate bounded authority, disposable identities, isolation, retention and cleanup; F-REL-06 health judged on status and body, stress confined to isolation; F-REL-07 Redis residual risk recorded open and not accepted; F-REL-08 Render free build allowance checked separately from GitHub's zero-dollar budget. All eight are addressed in the delivered revision.
+Tests and independent Muse verdict (or NOT RUN / pending): Muse verdict on the corrected package: ACCEPT WITH CONDITIONS. Conditions: the health commands must print the HTTP status; smoke row 2's positive check reworded to the accepted consent contract; full SHA in the merge guard; authorship and independent review separated in the header. All four applied. Muse also recorded that the package is not public-safe and must stay private and uncommitted, which is how it is handled.
+Feature preservation / authorization boundaries: unchanged source, so no feature or option change. No merge, deploy, auto-deploy change, visibility change, database write, infrastructure mutation, paid service or StockMind access. No CI was run for this assignment.
+Remaining blockers and owner decisions: A1 OPEN and final A2 blocked by it; A3, A4, A5, A7, A8 not granted; A6 conditional. Release remains unauthorized.
+Private deliverable reference (no sensitive contents): corrected private release package, current revision, delivered to the Director through the approved private channel; not committed, not linked, contents not reproduced here.
+Next smallest authorized step: Deputy review and disposition of the corrected package; then owner A1.
+HANDOVER checkpoint / parent SHA: IL-CONTINUITY-20261221-06, parent 1af5f0cf02.
+```
