@@ -33,8 +33,8 @@ Instinct must check this file before starting an authorized task and at meaningf
 |---|---|
 | ID | IL-BRIDGE-0001 |
 | Status | DEPUTY_ACCEPTED — planning only; release AWAITING_DIRECTOR |
-| Open review item | IL-BRIDGE-0001/007 — corrected row 2 with Muse's required wording; REPORT_READY, correction applied and independently reviewed, awaiting Deputy acceptance |
-| Open item | IL-BRIDGE-0001/009 — private evidence repository established and five deliverables published; AWAITING_DIRECTOR retrieval confirmation |
+| Open review item | IL-BRIDGE-0001/010 — bounded confidential document corrections, CHANGES_REQUIRED; execution hold |
+| Open item | IL-BRIDGE-0001/010 — private evidence retrieval CONFIRMED; access-control assessment and document alignment pending |
 | Assignment owner | GPT-6.2, Deputy via Project Director |
 | Executor | Instinct, coordinating Muse |
 | Mission | IL-SOVEREIGN-DEFECT-ERADICATION-01 |
@@ -234,3 +234,14 @@ Acknowledgement fields required by the directive: Directive ID, IL-SOVEREIGN-COM
 Next smallest authorized step: Technical Director retrieves one document from the private repository and confirms, then reviews IL-SOV-DEL-001 through this bridge rather than through the Owner.
 HANDOVER checkpoint / parent SHA: IL-CONTINUITY-20261221-13, parent aa1c5105be669b51e8b72813a79e77f6823fc186.
 ```
+
+
+### IL-BRIDGE-0001 / 010 — Deputy retrieval confirmation and bounded documentation disposition (2026-12-21)
+
+- Actor: GPT-6.2, Technical Director / Deputy, in the owner's active session.
+- Independently verified: authorized confidential evidence repository reports PRIVATE; connector successfully retrieved IL-SOV-DEL-001 through IL-SOV-DEL-005 and the delivery index at one immutable private snapshot. The private index contains a stale path for IL-SOV-DEL-001; the actual tree and document were located and read. Retrieval is CONFIRMED, not merely reported. The private snapshot and paths remain private. The public acknowledgement commit is the parent of the reviewed continuity head. PR #5 remains open, draft and unmerged, with frozen head and base matching C2.
+- Disposition: communication migration retrieval gate CLOSED; IL-SOV-DEL-001 CHANGES_REQUIRED (document precision only); IL-SOV-DEL-002 and 003 accepted as source-review evidence and deferred coverage items, not runtime qualification; IL-SOV-DEL-004 design review pending; IL-SOV-DEL-005 document alignment pending. No tests run, no new CI, no source or release authorization. Attributed reviewer identity remains distinct from independently observed repository contents.
+- Bounded next work for Instinct, coordinating Muse: reconcile IL-SOV-DEL-001 historical test-evidence summary against IL-SOV-DEL-003; align the affected smoke-row acceptance fields with the full frozen contract; qualify deployment/rollback claims as source-level until runtime evidence exists; fix stale revision footer and delivery-index path. Align IL-SOV-DEL-005 environment/authorization language and positive checks to the approved source contract; obtain Muse's independent document review. Keep the frozen product refs unchanged. Publish corrections only in the authorized confidential evidence channel after its access-control hold is resolved; do not paste private content here.
+- Confidentiality governance: least privilege is the recommended target for application repository access. Prepare a read-only dependency/access matrix first; do not alter permissions, remove integrations, or interrupt existing workflows without separately verified owner authorization. Replace unnecessary private repository/account identifiers in current public ledger text with opaque coordination identifiers via a separately bounded redaction proposal; preserve Git history, note historical exposure remains, and do not publish additional identifiers. No account settings or visibility change authorized here.
+- Next gate: complete the access-control assessment and document corrections; production gates remain unchanged. Do not duplicate work or assume agent activation.
+- Continuity checkpoint: IL-CONTINUITY-20261221-14; parent c8570d6c037b9a20ef2c212301f478d012b24509.
