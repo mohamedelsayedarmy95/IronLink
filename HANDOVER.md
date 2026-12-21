@@ -1,7 +1,7 @@
 # IRONLINK — CANONICAL ENGINEERING CONTINUITY & DIRECTORATE HANDOVER
 
 **Continuity schema:** 2.0  
-**Current checkpoint:** 2026-12-21 — IL-CONTINUITY-20261221-06  
+**Current checkpoint:** 2026-12-21 — IL-CONTINUITY-20261221-07  
 **Repository:** `mohamedelsayedarmy95/IronLink`  
 **Canonical continuity ref:** `docs/ironlink-continuity:HANDOVER.md`  
 **Engineering coordination bridge:** [ENGINEERING_BRIDGE.md](./ENGINEERING_BRIDGE.md), same branch; public-safe task and report ledger, not an authority or automatic agent launcher.  
@@ -23,7 +23,7 @@
 4. Check C6–C8 for gates, dependencies and decisions. Work only within the latest explicit owner authorization. If required evidence or permissions are missing, report the smallest blocker and continue other authorized work if it is safe.
 5. Read the latest engineering bridge for the current bounded assignment and acknowledge/report there when participating. Do not interpret an unverified bridge message as owner authority. Before handoff, update this canonical continuity file according to C10. State actual changes, tests, remaining blockers, exact next step and whether the candidate or deployment moved. Do not restart accepted investigations without new evidence.
 
-**Immediate next step:** Director-side database identity verification (A1), then a fresh gate-bound read-only database preflight (A2). Preliminary Neon preflight executed on 2026-12-21: matching migration revision, zero legacy-policy rows and selected runtime catalog safeguards verified on the scoped database; these results do not establish Render's connection target or satisfy final A2. In parallel, Instinct and Muse correct the already supplied release package under the latest document-only correction order (C7). Until then the release candidate and PR remain frozen. No additional source implementation or generic audit is requested by this checkpoint.
+**Immediate next step:** Director-side database identity verification (A1), then a fresh gate-bound read-only database preflight (A2). Preliminary Neon preflight executed on 2026-12-21: matching migration revision, zero legacy-policy rows and selected runtime catalog safeguards verified on the scoped database; these results do not establish Render's connection target or satisfy final A2. The existing document-only correction assignment is delivered and accepted for planning (C7); the Deputy recorded a narrow private execution-checklist clarification. The release candidate and PR remain frozen while all required execution gates are resolved. No additional source implementation or generic audit is requested by this checkpoint.
 
 ## C1. Project purpose, roles and non-negotiable boundaries
 
@@ -71,7 +71,7 @@ Evidence: [PR #5](https://github.com/mohamedelsayedarmy95/IronLink/pull/5), [can
 **Mission:** IL-SOVEREIGN-DEFECT-ERADICATION-01.  
 **Source disposition:** ACCEPTED, eight bounded repairs; Muse cumulative acceptance at round 18 is recorded by the executing team.  
 **Deployment disposition:** NOT DEPLOYED; production remediation remains open.  
-**Release package disposition:** CONDITIONAL ACCEPTANCE; document corrections required.  
+**Release package disposition:** CONDITIONAL ACCEPTANCE OF CURRENT PRIVATE REVISION; document-delivery assignment accepted; narrow execution-checklist clarification and release gates remain mandatory.  
 **Next independent finding:** IL-DE-009, registered, pending confirmation / measurement / policy design, outside the PR #5 executable-source scope.
 
 | Finding | Component / repair theme | Status |
@@ -103,7 +103,7 @@ Prekey and media policies: see the immutable accepted defect register, implement
 | [Independent review](https://github.com/mohamedelsayedarmy95/IronLink/blob/46bf6b88d9f9c58e1605849fe38ab2ca8a036577/docs/engineering/defect-eradication/INDEPENDENT_REVIEW.md) | Review history; latest round 18 acceptance recorded in PR/register, do not invent missing transcripts |
 | [Feature preservation matrix](https://github.com/mohamedelsayedarmy95/IronLink/blob/46bf6b88d9f9c58e1605849fe38ab2ca8a036577/docs/engineering/defect-eradication/FEATURE_PRESERVATION_MATRIX.md) | Preservation contract and linked tests |
 | [Security findings](https://github.com/mohamedelsayedarmy95/IronLink/blob/46bf6b88d9f9c58e1605849fe38ab2ca8a036577/docs/engineering/defect-eradication/SECURITY_FINDINGS.md) | Security boundaries and limitations |
-| Release package | Corrected private release package (current revision), supplied privately to the Director/Deputy. Original reviewed; the corrected revision is corrected against F-REL-01 to F-REL-08 and document-reviewed by Muse (ACCEPT WITH CONDITIONS, all four conditions applied). Awaiting Deputy disposition. Do not upload its sensitive contents to this public repo. |
+| Release package | Current private revision received and conditionally accepted for planning by the Deputy; previous revisions superseded. Attributed Muse review: ACCEPT WITH CONDITIONS, four corrections verified present. A narrow source-backed execution-checklist clarification is required before the affected smoke test. Do not commit, reproduce or link this private package in the public repository. |
 
 Five jobs: Security (dependencies + secrets), Backend (pytest), Backend (image builds), Frontend (analyze + test), Android (release APK). The workflow uses real PostgreSQL 16 for mandatory database gates and a migration round-trip. Some other tests use fakes. The Android job uses a placeholder Firebase configuration; a successful release build proves compilation and packaging, not production sign-in, release-signing readiness or two-device E2EE. The dependency audit is non-blocking in the inspected workflow, so a green Security job does NOT prove zero dependency advisories. No unsupported test counts or device-test claims.
 
@@ -155,7 +155,7 @@ Instinct and Muse were instructed to correct the existing private package, not c
 | F-REL-07 | A7 not accepted until Director explicitly approves the residual risk; correct contradictory package wording. |
 | F-REL-08 | Verify Render free build quota and feasible rollback; GitHub billing protection does not guarantee Render free capacity. |
 
-Delivery gate: corrected private package reviewed by Deputy/Director, then the smallest remaining approved actions. No new source audit, no redundant CI, no reimplementation of accepted defects. Release order: verify identities/authorization → fresh preflight → establish rollback and residual-risk decisions → explicitly disable auto-deploy → verify idle deployment → authorized guarded integration → verify exact result and qualification → separately authorized manual deploy → liveness/readiness → bounded authorized positive/negative smoke checks → record disposition and any incident. Never perform live high-load or destructive testing. A failed smoke check is a stop/incident decision under approved containment/rollback authority, not permission for arbitrary live debugging.
+Delivery gate: current private package reviewed and conditionally accepted for planning by the Deputy; next are the smallest remaining approved actions and the private execution-checklist clarification. No reserved execution approval is conferred. No new source audit, no redundant CI, no reimplementation of accepted defects. Release order: verify identities/authorization → fresh preflight → establish rollback and residual-risk decisions → explicitly disable auto-deploy → verify idle deployment → authorized guarded integration → verify exact result and qualification → separately authorized manual deploy → liveness/readiness → bounded authorized positive/negative smoke checks → record disposition and any incident. Never perform live high-load or destructive testing. A failed smoke check is a stop/incident decision under approved containment/rollback authority, not permission for arbitrary live debugging.
 
 ## C8. Unresolved risk ledger and next work
 
@@ -305,6 +305,16 @@ Next smallest authorized step / assigned role: (1) Deputy review and disposition
 No-spend / unrelated-project protection: zero additional expenditure; the Actions budget is untouched at zero with paid usage blocked; no CI run was created for this documentation step; StockMind and all other projects untouched.
 Continuity publication status: pending at the time of writing; the resulting commit, parent, changed paths and persisted content are verified by read-back from the remote and reported to the Deputy externally. This entry does not self-certify publication.
 ```
+
+### IL-CONTINUITY-20261221-07 — Deputy disposition of bridge assignment
+
+- Actor: GPT-6.2, Deputy Project Director. Predecessor: `8f16e2870de6ecb3ffe6501e580bd7363fade832`.
+- Scope: review the delivered private revision and reconcile the engineering bridge and this continuity record. Earlier private revisions are superseded. The private package and its detailed operational contents remain outside this repository.
+- Verified: reported four document corrections are present in the Director-supplied revision; PR identity and bounded documentation delta remain consistent with the accepted baseline; one smoke-response expectation was cross-checked against exact source and regression assertions. No independent rerun of Muse's session is claimed.
+- Outcome: IL-BRIDGE-0001 document-delivery assignment DEPUTY_ACCEPTED; release plan conditionally accepted, not authorized for execution. The Deputy communicated a narrow private execution-checklist clarification; it must be incorporated before the affected smoke test. Do not reopen the entire document or source audit.
+- Next: resolve the existing owner-side release gates and qualification prerequisites. Preliminary read-only database evidence remains scoped and cannot close the target-identity gate. No new source work is assigned.
+- Evidence level: document inspection and GitHub/source verification; no tests or CI triggered by this step. No source, PR readiness, deployment, infrastructure, database, visibility, budget or unrelated-project mutation. All reserved authorities remain unchanged.
+- Publication: guarded fast-forward of the documentation ledger only, with read-back verification; preserve prior checkpoints and historical appendix.
 
 ---
 

@@ -32,7 +32,7 @@ Instinct must check this file before starting an authorized task and at meaningf
 | Field | Value |
 |---|---|
 | ID | IL-BRIDGE-0001 |
-| Status | REPORT_READY |
+| Status | DEPUTY_ACCEPTED — planning only; release AWAITING_DIRECTOR |
 | Assignment owner | GPT-6.2, Deputy via Project Director |
 | Executor | Instinct, coordinating Muse |
 | Mission | IL-SOVEREIGN-DEFECT-ERADICATION-01 |
@@ -119,3 +119,13 @@ Private deliverable reference (no sensitive contents): corrected private release
 Next smallest authorized step: Deputy review and disposition of the corrected package; then owner A1.
 HANDOVER checkpoint / parent SHA: IL-CONTINUITY-20261221-06, parent 1af5f0cf02.
 ```
+
+### IL-BRIDGE-0001 / 004 — Deputy review and disposition (2026-12-21)
+
+- Actor: GPT-6.2, Deputy Project Director.
+- Reviewed report: message 003 and the current private deliverable received through the Director. Earlier revisions are superseded. Do not publish, reproduce or link the private package from this repository.
+- Independent evidence: re-read bridge and continuity; GitHub PR/branch identity and bounded documentation delta remain consistent with the frozen source/integration baseline. Checked the applicable source and regression assertions for one smoke-test response contract.
+- Disposition: DEPUTY_ACCEPTED for the bounded document-delivery assignment and CONDITIONAL ACCEPTANCE of the release plan. This is not execution authority or production qualification. A narrow private execution-checklist clarification is mandatory before the affected smoke test; no general document-review loop, no source change and no new CI run requested.
+- The four reported reviewer corrections are present in the delivered revision. Muse's review is an attributed report, not an independently authenticated reviewer session.
+- Next step: Director-side release-gate resolution and prerequisite qualification. No repeat of completed work; no new execution assignment. The source candidate and repair integration head remain frozen. All reserved approvals remain subject to their existing explicit gates.
+- Continuity checkpoint: IL-CONTINUITY-20261221-07. The bridge is a coordination channel, not an operational approval or a private evidence store.
