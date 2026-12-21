@@ -1,7 +1,7 @@
 # IRONLINK — CANONICAL ENGINEERING CONTINUITY & DIRECTORATE HANDOVER
 
 **Continuity schema:** 2.0  
-**Current checkpoint:** 2026-12-21 — IL-CONTINUITY-20261221-01  
+**Current checkpoint:** 2026-12-21 — IL-CONTINUITY-20261221-02  
 **Repository:** `mohamedelsayedarmy95/IronLink`  
 **Canonical continuity ref:** `docs/ironlink-continuity:HANDOVER.md`  
 **Authority:** Project Director (owner); GPT-6.2, Deputy Project Director for IronLink.  
@@ -236,6 +236,24 @@ The next model can identify the exact current mission, safe source baseline, act
 - Evidence: C2–C5. The prior private package is not duplicated here. No new tests or CI are needed solely for this documentation update.
 - Next: Director/Deputy resolve A1/A2 with authorized read-only evidence; Instinct/Muse return the corrected private package; preserve repair head and wait for explicit subsequent release approvals.
 - Publication: this record is prepared for a dedicated, documentation-only continuity branch; verify resulting commit and one-path diff before declaring publication successful.
+
+### IL-CONTINUITY-20261221-02 — Executing team: private release package delivered, correction order acknowledged
+
+```text
+Checkpoint ID / UTC: IL-CONTINUITY-20261221-02 / 2026-12-21T00:36Z (observed 2026-12-21 02:36 EET)
+Actor / actual model identity / role: Instinct, Lead Executor (task agent), acting for the Project Director through the Deputy's delegation. No model identity is asserted beyond the executing agent role.
+Mission / authorized action / explicit exclusions: IL-SOVEREIGN-DEFECT-ERADICATION-01, continuity update only. Explicitly excluded and NOT performed: merge, deploy, auto-deploy change, repository visibility change, database access or write, secret read, infrastructure mutation, billing change, paid service, StockMind access, and any source change to the frozen candidate.
+Continuity parent SHA / source base SHA / candidate HEAD / tree: continuity parent 4bcace456a (docs/ironlink-continuity); source base 43485f362bcc5750491536a2e9cc28737f449fb9; accepted executable candidate b0ea4ab2822bb77b0c106963198517e2053641d0, tree 1b679cd996596a31ef5db24fe2a7a2a8864c329c; repair integration head 46bf6b88d9f9c58e1605849fe38ab2ca8a036577, tree 1a8d8c9ca729755af3ff3a4bbf04d395fe4551e8.
+Action performed (or attempted) and exact changed paths: appended this checkpoint and advanced the current-checkpoint pointer. Changed path: HANDOVER.md only, on docs/ironlink-continuity. No other file, branch or ref touched.
+Observed outcome and evidence level: CONTINUITY UPDATE, REPORTED until the resulting commit is read back from the remote. The resulting commit SHA is reported to the Deputy in the accompanying handoff message rather than embedded here, to avoid a self-referential hash.
+Verification commands, test counts/outcomes, CI IDs, review verdict/refs: state verified immediately before writing from the GitHub API, not from memory. Continuity branch head 4bcace456a; HANDOVER.md blob d0607de8ec4b7d5d7f710c778ae8d55ad45d4991, 92030 bytes. Candidate b0ea4ab2 with CI run 50691109156, five of five jobs successful. Integration head 46bf6b88 with CI run 50693611809 recorded in C4 as five of five. PR #5 open, draft, base staging/infra-recovery-03. Defect register blob 15d4327b91 at 46bf6b88. Muse cumulative verdict ACCEPT at round 18, after rejections at rounds 15 and 16 on IL-DE-008 and their correction. Eight defects IL-DE-001 to IL-DE-008 fixed at source with before/after regression evidence; IL-DE-009 registered as pending confirmation and policy design.
+Runtime/deployment/database/config changes (or NONE): NONE. No Render, Neon, Redis or repository-settings change. Auto-deploy remains ON and untouched. Live deployment remains 43485f362bcc5750491536a2e9cc28737f449fb9 / dep-dbv6ehe7bikc73fneic0 per C5.
+Feature/option preservation and compatibility: no source change in this step, therefore no feature, option, endpoint or wire-contract change. The frozen candidate preserves the product surface as recorded in the feature preservation matrix; the only new wire behaviour in the accepted source is a 429 with Retry-After and a fail-closed 503 on a route that previously never refused.
+Open risks / exact blocker / owner decision required: A1 database identity OPEN and A2 blocked by it; A3, A4, A5, A7, A8 not granted; A6 conditional with Path B as the standing contingency. IL-RISK-REDIS-001 OPEN: noeviction with persistence off, counters reset on restart, and no claim that the IL-DE-007 limits survive a restart. Ghostscript and ImageMagick: no direct source usage observed, deployed-image exposure unverified. Rollback availability after replacement unproven, and a source rebuild is not binary identity. Independent cryptographic review OPEN. IL-DE-009 registered with no implementation authorized. Owner decisions outstanding: A1 and A2, explicit A7 acceptance, A6 path confirmation, merge and deploy authorizations, and repository privacy as a separate task.
+Next smallest authorized step / assigned role: (1) Owner and Deputy: resolve A1, then A2, with authorized read-only evidence. (2) Instinct and Muse: correct the already delivered private release package against F-REL-01 through F-REL-08 in C7 and re-deliver it privately. Two specific corrections are already identified in the delivered package: it asserted full-tree equality between the candidate and the integration head, which is false because the trees differ by one documentation file, and it described container startup as a plain alembic upgrade, which C5 corrects to the bootstrap launcher. Neither correction touches executable source or moves any frozen ref.
+No-spend / unrelated-project protection: zero additional expenditure; the Actions budget is untouched at zero with paid usage blocked; no new CI run was created for this documentation update; StockMind and all other projects untouched.
+Continuity publication status: pending at the time of writing; the resulting commit is verified by read-back and reported to the Deputy. This entry does not self-certify publication.
+```
 
 ---
 
