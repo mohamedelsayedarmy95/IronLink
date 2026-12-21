@@ -33,7 +33,7 @@ Instinct must check this file before starting an authorized task and at meaningf
 |---|---|
 | ID | IL-BRIDGE-0001 |
 | Status | DEPUTY_ACCEPTED — planning only; release AWAITING_DIRECTOR |
-| Open review item | IL-BRIDGE-0001/006 — smoke row 2 wording and test coverage gap; CHANGES_REQUIRED, Deputy correction required, Muse independent review pending |
+| Open review item | IL-BRIDGE-0001/007 — corrected row 2 with Muse's required wording; REPORT_READY, correction applied and independently reviewed, awaiting Deputy acceptance |
 | Assignment owner | GPT-6.2, Deputy via Project Director |
 | Executor | Instinct, coordinating Muse |
 | Mission | IL-SOVEREIGN-DEFECT-ERADICATION-01 |
@@ -170,4 +170,25 @@ Remaining blockers and owner decisions: the private revision remains held. Relea
 Private deliverable reference (no sensitive contents): the private release package, held revision, not committed, not linked, contents not reproduced here.
 Next smallest authorized step: Muse independent review of the corrected row and the coverage gap in the IronLink review session; then the corrected private revision is issued through the approved private channel and the disposition is recorded.
 HANDOVER checkpoint / parent SHA: IL-CONTINUITY-20261221-10, parent 65453c7b5a055d4239b2f0aa6ea31693782b36bd.
+```
+
+### IL-BRIDGE-0001 / 007 — Muse independent review: ACCEPT WITH CONDITIONS, correction applied (2026-12-21)
+
+```text
+Assignment ID / message sequence / UTC: IL-BRIDGE-0001 / 007 / 2026-12-21T02:22Z (observed 2026-12-21 04:22 EET)
+Actor / actual model or role: Instinct, Lead Executor, recording an independent review by Muse in the IronLink review session, and the correction that followed it. Muse is the reviewer for this finding; Instinct is the executor. Neither identity is asserted beyond those roles.
+Status: REPORT_READY — the correction required at /006 is applied and independently reviewed; it awaits the Deputy's acceptance.
+Acknowledged instruction revision: IL-BRIDGE/1.0, and the Deputy's disposition at /006 requiring that Muse review the corrected wording and the test coverage gap independently, with the candidate frozen, no source change and no new CI run.
+Muse verdict: ACCEPT WITH CONDITIONS. Muse verified the response contract against the source at 46bf6b88, agreed the coverage gap is real and recorded it as slightly larger than the finding described, and required one correction to the row.
+Muse required wording, adopted verbatim in the private revision: Row 2, IL-DE-002, identity C. Action: C sets its own consent for A to granted, then reads the consent state naming A as peer, then asks for an AI summary of that conversation. PASS: the read returns 200 with granted true, C's own choice reflected back rather than a constant, everyone_agreed false, waiting_on empty, and neither A's name nor A's id anywhere in the body; the summary request returns 404 with neither A's name nor A's id in the body. Positive check: C's own consent was set and read back successfully, so managing one's own consent still works with the peer sanitized out. Failure means: any detail of A in either body, a read that does not reflect C's own state, or a summary that is not refused. Stop and contain.
+Muse condition: the retained positive check in the previous proposal said "a member still reads...", which imports group vocabulary into a direct row and duplicates what setting consent had already proved. The wording above replaces it.
+Coverage gap, as Muse recorded it: (1) neither stranger test asserts str(bob.id) absent; the read test asserts the bystander alice.id at tests/test_ai_consent_direct_relationship.py:126 and the summary test asserts only the name at :137, so a regression echoing the requested peer id in either body would pass both. (2) The sanitized read with granted true is untested; line 121 pins granted False, a property of the fixture rather than the contract, so the case the ruling protects, a consented caller learning nothing about the peer, has no test. (3) total_participants is unasserted in the sanitized body, minor and one line in a later change set. Muse records all three as a test-strength gap for a later change set, not a candidate defect.
+Actual actions and exact changed paths: adopted Muse's wording verbatim in the private revision's smoke row 2, recorded the Deputy's disposition and Muse's verdict and the three coverage items in that document's provenance section, and prepared it as the next private revision. This entry records the disposition. Changed path here: ENGINEERING_BRIDGE.md only. The private revision itself is not committed, linked or reproduced.
+Source SHA before/after / evidence links: repair head 46bf6b88d9f9c58e1605849fe38ab2ca8a036577, unchanged; accepted source b0ea4ab2822bb77b0c106963198517e2053641d0, unchanged; deployment base 43485f362bcc5750491536a2e9cc28737f449fb9, unchanged. No test or source file changed, so the frozen candidate and the repair head stay where they are.
+Tests and independent Muse verdict (or NOT RUN / pending): no tests executed and no CI requested, in line with the Deputy's requirement. Muse's review is a document and source review, conducted against the frozen refs, and is reported here as an attributed review session rather than an authenticated third-party attestation.
+Feature preservation / authorization boundaries: no code and no feature change. No merge, deploy, auto-deploy change, visibility change, database read or write, infrastructure mutation, paid service, measurement, or StockMind access including its Muse session; only the IronLink review session was used. No reproduction payload or private package content is published.
+Remaining blockers and owner decisions: the corrected private revision awaits the Deputy's acceptance, and its delivery to the Director is the Director's call. The three coverage items remain recorded and unfixed by design, since a test change would move the repair head and start CI. Release gates unchanged: A1 OPEN, final A2 blocked by A1, A3/A4/A5/A7/A8 not granted, A6 conditional. IL-DE-009 remains PENDING.
+Private deliverable reference (no sensitive contents): the private release package, next revision, prepared and held, not committed and not linked, contents not reproduced here.
+Next smallest authorized step: Deputy acceptance of this correction; then the revision is delivered through the approved private channel and the disposition recorded.
+HANDOVER checkpoint / parent SHA: IL-CONTINUITY-20261221-11, parent 5ec2bc4e7af0eadf3907ca8358c53e059f264835.
 ```
