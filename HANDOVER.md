@@ -1,7 +1,7 @@
 # IRONLINK — CANONICAL ENGINEERING CONTINUITY & DIRECTORATE HANDOVER
 
 **Continuity schema:** 2.0  
-**Current checkpoint:** 2026-12-21 — IL-CONTINUITY-20261221-12  
+**Current checkpoint:** 2026-12-21 — IL-CONTINUITY-20261221-13  
 **Repository:** `mohamedelsayedarmy95/IronLink`  
 **Canonical continuity ref:** `docs/ironlink-continuity:HANDOVER.md`  
 **Engineering coordination bridge:** [ENGINEERING_BRIDGE.md](./ENGINEERING_BRIDGE.md), same branch; public-safe task and report ledger, not an authority or automatic agent launcher.  
@@ -410,6 +410,26 @@ Open risks / exact blocker / owner decision required: owner confirmation that th
 Next smallest authorized step / assigned role: owner confirmation on the owner's own channel; then a read-only feasibility check of reviewer access before anything is created or published. No implementation, CI, deployment, database or infrastructure action is authorized.
 No-spend / unrelated-project protection: zero additional expenditure; no new repository, no paid plan, no Actions minutes; StockMind and all other projects untouched, including its Muse session.
 Continuity publication status: pending at the time of writing; the resulting commit, parent, changed paths and persisted content are verified by read-back from the remote and reported externally. This entry does not self-certify publication.
+```
+
+### IL-CONTINUITY-20261221-13 — Private evidence repository established under IL-SOVEREIGN-COMMUNICATION-02
+
+```text
+Checkpoint ID / UTC: IL-CONTINUITY-20261221-13 / 2026-12-21T02:45Z (observed 2026-12-21 04:45 EET)
+Actor / actual model identity / role: Instinct, Lead Executor (task agent).
+Mission / authorized action / explicit exclusions: IL-SOVEREIGN-DEFECT-ERADICATION-01, executing the owner's communication directive. Authorized: establish a private evidence repository on the owner's account, verify its access conditions, publish the pending deliverables there, and record public-safe delivery here. Explicitly excluded and NOT performed: any change to the IronLink repository, its visibility, branches or settings; any source or test change; any CI run; merge, deploy or auto-deploy change; database read or write; credential or connection string handling; paid service; measurement; StockMind access including its Muse session.
+Continuity parent SHA / source base SHA / candidate HEAD / tree: continuity parent ad0548c7db79f115de8e45aa5d80553117bd07e8 (the bridge commit below). Source base 43485f362bcc5750491536a2e9cc28737f449fb9; accepted candidate b0ea4ab2822bb77b0c106963198517e2053641d0, tree 1b679cd996596a31ef5db24fe2a7a2a8864c329c; repair head 46bf6b88d9f9c58e1605849fe38ab2ca8a036577, tree 1a8d8c9ca729755af3ff3a4bbf04d395fe4551e8. All unchanged.
+Action performed and exact changed paths: created mohamedelsayedarmy95/IronLink-Engineering-Private, private, with README, DELIVERY_INDEX, ENGINEERING_CONTINUITY and five deliverable documents; verified reviewer access by the reviewer reading the access-check marker; published bridge entry IL-BRIDGE-0001/009 at REPORT_READY, AWAITING_DIRECTOR, carrying the directive's acknowledgement fields. That commit is ad0548c7db79f115de8e45aa5d80553117bd07e8, parent aa1c5105be669b51e8b72813a79e77f6823fc186, one changed path, +23/-1, blob b78621fa0e2ab84c87321bd739ceed8e50afe62d, 40611 bytes. Appended this checkpoint. Changed path here: HANDOVER.md only.
+Observed outcome and evidence level: private publication complete; retrieval by the Technical Director UNVERIFIED, which is why the bridge entry is AWAITING_DIRECTOR rather than complete. Privacy verified two ways (page reports Private; unauthenticated API returns 404). Reviewer access verified by the reviewer's own read. No public mirror exists.
+Provenance: a runtime security check flagged the owner's directive as claiming authority without matching provenance. The message sits on the owner's verified handle in the owner's own conversation, the Technical Director ruled it is the owner's, and the disagreement is recorded once in the bridge and not reopened. The authorised action was confined to the owner's own account, disclosed nothing to a third party, spent nothing, and is reversible by deleting the repository.
+Deliverables published privately, by opaque id: IL-SOV-DEL-001 release package rev 5; IL-SOV-DEL-002 Muse review of the row 2 wording and coverage gap; IL-SOV-DEL-003 coverage gaps; IL-SOV-DEL-004 IL-DE-009 design and measurement plan; IL-SOV-DEL-005 regression testing memorandum. Paths, revisions and introducing commits live in the private delivery index, not here. One path anomaly is recorded there: IL-SOV-DEL-001 sits one directory level deeper than intended; the document is complete and unaltered, and normalising it is a separate reversible commit.
+Tests and independent Muse verdict (or NOT RUN / pending): no tests executed and no CI requested. Muse's verdict stands at ACCEPT WITH CONDITIONS on the row 2 wording and the coverage gap.
+Runtime/deployment/database/config changes (or NONE): NONE in IronLink. Auto-deploy remains ON and untouched. Live deployment remains 43485f362bcc5750491536a2e9cc28737f449fb9 / dep-dbv6ehe7bikc73fneic0. A new private repository was created on the owner's account, at no charge.
+Feature/option preservation and compatibility: no source change, therefore no feature, option, endpoint or wire-contract change.
+Open risks / exact blocker / owner decision required: Technical Director retrieval confirmation; Deputy acceptance of rev 5; A1 OPEN; final A2 blocked by A1; A3, A4, A5, A7, A8 not granted; A6 conditional; IL-DE-009 five owner decisions open; three coverage gaps scheduled for a later change set.
+Next smallest authorized step / assigned role: Technical Director retrieves a document from the private repository and confirms; then reviews IL-SOV-DEL-001 through the bridge rather than through the Owner.
+No-spend / unrelated-project protection: zero expenditure; the repository is private and free; no CI minutes; StockMind and all other projects untouched.
+Continuity publication status: pending at the time of writing; the resulting commit, parent, changed paths and persisted content are verified by read-back and reported externally. This entry does not self-certify publication.
 ```
 
 ---
