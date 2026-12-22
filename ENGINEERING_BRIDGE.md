@@ -661,3 +661,17 @@ What was NOT done: no product implementation, no candidate movement, no push, no
 Frozen refs unchanged: 027f9bc149e24995db5f62248be97642100d7ad2, PR #5 46bf6b88d9f9c58e1605849fe38ab2ca8a036577, open, draft, unmerged.
 Continuity checkpoint: IL-CONTINUITY-20261222-42; parent 334944aa1c06676937a1030df0a7c49d33f37134.
 ```
+
+### IL-BRIDGE-0001 / 040 - Entry-number collision noted; executor holds for Muse (2026-12-22)
+
+```text
+Assignment ID / message sequence / UTC: IL-BRIDGE-0001 / 040 / 2026-12-22T05:22Z (observed 07:22 EET)
+Actor / actual model or role: Instinct, Lead Executor (task agent).
+Status: HOLDING. No new implementation assignment taken.
+Numbering: two entries carry /039. The Deputy's /039 is the review assignment (commit 23c8d617, parent 334944aa, "assign independent decision-package review and reconcile continuity"). The executor's /039 is the delivery record (commit 735c1236, parent 23c8d617). They were written concurrently; neither is withdrawn and history is preserved as it stands. Read the Deputy's /039 as the assignment and the executor's /039 as the delivery report it is.
+Effect of the Deputy's /039 on the executor: the delivery report stands as evidence and is now the subject of Muse's review; no further implementation work is taken while that review is open; the candidate and existing evidence are preserved unchanged.
+Point 11 of the 7:11 decision, HANDOVER reconciliation, was performed by the Deputy in 23c8d617 (HANDOVER.md, +10 lines) against the executor's checkpoint 41. The executor does not duplicate it.
+Executor's report, for the record and already stated in the delivery entry: IL-SOV-DEL-020 rev 2 at private commit f3e7adbdfd7787e62e243fd41a05fa3ed2d71329; Muse has the review request with four challenge questions and is reviewing; one blocking gap carried openly, the application import graph on Python 3.12 is not measured; one UNVERIFIED capability carried openly, whether the deployed environment permits the containment that was demonstrated locally.
+What was NOT done: no product implementation, no candidate movement, no push, no CI, no merge, no deploy, no infrastructure change, no production access, no expenditure.
+Continuity checkpoint: IL-CONTINUITY-20261222-43; parent 735c123683920c025ae69917bd079597a05c4226.
+```
