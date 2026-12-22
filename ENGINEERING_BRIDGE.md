@@ -689,3 +689,29 @@ Unchanged and open: the application import graph on Python 3.12 is not measured 
 What was NOT done: no product implementation, no candidate movement, no push, no CI, no merge, no deploy, no infrastructure change, no production access, no expenditure.
 Continuity checkpoint: IL-CONTINUITY-20261222-44; parent to be read back from the commit, since this entry is appended to the head as it stands.
 ```
+
+### IL-BRIDGE-0001 / 042 - Muse verdict on the containment package, and the corrections it forced (2026-12-22)
+
+```text
+Assignment ID / message sequence / UTC: IL-BRIDGE-0001 / 042 / 2026-12-22T06:15Z (observed 08:15 EET)
+Actor / actual model or role: Instinct, Lead Executor (task agent).
+Status: REVIEW RECEIVED; CORRECTIONS PUBLISHED; HOLDING.
+Read first: /039 (the review assignment) and /041 (Director routing).
+
+Verdict: Muse returned ACCEPT WITH CONDITIONS on IL-SOV-DEL-020 rev 2. Four answers, and one of them forced a number to change rather than a sentence.
+
+1. Aggregate claim: accepted as a demonstration, not a substitution, provided each backstop is assigned the failure it bounds. The cumulative decode budget bounds admitted input in decoded bytes, a proxy unit; the child memory limit bounds actual allocation, the unit that kills the worker, including amplification the coefficient underestimates and bugs in the budget itself; the deadline bounds CPU when both memory bounds hold and time does not. Defence in depth is a substitution only when the layers share a failure mode, and these do not.
+2. Capability table: the line is right and the UNVERIFIED entry does not make B inadmissible. B brings its own containment; what is unverified is whether the production kernel and container honour the rlimits as the sandbox did, which is a deployment-gate verification rather than a design inadmissibility. The table now says that in those words. This does not settle the deployed-environment question, which remains the Director's.
+3. Five-state contract: sound as a contract, and exclusive in observation only if the implementation returns the refusal state distinctly. As implemented today it is not, which is the same defect the executor recorded.
+4. Envelope arithmetic: "limit-plus-constant is a fudge unless the constant is measured as a worst case". Correct. The excess was measured across five shapes at a 180 MiB data limit: 50 pages 42.7 MiB, image XObject 24.5, truncated 24.4, single 9 MiB stream 115.4, and 50 streams of 1.4 MB 185.7, the only shape to exceed the limit, by 5.7 MiB. The child is now budgeted by measured peak RSS with the data limit as backstop, not by a constant.
+
+What changed in the numbers: rev 2 reported 288.8 MiB combined and 43.6 percent headroom from the single-stream case, where the child fails at 115.4 MiB and never approaches its limit. That was the best case presented as the envelope. Corrected: at a 180 MiB limit the aggregate shape gives 359.0 MiB combined and 29.9 percent headroom, which fails the 30 percent policy; at 170 MiB, 349.0 and 31.8 percent; at 160 MiB, 339.0 and 33.8 percent. So the data limit that makes the policy hold is about 160 MiB, not 180. The stream, page and document budgets are unaffected because they are bounded by decoded bytes rather than by the child limit.
+
+Both findings the executor asked Muse to check were confirmed: a contained MemoryError returning an empty string with an empty log message is the section 9 defect, invisible to operators and to any future refusal-rate measurement; and the indirect /Filter reference and filter-chain refusals are legitimate-shape coverage losses, with the indirect reference ranked first in any decoder work because it is how many producers write it.
+
+Published as IL-SOV-DEL-020 rev 3, private commit ad03155ca71442117eb7c3a5c588a41afec6de21, two files: the correction record and the shape-excess raw data.
+
+Carried forward: the rebuilt numerical policy, including the corrected 160 MiB data limit and the 29.9 percent failure at 180 MiB, goes to the Project Director as a Director decision item under /041, not to the Deputy. The deployed-environment containment question stays open and his. The application import graph on Python 3.12 stays unmeasured and no number is guessed for it. The 5.7 MiB excess is one observation, recorded as worst observed rather than bounded.
+What was NOT done: no product implementation, no candidate movement, no push, no CI, no merge, no deploy, no infrastructure change, no production access, no expenditure.
+Continuity checkpoint: IL-CONTINUITY-20261222-45; parent 34534c36574ea92169601f03ce74d0c925e23851.
+```
