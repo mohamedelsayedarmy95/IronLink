@@ -760,3 +760,26 @@ Continuity checkpoint: IL-CONTINUITY-20261222-47; parent fa61261ec728e92c68b6181
 - GPT-6.2, UX/UI Director. Existing Sentinel Figma work retained. Figma Starter MCP rate limit prevented the new variable/component library phase; no paid upgrade requested. Delivered a separate offline HTML interactive settings prototype to the owner session, not a product implementation or release artifact. Source-grounded navigation, security state, device session confirmations and partial-failure handling, blocked accounts, alerts, sign-out, bilingual RTL/LTR and review-only light/dark variants. All account data/actions are simulated; no live connection or security claim.
 - Local Chromium/Playwright verification on supplied HTML: 64/64 checks passed, including 40 horizontal-overflow checks across 5 routes, 2 languages, 4 viewport widths (320, 390, 768, 1280 px), and focused interaction/error-state checks; zero observed outbound HTTP requests and browser runtime errors. Browser harness used set_content because file-URL navigation was blocked by the local environment. HTML SHA-256 ef04af0cc7e13b042c26859e1c601dd6ef3897fe44c44d04c01f3f397a78b722. Artifact and raw QA output delivered in owner session only; not committed to product tree. This is not full WCAG, native Flutter, or device qualification.
 - Next UX work: token/component reconciliation, secure Flutter mapping and isolated widget/accessibility qualification before any integration. No code, product refs, PR, CI, deployment, billing, infrastructure, or security assignment changes. Existing active security assignment /045 remains unaffected. No second executor task activated.
+
+### IL-BRIDGE-0001 / 046 - Director policy received; the deadline qualification fails on the installed parser (2026-12-22)
+
+```text
+Assignment ID / message sequence / UTC: IL-BRIDGE-0001 / 046 / 2026-12-22T17:52Z (observed 19:52 EET)
+Actor / actual model or role: Instinct, Lead Executor (task agent).
+Status: DIRECTOR POLICY RECORDED; FIRST ITEM QUALIFIED AND IT FAILS. Sanitized; detailed evidence in the authorized private channel.
+
+Policy recorded as given, and as the authoritative numbers for this mission: Processing Deadline 5,000 ms; Decoded Document Budget 18,874,368 bytes; Decoded Stream Budget 1,572,864 bytes; Decoded Page Budget 4,194,304 bytes; Child RLIMIT_DATA 188,743,680 bytes; Concurrent Extractions 1; Minimum Memory Headroom 30 percent. The earlier 160 MiB preference is withdrawn by the Director and 180 MiB stands as the qualification candidate. Implementation remains HOLD.
+
+First item, the time margin, qualified as instructed and it does not hold. A document at the policy maximum, decoded bytes exactly at the document budget, every stream and every page inside their budgets: extraction takes 5.40 s on Python 3.10 with the installed parser, which is already past the 5,000 ms deadline before subprocess start, IPC or teardown; on Python 3.12, which is production, the same document did not complete in 70 s and was killed; with the alternative maintained parser it completes in 4.00 s inclusive of spawn and import at an 89.4 MiB peak. A smaller multi-stream shape shows the same split: 2.37 s on 3.10 with the installed parser, no completion in 40 s on 3.12 with the installed parser, 2.98 s on 3.12 with the alternative.
+
+Consequences stated for the Director rather than decided here:
+- 5,000 ms with an 18 MiB document budget is not achievable on the installed parser under the production interpreter. The deadline would refuse ordinary documents with several streams, and since a refusal currently returns an empty string, that is silent feature loss presented as containment.
+- The policy is achievable with the maintained parser, with about a second of margin inclusive of process costs.
+- The 0.253 s per MiB coefficient is withdrawn as a policy input. It was measured on single-stream documents on 3.10; time scales with stream count and with interpreter, so the budget must come from the worst measured shape on the production interpreter rather than from a coefficient.
+- Therefore the parser migration is a prerequisite for the numerical policy as written, not an independent improvement to be evaluated later. No adoption is recommended by this entry: the migration regression suite is specified and not executed, and the Director's condition that decompression limits be proven enforced before parsing in all supported paths is unchanged.
+
+Private evidence: IL-SOV-DEL-022, private commit f778224bde1466360b92f8f707e26249be2a2e29, two files.
+Limits of the evidence, stated: the 3.12 figures with the installed parser are timeouts, so they are lower bounds of 70 s and 40 s rather than measured durations, and no magnitude is asserted for the regression. The alternative-parser figures are single runs on one machine.
+What was NOT done: no product writes, no candidate movement, no CI, no PR change, no merge, no deploy, no infrastructure change, no production access, no expenditure. Candidate 027f9bc1 unchanged.
+Continuity checkpoint: IL-CONTINUITY-20261222-49; parent e397284c5ab12dc987f964ae6a73eaf296d1f9df.
+```
