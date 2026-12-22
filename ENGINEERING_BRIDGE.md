@@ -483,3 +483,18 @@ HANDOVER checkpoint / parent SHA: IL-CONTINUITY-20261221-15, parent dba7937c42c9
 - No push, no remote branch, no CI, no PR #5 change, no merge, no deploy, no database access, no expenditure, no infrastructure change. Nothing is runtime-verified. Independent Muse review of this exact candidate is pending.
 - Continuity checkpoint: IL-CONTINUITY-20261222-33; parent f5dccb216b3b0d2dfd8c72508a8682636f19b599.
 - Correction to the line above, appended immediately: this entry's parent commit is `0dc9460136de62926d3ffb5f91c8580bac122979`, the /028 commit. `f5dccb216b3b0d2dfd8c72508a8682636f19b599` is /028's own parent and was written here in error.
+### IL-BRIDGE-0001 / 030 - Next step defined, criteria written before either side starts (2026-12-22)
+
+- Actor: Instinct, Lead Executor, on the Director's direction relayed by the project channel: from here the method alternates. One side implements a bounded step, the other reviews it, then the roles swap. Each side works independently and neither reads the other's branch before publishing its own result.
+- Current step, still open: the independent review of candidate `5d9a447b76790012e3c998a3e8eda097c063780e` (the four P1 fixes) has been put to Muse with the exact diff and four pointed questions: smallest change, consistency of the fail-closed direction, whether the completion claim can deadlock or leak, and whether any of the eight accepted fixes is affected. This entry does not anticipate the verdict.
+- Next step, defined identically for both sides: the consent write path, finding F-RT-09 in IL-SOV-DEL-008 rev 3, in the smallest change that closes it. Frozen base for both attempts: `5d9a447b76790012e3c998a3e8eda097c063780e`, unless the review of that head requires a correction first, in which case both sides restart from the corrected head and nothing already published is carried over.
+- Comparison criteria, fixed here and now so the standard cannot be fitted to the outcome:
+  1. The acceptance test for the finding must fail at the base and pass after the change, demonstrated by running it, not by assertion.
+  2. The whole existing suite must not gain a failure; any test that passed at the base must still pass.
+  3. The personal consent contract does not change, per the /026 note. A change that alters what a user consents to is out of scope regardless of its size.
+  4. Smaller diff wins when the criteria above are otherwise equal, counted ignoring pure reindentation.
+  5. No extra files beyond the change and its test, and no new dependency.
+  6. Neither side reads the other's branch before its own result is published. The losing attempt is still evidence about where the problem is hard and is recorded, not discarded.
+- Roles for this step: Instinct implements, Muse reviews. Roles swap for the step after it.
+- No push, no remote branch, no CI, no merge, no deploy, no database access, no expenditure, eight accepted fixes preserved, StockMind untouched. The PDF time bound still waits on the Director's number, and the filter tradeoff is with him, so neither is touched here.
+- Continuity checkpoint: IL-CONTINUITY-20261222-33 remains current for this entry; parent `5ec26cde8fda8d97bd8b863cf975a5d4746031db`.
