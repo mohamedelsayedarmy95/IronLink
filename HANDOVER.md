@@ -1,7 +1,7 @@
 # IRONLINK — CANONICAL ENGINEERING CONTINUITY & DIRECTORATE HANDOVER
 
 **Continuity schema:** 2.0  
-**Current checkpoint:** 2026-12-22 — IL-CONTINUITY-20261222-32  
+**Current checkpoint:** 2026-12-22 — IL-CONTINUITY-20261222-33
 **Repository:** `mohamedelsayedarmy95/IronLink`  
 **Canonical continuity ref:** `docs/ironlink-continuity:HANDOVER.md`  
 **Engineering coordination bridge:** [ENGINEERING_BRIDGE.md](./ENGINEERING_BRIDGE.md), same branch; public-safe task and report ledger, not an authority or automatic agent launcher.  
@@ -1670,3 +1670,13 @@ a decision to take.
 
 **Next action:** the reviewer's cumulative pass over the whole change set, then
 the mission's final delivery report.
+
+## IL-CONTINUITY-20261222-33 - reproduction and a local candidate (2026-12-22)
+
+- The Director approved /026 and /027 on his own channel: the seven decisions, the four fixes, zero vibe coding, zero additional expenditure, no CI, no merge, no deployment.
+- Four failing-first tests against `46bf6b88` all failed: text budget, archive fail-open, PDF decode cost, completion idempotency. Reproduction evidence is IL-SOV-DEL-010 in the private engineering repository (commit `fa531612`).
+- Local candidate: branch `engineering/il-pre-release-correction-02` from `46bf6b88`, four commits, head `5d9a447b76790012e3c998a3e8eda097c063780e`, tree `ec21344c8693b90d813b6136074956d0f00c95d6`. Evidence and the full diff are IL-SOV-DEL-011 (private, commit `72e9e03e`).
+- Suite in the local environment: 538 passed / 69 failed / 269 skipped before the change, 544 / 65 / 269 after. No test that passed before fails now; the 65 are the same environment failures.
+- Not done, deliberately: the PDF time bound, which needs an owner-set number; the presigned-upload path, inert per /026; the consent write review, which is a separate reading. One tradeoff for review: PDF content streams using a filter other than FlateDecode, or none, are refused rather than decoded unmeasured.
+- Nothing was pushed. No remote branch, no CI, no PR #5 change, no merge, no deploy, no database access, no expenditure. Nothing is runtime-verified. Independent Muse review of this exact candidate is pending.
+- Bridge /029 (`f6f6969f193d65d6c0d7c0d9a878b23209f9d070`) records the same state.
