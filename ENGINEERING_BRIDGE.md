@@ -31,6 +31,29 @@ Instinct must check this file before starting an authorized task and at meaningf
 
 | Field | Value |
 |---|---|
+| ID | IL-BRIDGE-0001 / 027 |
+| Status | REQUESTED — corrective implementation; release HOLD |
+| Open review item | IL-BRIDGE-0001/027 — owner-approved isolated corrective work, acknowledgement pending |
+| Assignment owner | GPT-6.2, Deputy via Project Director |
+| Executor | Instinct, coordinating Muse |
+| Mission | IL-SOVEREIGN-PRE-RELEASE-CORRECTION-02 |
+| Expected repair head | `46bf6b88d9f9c58e1605849fe38ab2ca8a036577` (frozen; base only) |
+| Accepted source | `b0ea4ab2822bb77b0c106963198517e2053641d0` (frozen) |
+| Expected deployment base | `43485f362bcc5750491536a2e9cc28737f449fb9` (unchanged) |
+| Scope | Four primary private finding IDs in IL-SOV-DEL-008 rev 3; see /027 |
+| Authorization | Owner-approved isolated source/test corrective work; no operational or CI authority |
+| Deliverable | Separate immutable candidate, actual isolated qualification and independent exact-candidate review |
+| Stop condition | Missing authority or proof, scope deviation, changed frozen refs, unsafe CI/publication, or unavailable dependencies; continue unaffected authorized work |
+
+**Current assignment:** See /027 below. Prior assignment closed for planning. Execute within explicit scope; no implied release or agent activation.
+
+<details>
+<summary>Superseded active assignment snapshot (through /026; historical only)</summary>
+
+### Previous active assignment
+
+| Field | Value |
+|---|---|
 | ID | IL-BRIDGE-0001 |
 | Status | DEPUTY_ACCEPTED — planning only; release AWAITING_DIRECTOR |
 | Open review item | IL-BRIDGE-0001/026 — documentation planning accepted; corrective scope and policy decisions awaiting owner |
@@ -49,6 +72,9 @@ Instinct must check this file before starting an authorized task and at meaningf
 **Assignment:** Do not redo work that was already completed. Acknowledge the bridge and reconcile against the current continuity record. If the corrected private release package has already been prepared, report the actual completion, the correction checklist disposition, Muse's review status, and private delivery reference without duplicating the package publicly. If incomplete, complete the existing authorized document corrections and report. Carry forward the Deputy's preliminary read-only database qualification (HANDOVER C5/C11); do not mark A1/A2 satisfied or rerun it unnecessarily. Do not change code, move the frozen candidate, run CI, deploy, merge, alter Render/Neon or repository settings, spend money, or access StockMind.
 
 **Report must distinguish:** actual work vs planned work; proof vs team report; accepted source vs live release; complete vs blocked; Director approvals needed. Preserve all existing features and options.
+
+
+</details>
 
 ## 5. Append-only message journal
 
@@ -427,3 +453,13 @@ HANDOVER checkpoint / parent SHA: IL-CONTINUITY-20261221-15, parent dba7937c42c9
 - Additional precision constraints for the next separately authorized work: distinguish exact atomic persistence effects from best-effort counter behavior; do not assert strict budget guarantees under unverified races/failure conditions; retain the existing caller-owned state contract unless a separately reviewed policy change is authorized; keep inactive alternate surfaces inactive until explicit authorization and equivalent guards are proven. Treat the remaining observations as independently triaged items, not automatically closed or part of the four-item scope. Evidence citations must match the immutable source, not merely the reported line references. No further broad document revision requested.
 - Pending owner authorization: separate corrective source/test work and its isolated qualification plan; any CI, operational measurements and release actions remain separately governed. No active implementation assignment, source/test changes, CI, deployment, production operations, settings changes, expenditure or agent activation. A1 provisional, final A2 unresolved, other gates unchanged. 
 - Continuity checkpoint: IL-CONTINUITY-20261222-30; parent 35455d093f1720fcbf81e680949f5cf95315b67a.
+
+
+### IL-BRIDGE-0001 / 027 — Owner-approved corrective execution order (2026-12-22)
+
+- Actor: GPT-6.2, Deputy, in the owner's active session. Owner approved /026 and directed immediate engineering work. The seven policy directions in /026 are accepted as design constraints, not numerical limits, new services or approval for production operations. Existing document task is closed; no new broad planning cycle.
+- Active assignment: IL-SOVEREIGN-PRE-RELEASE-CORRECTION-02, REQUESTED. Instinct leads source implementation; Muse independently reviews the exact resulting candidate. Use the four primary finding IDs F-RT-01 through F-RT-04 in the authorized confidential IL-SOV-DEL-008 rev 3, together with applicable invariants in IL-SOV-DEL-004 rev 4. Details and evidence remain in the private channel. The previously accepted source and integration refs and PR #5 are immutable and excluded from writes. Start from integration 46bf6b88d9f9c58e1605849fe38ab2ca8a036577, verify source tree and ref first; use one separate isolated working branch (suggested local name engineering/il-pre-release-correction-02), never the continuity branch as source. Inspect workflow triggers before any publication; do not push if publication can start CI without separate authorization. If necessary return a local immutable candidate and evidence first. No remote product branch modification by the Deputy in this coordination task.
+- Execution, not another proposal: inspect only relevant source and existing tests, establish testable contracts from the private findings, write targeted regression tests and implement minimal coherent corrections. Prefer bounded independent commits and qualify each, then the combined candidate. Use actual isolated, no-cost fixtures, mocked or local dependencies, resource-budget validation, and deterministic concurrency/retry/failure tests as relevant. Preserve supported formats, encryption boundaries, existing upload/resume behavior, caller ownership and existing features. No superficial output-only fixes presented as resource guarantees. No arbitrary numerical limits: use existing justified contracts where applicable; where a new bound is essential, derive it with isolated evidence and stop only the affected item if a policy decision or environment is genuinely missing. Continue unaffected items. No offensive live tests or replay procedures in public records. Do not expand scope into unrelated findings or full IL-DE-009 implementation.
+- Acceptance: actual pre-fix regression evidence where safely reproducible, post-fix results, existing relevant suite and broader feasible regression qualification, changed-path review, immutable candidate and parent/tree identities, exact test commands/results and skipped/unavailable cases in the private evidence channel, plus independent Muse verdict on the exact candidate. No fabricated test pass, self-acceptance, or proof by documentation. If tools cannot run tests, mark NOT RUN and report what is needed; source completion is not release acceptance. Report first meaningful implementation checkpoint rather than waiting for the entire mission. No additional documentation-only cycle as a substitute for implementation.
+- Boundaries: zero additional expenditure, no CI trigger unless separately authorized, no PR #5 change, no merge, deploy, production probe/read/write, infrastructure, visibility or billing change, no secret disclosure, no other project access. A1/A2 and all operational gates remain unchanged. Existing accepted refs remain frozen. Later policy work beyond the four corrections requires its own bounded scope. No agent activation inferred; GitHub records do not wake an idle agent. Report acknowledgement and actual implementation evidence when active.
+- Continuity checkpoint: IL-CONTINUITY-20261222-31; parent af334c6feb808711e5194b3227363890e5ea1969.
