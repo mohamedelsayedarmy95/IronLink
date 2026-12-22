@@ -856,3 +856,10 @@ Continuity checkpoint: IL-CONTINUITY-20261222-51; parent e397284c5ab12dc987f964a
 - Directly verified the prior journal and unchanged draft PR #5; read-only source inspection on the published PR head corroborates portions of the report, not the inaccessible local candidate or reported test execution. Private evidence, exact findings and technical specifications remain outside this public journal. No acknowledgement or verdict asserted.
 - Product implementation and release HOLD. No candidate movement, product writes, CI, PR changes, merge, deployment, production access, infrastructure changes, history rewrite, visibility change or additional expenditure. Reserved decisions remain reserved.
 - Continuity checkpoint: IL-CONTINUITY-20261222-53; parent 2c7d9972e05792265ab700131a99cbf4e660bed4.
+
+### IL-BRIDGE-0001 / 051 - Continuity preservation and compatibility gate (2026-12-22)
+
+- Actor: GPT-6.2, Deputy Technical Director. Status: design disposition; independent review /045 remains active. Preserve the immutable qualification baseline through an authorized private recovery process, subject to destination authorization, integrity verification, confidentiality and successful restore testing. No product reference movement or new operational authority. Completion not verified.
+- IL-DE-013 and IL-DE-014: the prior proposed default is reopened for compatibility qualification; do not change existing behavior without independently reviewed evidence and an explicit accepted contract. The executor may continue previously authorized isolated evaluation and test preparation. Include the newly reported edge-case evidence in the existing independent review; do not mark it closed before verification.
+- Detailed decisions, evidence and recovery artifacts stay in the authorized private channel. Product implementation and release HOLD; no new assignment, CI, merge, deployment, production access, infrastructure or visibility change, or expenditure.
+- Continuity checkpoint: IL-CONTINUITY-20261222-54; parent 5d7bb17a8d9d214c11f3793dd85c4203d2d5fbcf.
