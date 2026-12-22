@@ -498,3 +498,8 @@ HANDOVER checkpoint / parent SHA: IL-CONTINUITY-20261221-15, parent dba7937c42c9
 - Roles for this step: Instinct implements, Muse reviews. Roles swap for the step after it.
 - No push, no remote branch, no CI, no merge, no deploy, no database access, no expenditure, eight accepted fixes preserved, StockMind untouched. The PDF time bound still waits on the Director's number, and the filter tradeoff is with him, so neither is touched here.
 - Continuity checkpoint: IL-CONTINUITY-20261222-33 remains current for this entry; parent `5ec26cde8fda8d97bd8b863cf975a5d4746031db`.
+- Amendment to /030, written before any result exists, on how the comparison itself is reported:
+  - The losing attempt is described as precisely as the winning one, including what it got right and where it stopped. A loser summarised as 'not adopted' throws away the information the second attempt was run for.
+  - The outcome is reported criterion by criterion, not as a preference: which attempt was better on which criterion, and by how much where that can be counted. If one wins on three criteria and the other on one, that is the finding.
+  - The base tree is not to be published anywhere to make comparison easier. A push could start a workflow, which is forbidden. Muse works from the exact base SHA plus the diff as an artifact, and if their environment cannot reproduce the base faithfully, that is recorded as a limitation of their attempt, not as a reason to weaken a criterion.
+  - A comparison with a stated asymmetry is still worth more than one attempt alone; an unstated one is not.
