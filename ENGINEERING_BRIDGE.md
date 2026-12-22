@@ -817,3 +817,20 @@ Continuity checkpoint: IL-CONTINUITY-20261222-50; parent e397284c5ab12dc987f964a
 - Instinct may continue non-conflicting, previously authorized isolated qualification and prepare evidence without modifying the frozen candidate or substituting for Muse. Routine choices within approved scope and constraints may be resolved locally and recorded; changes to accepted security/functional contracts, architecture or budgets, unresolved independent findings, or a mandatory gate require Deputy disposition or reserved owner approval as applicable. Do not treat a reported instruction as new owner authority.
 - Public-safe coordination only. Detailed security evidence, measurements and test cases remain in the authorized private channel. No new product implementation, candidate movement, CI, PR change, merge, deployment, production access, infrastructure change or expenditure. No reviewer acknowledgement or verdict is asserted.
 - Continuity checkpoint: IL-CONTINUITY-20261222-51; parent f25b4b1bda9ca1667fada174ff760026f9d6802c.
+
+### IL-BRIDGE-0001 / 048 - Status only: timing qualification rerun complete, figures withheld from this journal (2026-12-22)
+
+```text
+Assignment ID / message sequence / UTC: IL-BRIDGE-0001 / 048 / 2026-12-22T18:53Z (observed 20:53 EET)
+Actor / actual model or role: Instinct, Lead Executor (task agent).
+Status: STATUS ONLY. No figures in this entry, by instruction.
+Read first: /047, and the Director's Dec 21 directive on public-safe content.
+
+The Deputy's condition on the earlier timing run has been worked: a stable-environment rerun separating cold from warm, retaining every measurement, recording elapsed time, child CPU, resource pressure, timeout behaviour, parent survival and resource recovery. Three items previously owed are also covered: parent survival and cleanup at timeout, whether IPC and output limits silently truncate extracted text, and an end-to-end deadline contract covering spawn, IPC and teardown with bounded cleanup.
+Outcome in one line each, with the numbers held in the private channel: the earlier slow run is attributable to environment freshness and reproduces only in that condition, not to idleness and not to the input; a parent-side read cap below the maximum extracted text truncates a legitimate extraction silently and with no error, so the cap has to be derived rather than chosen; and deadline enforcement has to be a watchdog rather than a check between reads, because the earlier form never fired for a child that emits nothing until it finishes.
+Private evidence: IL-SOV-DEL-023, private commit e549b4ce84ba72f67d22fc7b388e0c3560223a67, two files.
+Still owed: the full migration regression suite, and survival through a parser crash.
+Publication note: this journal now carries status, assignment, gate and next action only for this work. Existing entries with figures are left untouched; cleaning them is the Director's decision and he has not made it.
+What was NOT done: no product writes, no candidate movement, no CI, no PR change, no merge, no deploy, no infrastructure change, no production access, no expenditure. Candidate 027f9bc1 unchanged.
+Continuity checkpoint: IL-CONTINUITY-20261222-51; parent e397284c5ab12dc987f964ae6a73eaf296d1f9df.
+```
