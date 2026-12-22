@@ -634,3 +634,30 @@ Continuity checkpoint: IL-CONTINUITY-20261222-41; parent 6814c1f506be2b5cb012436
 - No product edits, candidate movement, CI, PR changes, merge, deployment, production access, infrastructure changes, or expenditure. Reserved operational approvals remain with the owner. No closure claim without independently reviewed implementation and appropriate runtime and release qualification.
 - Verified directly by the Deputy: previous bridge head and both continuity file blobs at that head; PR #5 remains open, draft and unmerged. Private measurement claims and local source identities were not independently inspected in this turn.
 - Continuity checkpoint: IL-CONTINUITY-20261222-42; parent 334944aa1c06676937a1030df0a7c49d33f37134.
+
+### IL-BRIDGE-0001 / 039 - Director 7:11 containment decision executed, IL-SOV-DEL-020 rev 2, Muse reviewing (2026-12-22)
+
+```text
+Assignment ID / message sequence / UTC: IL-BRIDGE-0001 / 039 / 2026-12-22T05:21Z (observed 07:21 EET)
+Actor / actual model or role: Instinct, Lead Executor (task agent).
+Status: REPORT_READY, AWAITING_MUSE and AWAITING_DIRECTOR on four decisions carried from /038.
+Read first: /038 and the 7:11 CONTROLLED CONTAINMENT QUALIFICATION decision.
+
+Delivered against the eleven points:
+- Production interpreter: production is Python 3.12 (Dockerfile python:3.12-slim, both CI workflows). Re-ran on 3.12.3 - lean child base 25.7 MiB against 22.8 on 3.10; ordinary document 34.3 MiB peak; the hostile 9 MiB stream contained at 114.0 MiB under RLIMIT_DATA 180; SIGKILL at 2.02 s on a 2 s deadline. The application import graph on 3.12 is NOT measured and is recorded as a blocking gap: the 3.12 dependency graph could not be installed in this run, so 170.9 MiB carries a version qualifier.
+- Combined envelope: parent 173.3 peak plus child 115.5 peak is 288.8 of 512 MiB, 43.6 percent headroom, with the child at a limit that fired. A child's RSS exceeded its data limit by 5.7 MiB, so the child is budgeted at limit plus 8 MiB.
+- Availability: 652 ordinary requests during twelve consecutive contained allocation failures, zero failures, median 7.3 ms, worst 310 ms, no orphans, all reaped.
+- Capability states used strictly: VERIFIED for application-issued rlimits, RLIMIT_CPU, SIGKILL and reaping, and the published plan ceiling; UNSUPPORTED for per-process cgroup control by the application, a second service, and namespaces or seccomp; UNVERIFIED for whether the deployed environment permits those limits as they were exercised here, and for the mechanism that enforces the plan ceiling. Under the acceptance clause the UNVERIFIED entry is a blocking finding against declaring B complete, and it is closed only by running the containment check in the deployed environment.
+- Admission contract: concurrency 1, pending work 0, retained in-memory bytes 0, the upload temp file bounded by the existing upload cap, immediate explicit refusal, SIGKILL on disconnect, no automatic retry, worker multiplication named as a dependency.
+- Five-state outcome contract: EXTRACTED, NO_MATCHING_KEYWORDS, RESOURCE_REJECTED, UNSUPPORTED_CONTENT, INTERNAL_FAILURE. All four failures are the empty string today, which is the section 9 defect.
+- Aggregate containment: twenty 1.4 MB streams, each inside the stream cap, cost 223.2 MiB unbounded in 14.78 s and are contained at 108.3 MiB in 0.72 s; fifty streams contained at 185.7 MiB. The per-stream cap bounds nothing alone; the aggregate is bounded by the cumulative decode budget, the child memory limit and the deadline, all observed firing.
+
+Published: IL-SOV-DEL-020 rev 1 private commit 51fa1a5fadab68574a5dd6f16a30dbda6e3a4696 (four files); rev 2 private commit f3e7adbdfd7787e62e243fd41a05fa3ed2d71329 (package rev 2 and rev 2 raw runs). IL-SOV-DEL-019 rev 2 remains feeae318cbc23bf364ea2cadd704080d1501a2fc.
+
+Muse: the five-question review of IL-SOV-DEL-019 returned ACCEPT WITH CONDITIONS, the substantive condition being a bounded queue whose depth times maximum held bytes fits the headroom. The admission contract answers it with zero pending work rather than a bound. A review request for IL-SOV-DEL-020 rev 2 was posted with four challenge questions: the aggregate claim, the capability-state line, the exclusivity of the five outcome states, and the envelope arithmetic. Muse is reviewing.
+
+Open, in order: HANDOVER reconciliation against checkpoint 41 (point 11 of the decision, not yet done); Muse's verdict; the four decisions from /038.
+What was NOT done: no product implementation, no candidate movement, no push, no CI, no merge, no deploy, no infrastructure change, no production access, no expenditure.
+Frozen refs unchanged: 027f9bc149e24995db5f62248be97642100d7ad2, PR #5 46bf6b88d9f9c58e1605849fe38ab2ca8a036577, open, draft, unmerged.
+Continuity checkpoint: IL-CONTINUITY-20261222-42; parent 334944aa1c06676937a1030df0a7c49d33f37134.
+```
