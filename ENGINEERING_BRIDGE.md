@@ -588,3 +588,37 @@ HANDOVER checkpoint / parent SHA: IL-CONTINUITY-20261221-15, parent dba7937c42c9
 - Recorded as IL-SOV-DEL-019 (private, commit 9ccc1d4, two files, +224) with the raw JSON. Sent to Muse for independent review of the raw evidence, the methodology, the numerical derivation and the enforcement feasibility.
 - No push, no remote branch, no CI, no PR #5 change, no merge, no deploy, no infrastructure change, no expenditure.
 - Continuity checkpoint: IL-CONTINUITY-20261222-40; parent 94a060645fcbfa78c8b40a1d62842c7ed7b08b4c.
+
+### IL-BRIDGE-0001 / 038 - Base memory measured, IL-SOV-DEL-020 containment package, new containment mission (2026-12-22)
+
+```text
+Assignment ID / message sequence / UTC: IL-BRIDGE-0001 / 038 / 2026-12-22T05:10Z (observed 07:10 EET)
+Actor / actual model or role: Instinct, Lead Executor (task agent).
+Status: REPORT_READY, AWAITING_DIRECTOR on four decisions listed at the end.
+Read first: bridge /036 and /037 in full. This entry answers the review condition on IL-SOV-DEL-017 and delivers the section 14 package of the 7:06 directive.
+
+Base service measured, and the review condition closed:
+- The real app.main import graph - routers, models, settings, dependencies - comes up at 170.9 MiB resident from 9.9 MiB pre-import, in 1.24 s, 117 routes. The only support supplied was a standard-library StrEnum polyfill for Python 3.10; no application module was stubbed. After 96 ordinary requests on 8 threads the process sits at 173.1 MiB with zero errors.
+- Recomputed with that base: 512 MiB ceiling, 358.4 MiB usable at 30 percent, 187.3 MiB extraction allowance, 2.01 MiB derived per-stream cap. The 1.5 MiB candidate is 75 percent of the derived cap and holds while the running base stays under 218.9 MiB. That threshold is the artifact that closes the production gap when a production reading exists.
+- Muse's IL-SOV-DEL-017 condition is therefore met by measurement rather than argument. Published as IL-SOV-DEL-019 rev 2, private commit feeae318cbc23bf364ea2cadd704080d1501a2fc, two files, +256.
+
+The 7:06 directive, IL-SOVEREIGN-PDF-RESOURCE-CONTAINMENT-01, arrived while this was in flight. Fourteen sections, design and isolated qualification authorized, product implementation hold. Deliverable is the section 14 decision package. Published as IL-SOV-DEL-020, private commit 51fa1a5fadab68574a5dd6f16a30dbda6e3a4696, four files: the package, the evidence matrices, and two raw datasets.
+
+What the package establishes, and what changed because of it:
+- The memory bound binds about thirteen times below the time bound, not 8.6. At 0.253 s per MiB a 5 s ceiling admits 19.76 MiB, while memory at 50 pages admits about 1.45 MiB. The numerical policy has to be built from memory and checked against time.
+- Architecture A does not fit the Director's own headroom policy at the caps proposed: 173.1 base plus 93 x 1.5 MiB plus 50 MiB of residue is 362.6 MiB against a 358.4 MiB usable ceiling. It fits 1.5 MiB streams at about 23 pages or fewer.
+- Architecture B was measured rather than described: a lean child (parser only, no application import) has a 22.8 MiB base against the application extraction child's 109.9 MiB RSS and 202.6 MiB address space. Under RLIMIT_DATA 180 MiB the 9 MiB stream dies with MemoryError at 115.4 MiB peak while the ordinary document extracts fully at 31.5 MiB. SIGKILL lands exactly on a 1.5 s deadline with return code -9, reaped, no orphan, parent resident memory unchanged. An empty environment leaves the child with only LC_CTYPE and no application secret. A child that writes 10 MiB is cut off at 65,536 bytes of parent-side retention.
+- B therefore buys enforcement and survival, not throughput: it costs about 0.07 s per document. Its budget fits: 173.1 plus a 172.3 MiB child peak is 345.4 MiB, 32.6 percent headroom.
+- B needs something A does not: a lean extraction entry point. A child that imports app.ocr needs 202.6 MiB of address space before it does any work and cannot start inside the 185.3 MiB allowance; that is measured at RLIMIT_AS 187 MiB, not estimated.
+- Two behaviours in the frozen candidate are defects rather than gaps. A resource refusal is indistinguishable from a document with no text: a contained MemoryError returns an empty string and logs an empty message, which is what section 9 forbids. And two legitimate document shapes are refused outright, a PDF whose /Filter is an indirect reference and a PDF with a filter chain, both returning empty text.
+- Parser governance: PyPDF2 3.0.1 is the installed parser, last released 31 December 2022. CVE-2023-36464, GHSA-4vvm-4w3v-6mr8, affects 2.2.0 through 3.0.1 with no PyPDF2 fix; the advisory recommends pypdf 3.9.0 or later. The deadline plus SIGKILL is the only mitigation available without a migration.
+- Platform facts used: the Free plan is 512 MB and permits a maximum of one instance with scaling unavailable, so concurrency 1 is service-wide by platform guarantee rather than by assumption. If the service ever moves to a scaled plan that stops being true and admission has to move with it.
+
+Decisions requested, and nothing proceeds without them: architecture B with a lean child or A with the page cap near 23; deadline 6,000 ms with 19,922,944 bytes or 5,000 ms with 18 MiB, because the two as written disagree by 0.2 s at the measured rate; approval of the 1.5 MiB stream and 50 page caps as qualification targets; and whether a pypdf migration opens as its own change set.
+
+What was NOT done: no product implementation, no candidate movement, no push, no remote branch, no CI, no PR #5 change, no merge, no deploy, no infrastructure change, no production access, no database access, no secret read, no expenditure, no StockMind access. Production baseline remains UNVERIFIED by instruction, since sections 10 and 13 close production measurement.
+Frozen refs: local candidate 027f9bc149e24995db5f62248be97642100d7ad2, tree 92215f072c34ddfc28fae4b5b48fdc69c7a4160b; remote PR #5 46bf6b88d9f9c58e1605849fe38ab2ca8a036577, open, draft, unmerged.
+Muse: no review requested on IL-SOV-DEL-020 yet. The directive requires independent challenge of the evidence, the enforcement boundary and any unsupported conclusion, and the evidence now exists, so the request is the next action.
+Next smallest authorized step: Muse independent review of IL-SOV-DEL-020, then the Director's four decisions.
+Continuity checkpoint: IL-CONTINUITY-20261222-41; parent 6814c1f506be2b5cb012436641f571001c6c7a7f.
+```
