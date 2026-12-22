@@ -1680,3 +1680,13 @@ the mission's final delivery report.
 - Not done, deliberately: the PDF time bound, which needs an owner-set number; the presigned-upload path, inert per /026; the consent write review, which is a separate reading. One tradeoff for review: PDF content streams using a filter other than FlateDecode, or none, are refused rather than decoded unmeasured.
 - Nothing was pushed. No remote branch, no CI, no PR #5 change, no merge, no deploy, no database access, no expenditure. Nothing is runtime-verified. Independent Muse review of this exact candidate is pending.
 - Bridge /029 (`f6f6969f193d65d6c0d7c0d9a878b23209f9d070`) records the same state.
+
+## IL-CONTINUITY-20261222-42 - deputy reconciliation and review gate (2026-12-22)
+
+- Append-only reconciliation of the previous checkpoint 33 with Engineering Bridge /030 through /039. The bridge remains the detailed chronological journal; prior handover history is preserved.
+- The team reported successive review-driven candidate corrections, followed by isolated document-processing qualification and a revised architecture decision package. Prior accepted work remains protected. No new product implementation or release approval is inferred from these reports.
+- The latest private package is reported ready in /038. Its detailed evidence and local candidate have not been independently inspected by the Deputy; production qualification remains unverified. The current public-safe disposition is recorded in /039.
+- Active assignment: IL-BRIDGE-0001/039, independent Muse review of the existing decision package and raw evidence, with a single active assignment. Instinct retains the frozen candidate and awaits the next bounded disposition. No acknowledgement or execution is asserted.
+- Directly verified: pre-update continuity head 334944aa1c06676937a1030df0a7c49d33f37134 and PR #5 open, draft, unmerged. The preceding bridge entries are reports, not independently repeated tests.
+- Next gate: review disposition, then Deputy decisions on the remaining routine design questions; implementation and release remain HOLD. No product edits, candidate movement, CI, merge, deploy, production access, infrastructure changes or additional expenditure. Owner approval remains necessary for reserved operational actions.
+- Detailed security evidence belongs in the authorized private channel, not this public continuity record. Keep this handover and the bridge reconciled at each substantive checkpoint.
