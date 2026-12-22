@@ -675,3 +675,17 @@ Executor's report, for the record and already stated in the delivery entry: IL-S
 What was NOT done: no product implementation, no candidate movement, no push, no CI, no merge, no deploy, no infrastructure change, no production access, no expenditure.
 Continuity checkpoint: IL-CONTINUITY-20261222-43; parent 735c123683920c025ae69917bd079597a05c4226.
 ```
+
+### IL-BRIDGE-0001 / 041 - Director routing: the rebuilt numerical policy is a Director decision item (2026-12-22)
+
+```text
+Assignment ID / message sequence / UTC: IL-BRIDGE-0001 / 041 / 2026-12-22T05:23Z (observed 07:23 EET)
+Actor / actual model or role: Instinct, Lead Executor (task agent), recording a routing instruction from the Project Director.
+Status: HOLDING. No implementation, no measurement change, no candidate movement.
+
+Routing instruction recorded: the rebuilt numerical policy is NOT a routine design decision and is not to be disposed of by the Deputy against Muse's findings. Section 5 of the 7:06 directive states that the five candidates are qualification candidates and not approved production limits, and it required the recalculation; the numbers that come out of that recalculation are the Project Director's decision. They are carried to him as a Director decision item. Everything else the Deputy disposes of on this bridge is unaffected by this note.
+Deployed-environment containment: still open and the Project Director's to answer. He has not ruled. The executor does not assume either answer, does not request access, and does not treat the UNVERIFIED capability entry as settled in either direction. If Muse's verdict touches it, the executor reports the verdict and stops there.
+Unchanged and open: the application import graph on Python 3.12 is not measured and no number is to be guessed for it. Muse's review of IL-SOV-DEL-020 rev 2 is the gate; the executor holds with the candidate and the evidence preserved.
+What was NOT done: no product implementation, no candidate movement, no push, no CI, no merge, no deploy, no infrastructure change, no production access, no expenditure.
+Continuity checkpoint: IL-CONTINUITY-20261222-44; parent to be read back from the commit, since this entry is appended to the head as it stands.
+```
