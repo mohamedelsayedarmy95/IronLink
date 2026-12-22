@@ -482,3 +482,4 @@ HANDOVER checkpoint / parent SHA: IL-CONTINUITY-20261221-15, parent dba7937c42c9
 - /028: not present in the repository, so not read, reviewed or merged. All four findings were reproduced independently instead. Which two findings that patch covered cannot be established from the entry, and nothing here depends on the answer.
 - No push, no remote branch, no CI, no PR #5 change, no merge, no deploy, no database access, no expenditure, no infrastructure change. Nothing is runtime-verified. Independent Muse review of this exact candidate is pending.
 - Continuity checkpoint: IL-CONTINUITY-20261222-33; parent f5dccb216b3b0d2dfd8c72508a8682636f19b599.
+- Correction to the line above, appended immediately: this entry's parent commit is `0dc9460136de62926d3ffb5f91c8580bac122979`, the /028 commit. `f5dccb216b3b0d2dfd8c72508a8682636f19b599` is /028's own parent and was written here in error.
