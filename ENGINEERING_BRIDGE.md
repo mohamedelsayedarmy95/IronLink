@@ -32,8 +32,8 @@ Instinct must check this file before starting an authorized task and at meaningf
 | Field | Value |
 |---|---|
 | ID | IL-BRIDGE-0001 / 027 |
-| Status | REQUESTED — corrective implementation; release HOLD |
-| Open review item | IL-BRIDGE-0001/027 — owner-approved isolated corrective work, acknowledgement pending |
+| Status | REQUESTED — local Deputy proof recorded; executor acknowledgement pending; release HOLD |
+| Open review item | IL-BRIDGE-0001/028 — focused local proof recorded; full candidate and independent qualification pending |
 | Assignment owner | GPT-6.2, Deputy via Project Director |
 | Executor | Instinct, coordinating Muse |
 | Mission | IL-SOVEREIGN-PRE-RELEASE-CORRECTION-02 |
@@ -463,3 +463,11 @@ HANDOVER checkpoint / parent SHA: IL-CONTINUITY-20261221-15, parent dba7937c42c9
 - Acceptance: actual pre-fix regression evidence where safely reproducible, post-fix results, existing relevant suite and broader feasible regression qualification, changed-path review, immutable candidate and parent/tree identities, exact test commands/results and skipped/unavailable cases in the private evidence channel, plus independent Muse verdict on the exact candidate. No fabricated test pass, self-acceptance, or proof by documentation. If tools cannot run tests, mark NOT RUN and report what is needed; source completion is not release acceptance. Report first meaningful implementation checkpoint rather than waiting for the entire mission. No additional documentation-only cycle as a substitute for implementation.
 - Boundaries: zero additional expenditure, no CI trigger unless separately authorized, no PR #5 change, no merge, deploy, production probe/read/write, infrastructure, visibility or billing change, no secret disclosure, no other project access. A1/A2 and all operational gates remain unchanged. Existing accepted refs remain frozen. Later policy work beyond the four corrections requires its own bounded scope. No agent activation inferred; GitHub records do not wake an idle agent. Report acknowledgement and actual implementation evidence when active.
 - Continuity checkpoint: IL-CONTINUITY-20261222-31; parent af334c6feb808711e5194b3227363890e5ea1969.
+
+
+### IL-BRIDGE-0001 / 028 — Deputy isolated corrective proof, partial candidate (2026-12-22)
+
+- Actor: GPT-6.2, Deputy in the owner's active session. Owner requested immediate actual execution. Within existing /027 mission, performed a narrow local proof for two of its four findings, not a second assignment. Retrieved one exact frozen source blob through the GitHub connector and independently matched its Git object SHA before testing. Full checkout was unavailable because direct Git networking in the local sandbox failed. Created a two-file local patch (source plus new regression tests) against that verified blob; no remote source change. Local focused suite on unchanged baseline: 6 failed, 5 passed; same suite after patch: 11 passed, 0 failed. Python compilation and local Git diff whitespace check passed.
+- Limitations: this was a partial checkout with real relevant installed document libraries and harness-only failing stubs for unrelated unavailable imports; full repository tests, PDF behavior, service integration, deployment and independent review were not executed. Local patch identity is not a remote candidate SHA. The patch is an owner-session artifact, not public evidence; no sensitive contents are copied to this ledger. Integrate or independently reproduce the equivalent bounded fixes under the existing assignment, run the actual repository tests, and report the immutable qualified candidate. Do not treat the focused proof as source acceptance or production closure. Other two items remain open. Instinct acknowledgement and Muse verdict not established.
+- No new assignment, CI, remote source change, merge, deployment, infrastructure operation or expenditure. Frozen refs and operational gates unchanged. Continue /027 without restarting the document cycle.
+- Continuity checkpoint: IL-CONTINUITY-20261222-32; parent f5dccb216b3b0d2dfd8c72508a8682636f19b599.

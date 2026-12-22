@@ -1,7 +1,7 @@
 # IRONLINK — CANONICAL ENGINEERING CONTINUITY & DIRECTORATE HANDOVER
 
 **Continuity schema:** 2.0  
-**Current checkpoint:** 2026-12-22 — IL-CONTINUITY-20261222-31  
+**Current checkpoint:** 2026-12-22 — IL-CONTINUITY-20261222-32  
 **Repository:** `mohamedelsayedarmy95/IronLink`  
 **Canonical continuity ref:** `docs/ironlink-continuity:HANDOVER.md`  
 **Engineering coordination bridge:** [ENGINEERING_BRIDGE.md](./ENGINEERING_BRIDGE.md), same branch; public-safe task and report ledger, not an authority or automatic agent launcher.  
@@ -60,6 +60,8 @@
 **Checkpoint 30 — release sequencing and design policy:** Deputy verified latest private planning evidence and scoped frozen-source findings; recommends a separate pre-release corrective change set, retaining both accepted frozen refs. Seven design policy recommendations recorded in bridge /026 for owner disposition; no arbitrary limits, no implicit operational authority. No new implementation assignment or mutation beyond these two coordination files. All operational gates unchanged.
 
 **Checkpoint 31 — corrective execution authorized:** Owner approved the bounded pre-release correction track and seven policy directions. Active mission IL-SOVEREIGN-PRE-RELEASE-CORRECTION-02, bridge /027, requests actual isolated source/test work on the four primary private finding IDs, independent review and immutable evidence. Preserve existing accepted refs and PR #5. No CI trigger, merge, deploy, live probe, provider change or expenditure; operational gates remain unresolved. Acknowledgement and implementation evidence are pending. Prior document-only assignment is superseded for this separately authorized mission.
+
+**Checkpoint 32 — actual local corrective proof:** GPT-6.2 produced a two-file local patch for two /027 findings against a hash-verified frozen source blob. Same focused tests: baseline 6 failed/5 passed, patched 11 passed/0 failed; compile and whitespace checks passed. Partial checkout, unrelated unavailable imports stubbed in harness only, full suite not run. No remote source changes, no new assignment, no CI or operational action. Remaining two items, integration and independent review pending; see /028.
 
 ## C1. Project purpose, roles and non-negotiable boundaries
 
