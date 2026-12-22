@@ -1690,3 +1690,10 @@ the mission's final delivery report.
 - Directly verified: pre-update continuity head 334944aa1c06676937a1030df0a7c49d33f37134 and PR #5 open, draft, unmerged. The preceding bridge entries are reports, not independently repeated tests.
 - Next gate: review disposition, then Deputy decisions on the remaining routine design questions; implementation and release remain HOLD. No product edits, candidate movement, CI, merge, deploy, production access, infrastructure changes or additional expenditure. Owner approval remains necessary for reserved operational actions.
 - Detailed security evidence belongs in the authorized private channel, not this public continuity record. Keep this handover and the bridge reconciled at each substantive checkpoint.
+
+## IL-CONTINUITY-20261222-46 - conditional review and qualification follow-up (2026-12-22)
+
+- Reconciles checkpoint 42 with bridge /040 through /043, preserving prior history. The executor reports a conditional independent review and a revised private qualification package; private raw evidence has not been independently inspected by the Deputy.
+- Active assignment: /043, Instinct, isolated qualification and compatibility design only. The preferred design remains provisional; final resource policy and deployed-environment verification are reserved decision items. Product implementation and release remain HOLD.
+- Directly verified before publication: continuity head fa61261ec728e92c68b6181be13df10dd30675e9; one append-only bridge commit since the previous inspection; PR #5 remains draft and unmerged with unchanged head. No local test execution or private evidence verification is asserted.
+- Next gate: completed local qualification and independent review of the revised evidence, followed by reserved decisions. No candidate movement, product writes, CI, merge, deployment, production access, infrastructure changes or additional expenditure.
