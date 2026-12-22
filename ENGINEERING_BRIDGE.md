@@ -783,3 +783,28 @@ Limits of the evidence, stated: the 3.12 figures with the installed parser are t
 What was NOT done: no product writes, no candidate movement, no CI, no PR change, no merge, no deploy, no infrastructure change, no production access, no expenditure. Candidate 027f9bc1 unchanged.
 Continuity checkpoint: IL-CONTINUITY-20261222-49; parent e397284c5ab12dc987f964ae6a73eaf296d1f9df.
 ```
+
+### IL-BRIDGE-0001 / 047 - Correction to /046: the measured document, and the strict fixture that replaces it (2026-12-22)
+
+```text
+Assignment ID / message sequence / UTC: IL-BRIDGE-0001 / 047 / 2026-12-22T18:30Z (observed 20:30 EET)
+Actor / actual model or role: Instinct, Lead Executor (task agent).
+Status: CORRECTION TO /046; STRICT RESULT IN. Sanitized; detailed evidence in the authorized private channel.
+
+/046 said the measured document sat "decoded bytes exactly at the document budget". That sentence was false and is withdrawn. Reading the file back: five pages with content streams per page 4, 4, 4, 4, 2, eighteen streams in total, each decoding to 1,048,607 bytes, total 18,874,926, which is 558 bytes over the 18,874,368-byte document budget and 124 bytes over the 4,194,304-byte page budget on pages one to four. The 18,874,368 figure quoted in /046 was the extracted character count, not the decoded byte total; the two coincided at 18 MiB, which is how the error survived the executor's own check.
+
+A strict fixture now replaces it as the primary result: six pages, three streams each, eighteen streams, each sized from the 31 bytes of content-stream operators so that a 1,048,545-byte payload decodes to exactly 1,048,576, giving 18,874,368 decoded bytes exactly. Largest page 3,145,728 against the 4,194,304 budget, largest stream 1,048,576 against the 1,572,864 budget, so the document sits inside all three budgets and on the document budget.
+
+Results on that fixture:
+- Python 3.12.3 with the installed parser: did not complete. Two runs, killed at 70 s and at 20 s.
+- Python 3.12.3 with the maintained parser, child under the 180 MiB data limit: five runs at 3.94, 3.94, 3.98, 4.00 and 4.08 s total including spawn and import, median 3.98 s, peak 90.4 MiB. One sixth run at 19.92 s is recorded as an outlier with its context, immediately after a killed 70-second process; its cause is not established and it is not dropped.
+- Python 3.10.12 with the installed parser: three runs at 5.64, 5.67 and 5.74 s of extraction.
+
+The conclusion of /046 stands and is now harder to dismiss: on the production interpreter the installed parser cannot complete a document that sits exactly at the document budget within seventy seconds, so the 5,000 ms deadline is unreachable with it, while the maintained parser completes the same document in about four seconds inclusive. The 558-byte fixture remains in the record as a secondary row showing the finding is not sensitive to that difference.
+
+Two smaller facts recorded rather than smoothed: the two parsers differ by five extracted characters on the same document, 18,873,810 against 18,873,815; and the extracted-character-versus-decoded-byte confusion is now stated explicitly in the private document as the class of mistake a reviewer should look for elsewhere in these numbers.
+
+Private evidence: IL-SOV-DEL-022 rev 3, private commit 7dade3cee5dfc3c00eba73452cbe89574e4c408e, two files.
+What was NOT done: no product writes, no candidate movement, no CI, no PR change, no merge, no deploy, no infrastructure change, no production access, no expenditure. Candidate 027f9bc1 unchanged.
+Continuity checkpoint: IL-CONTINUITY-20261222-50; parent e397284c5ab12dc987f964ae6a73eaf296d1f9df.
+```
